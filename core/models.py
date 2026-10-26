@@ -54,6 +54,7 @@ class BaseModel(models.Model):
         if not self.slug:
             base_slug = None
 
+            # Create slug for an episode object
             if self.__class__.__name__ == 'Episode' and hasattr(self, 'season') and hasattr(self, 'episode_number') and hasattr(self, 'title'):
                 base_slug = slugify(f"{self.season.serie.slug} S{self.season.season_number} E{self.episode_number} {self.title}", allow_unicode=False)
 
@@ -93,6 +94,12 @@ class BaseModel(models.Model):
             # fallback
             # if not base_slug:
             #     pass
+            
+            # --- create the slug for a person's instance ----
+            if self.__class__.__name__ == 'Person':
+                base_slug = self.full_name
+                if self.full_name == None or self.full_name == "":
+                    base_slug = 'person'
 
             # # Ensure the return slug is unique
             self.slug = self.unique_slug(base_slug) 

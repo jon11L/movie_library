@@ -4,12 +4,15 @@ from django.templatetags.static import static
 
 from django.core.validators import MinValueValidator, MaxValueValidator
 
+from core.models import BaseModel
+
 
 # Create your models here.
 
-class Person(models.Model):
+class Person(BaseModel):
     ''' Represent a person's instance appearing in any Media <br><br>
     
+    - This model inherits from 
         Link representation through reverse accessor eg:
         - person.MediaCredit.media.all()
         - person.SeasonCredit.media.all()
@@ -27,7 +30,7 @@ class Person(models.Model):
     imdb_id = models.CharField(max_length=20, unique=True, null=True, blank=True)
 
     full_name = models.CharField(max_length=200)
-    slug = models.SlugField(unique=True)
+    # slug = models.SlugField(unique=True)
     profile_images = ArrayField(
         models.CharField(max_length=255), default=list, blank=True
     )
@@ -73,3 +76,7 @@ class Person(models.Model):
 # "vote_count": 121,
 # "width": 481
 #   },
+
+
+
+
