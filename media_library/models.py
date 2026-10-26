@@ -2,16 +2,19 @@ import random
 
 from django.db import models
 from django.contrib.postgres.fields import ArrayField
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.templatetags.static import static
 from django.utils.text import slugify
 
 from core.models import BaseModel
+from  person.models import Person
 
 # Create your models here.
 class Genre(models.Model):
     '''
-    ### Genre model to store media genres.'''
+    ### Genre model to store different existing genres for Media(Movie & Tvshow).
+    '''
     name = models.CharField(max_length=100, unique=True)
     slug = models.SlugField(unique=True)
 
@@ -42,7 +45,7 @@ class Media(BaseModel):
     
     <br/>
 
-    - Model inherits from BaseModel, which provides these fields:
+    ### Model inherits from BaseModel, which provides these fields:
         - created_at
         - updated_at
         - is_active
@@ -50,7 +53,7 @@ class Media(BaseModel):
 
         <br>
     
-    - The Media model contains fields that are common to both movies and series, such as:
+    ### The Media model contains fields that are common to both movies and series, such as:
         - title -- charfield
         - original_title -- charfield
         - release_date -- datefield
@@ -84,6 +87,11 @@ class Media(BaseModel):
     original_language = models.CharField(max_length=50, blank=True, null=True)
     spoken_languages = models.JSONField(blank=True, null=True)  # list of strings
     # Cast and Prod
+
+    people = models.ManyToManyField(
+        "person.Person", through="MediaCredit", related_name="media", blank=True
+    )   # always use .distinct() when filtering through it
+
     production = models.JSONField(blank=True, null=True)  # list of strings
 
     # -- ext_id field to contains different vote platform: TMDB - IMDB - Rottentomatoes ...
@@ -219,10 +227,10 @@ class Media(BaseModel):
 class Movie(Media):
     '''
     ### Movie model to store movie information.
-    # Inherits from Media model, with additional fields specific to movies.
-    # '''
+    - Inherits from Media model, with additional fields specific to movies.
+    '''
     # Cast and Prod
-    director = models.JSONField(blank=True, null=True)  # list of dicts
+    director = models.JSONField(blank=True, null=True)  # list of strings
     writer = models.JSONField(blank=True, null=True)  # list of strings
     casting = models.JSONField(
         blank=True, null=True
@@ -296,6 +304,7 @@ class Serie(Media):
     '''
     first_air_date = models.DateField(blank=True, null=True)  # ["first_air_date"]
     last_air_date = models.DateField(blank=True, null=True)  # ["last_air_date"]
+    # created_by will fall into Crew /MediaCredit
     created_by = models.JSONField(blank=True, null=True)  # ["created_by"]
     # external ids
     tmdb_id = models.IntegerField(unique=True, blank=True, null=True)  
@@ -333,8 +342,14 @@ class Season(BaseModel):
     name = models.CharField(max_length=255, blank=True, null=True)
     season_number = models.IntegerField(null=False)
     overview = models.TextField(blank=True, null=True)
+    # producer will fall into Crew /MediaCredit
     producer = models.JSONField(max_length=255, blank=True, null=True)
+    # casting will fall into Cast /MediaCredit
     casting = models.JSONField(blank=True, null=True)
+
+    people = models.ManyToManyField(
+        "person.Person", through="SeasonCredit", related_name="seasons", blank=True
+    )   # always use .distinct() when filtering through it
 
     poster_images = ArrayField(
         models.CharField(max_length=255), default=list, blank=True
@@ -345,12 +360,14 @@ class Season(BaseModel):
     tmdb_id = models.IntegerField(unique=True, null=True, blank=True)
     # add imdb_id for future references eg. ratings, availability, extra info
 
+
     class Meta:
         db_table = "season"
         unique_together = ("serie", "season_number")
         verbose_name = "Season"
         verbose_name_plural = "Seasons"
         ordering = ["serie", "season_number"]
+
 
     def __str__(self):
         if f"Season {str(self.season_number)}" == self.name:
@@ -402,7 +419,9 @@ class Season(BaseModel):
 
 
 class Episode(BaseModel):
-
+    """
+    
+    """
     season = models.ForeignKey(
         Season, on_delete=models.CASCADE, related_name="episodes"
     )
@@ -419,6 +438,12 @@ class Episode(BaseModel):
     )  # ["runtime"]
 
     release_date = models.DateField(blank=True, null=True)  # [""air_date""]
+    # guest_star, director, writer will fall into Crew /MediaCredit
+    people = models.ManyToManyField(
+        "person.Person", through="EpisodeCredit", related_name="episodes", blank=True
+    )   # always use .distinct() when filtering through it
+
+
     guest_star = models.JSONField(
         blank=True, null=True
     )  # ["credits", {}] ["guest_stars", {}]
@@ -501,3 +526,188 @@ class Episode(BaseModel):
         return static(
             "images/default_banner_photo.jpg"
         )  # default banner image if None set.
+
+
+class Job(models.Model):
+    '''
+    ### <br> Stores a list of different jobs/work role. <br><br>
+    to be associated with Person and Media/Season/Episode 
+    on the corresponding through table MediaCredit/SeasonCredit/EpisodeCredit 
+    '''
+
+    # Constant Jobs type whitelisted to record
+    # ACTOR = "Actor"
+    # DIRECTOR = "Director"
+    # CO_DIRECTOR = "Co-Director" # could be a couple
+    # FIRST_ASSIST_DIRECTOR = "First Assistant Director" # only 1
+    # WRITER = "Writer" # can be several, 4
+    # PRODUCER = "Producer" # can be several, 4
+    # EXECUTIVE_PRODUCER = "Executive Producer" # 1 or 2
+    # CO_PRODUCER = "Co-Producer" # or 'Co-Executive Producer' 1,2
+    # CREATOR = "Creator" # can be several
+
+    # CHOICE_JOB_TYPE = [
+    #     (ACTOR , "Actor"),
+    #     (DIRECTOR, "Director"),
+    #     (CO_DIRECTOR, "Co-Director"),
+    #     (FIRST_ASSIST_DIRECTOR, "First Assistant Director"),
+    #     (WRITER, "Writer"),
+    #     (PRODUCER, "Producer"),
+    #     (EXECUTIVE_PRODUCER, "Executive Producer"),
+    #     (CO_PRODUCER, "Co-Producer"),
+    #     (CREATOR, "Creator"),
+    #     ]
+
+    # NAMES = (
+    #     ACTOR, DIRECTOR, CO_DIRECTOR, FIRST_ASSIST_DIRECTOR, WRITER,
+    #     PRODUCER, EXECUTIVE_PRODUCER, CO_PRODUCER, CREATOR,
+    # ) 
+
+    # CHOICE_JOB_TYPE = [(n, n) for n in NAMES]
+
+    class JobType(models.TextChoices):
+        """
+            Act as whitelist to check against for the job allowed/interested to Save in Credits.
+        """
+        ACTOR = "Actor", "Actor"
+        CREATOR = "Creator", "Creator"
+        CO_DIRECTOR = "Co-Director", "Co-Director"
+        CO_PRODUCER = "Co-Producer", "Co-Producer"
+        DIRECTOR = "Director", "Director"
+        EXECUTIVE_PRODUCER = "Executive Producer", "Executive Producer"
+        FIRST_ASSIST_DIRECTOR = "First Assistant Director", "First Assistant Director"
+        PRODUCER = "Producer", "Producer"
+        WRITER = "Writer", "Writer"
+
+    name = models.CharField(max_length=255, unique=True)
+    # name = models.CharField(max_length=255, choices=JobType.choices, unique=True)  # e.g. "Director"
+    slug = models.SlugField(unique=True, blank=True, editable=False)
+
+    class Meta:
+        db_table = "job"
+        verbose_name = "Job"
+        verbose_name_plural = "Jobs"
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
+    def clean(self):
+        if self.name not in self.JobType.choices:
+            raise ValidationError({"name": "Not in JobType.choices"})
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.name)
+        super().save(*args, **kwargs)
+
+
+# MediaCredit model is set into media_library/models.py to avoid circular import issues with Person model.
+# it is a through model for the ManyToMany relationship between Media and Person,
+# allowing to store additional information about the role of a person in a media entry.
+
+# Keep as base abstract and add model credit for Media, Season & episode.
+class BaseCredit(models.Model):
+    """
+        Abstract parent model to get the credits in media, season, episode <br>
+
+        Link through between a Media instance and the people's cast/crew. 
+        With extra information on the Person's role in the media.
+
+        - person = models.ForeignKey on 'Person'
+        - job = models.ForeignKey on 'Job'
+        - character_name = charfield, only used for actors / job="Actor"
+    """
+    person = models.ForeignKey('person.Person', on_delete=models.CASCADE, related_name='%(class)ss')
+    job = models.ForeignKey("Job", on_delete=models.PROTECT, related_name="%(class)ss")
+    character_name = models.CharField(max_length=255, blank=True)  # e.g. "Tony Stark"
+
+    class Meta:
+        abstract = True
+        ordering = ["id"]
+
+
+    def __str__(self):
+        extra = f" as {self.character_name}" if self.character_name else ""
+        # return f"{self.person} - {self.job}{extra} (media {self.media})"
+        return f"{self.person} - {self.job}{extra}"
+
+    def clean(self):
+        # Guard rail for admin/forms only (bulk_create does not call clean()).
+        if self.character_name and self.job.id and self.job.name != Job.JobType.ACTOR:
+            raise ValidationError({"character_name": "Only actors have a character name."})
+
+
+class MediaCredit(BaseCredit):
+    """
+    One person doing one job on one Media (a Movie or a Serie, season or episode). <br>
+    allows Link through between a Media instance and the people's cast & crew. <br>
+    - media = models.ForeignKey on 'Media'
+    """
+
+    media = models.ForeignKey("Media", on_delete=models.CASCADE, related_name="credits")
+
+    class Meta(BaseCredit.Meta):
+        db_table = "media_credit"
+        verbose_name = "Media Credit"
+        verbose_name_plural = "Media Credits"
+        # ordering = ["id", "job"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["media", "person", "job", "character_name"],
+                name="uniq_media_person_job_character",
+            )
+        ]
+
+
+class SeasonCredit(BaseCredit):
+    """
+    One person doing one job on one Season. <br>
+    allows Link through between a Season's instance and the people's cast & crew. <br>
+    - season = models.ForeignKey on 'Season'
+    """
+
+    season = models.ForeignKey("Season", on_delete=models.CASCADE, related_name="credits")
+
+    class Meta(BaseCredit.Meta):
+        db_table = "season_credit"
+        verbose_name = "Season Credit"
+        verbose_name_plural = "Season Credits"
+        # ordering = ["id", "job"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["season", "person", "job", "character_name"],
+                name="uniq_season_person_job_character",
+            )
+        ]
+
+
+class EpisodeCredit(BaseCredit):
+    """
+    One person doing one job on one Episode. <br>
+    allows Link through between a Episode's instance and the people's cast & crew. <br>
+
+    - episode = models.ForeignKey on 'Episode'
+    """
+
+    episode = models.ForeignKey("Episode", on_delete=models.CASCADE, related_name="credits")
+
+    class Meta(BaseCredit.Meta):
+        db_table = "episode_credit"
+        verbose_name = "Episode Credit"
+        verbose_name_plural = "Episode Credits"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["episode", "person", "job", "character_name"],
+                name="uniq_episode_person_job_character",
+            )
+        ]
+
+
+# When importing a new media
+
+# extract the data. for media
+# then onto movie_data.get('crew', '')
+# have a preselection of interested Job to save,
+# aka: director, first assist director, producer, exec producer,  writer,
