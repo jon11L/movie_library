@@ -132,7 +132,7 @@ class Media(BaseModel):
         return self.title
 
     # The below functions are to format the fields for a better human readable display.
-    def render_genre(self):
+    def render_genres(self):
         """
         return the Media.genres from the M2M Genre model without quotes and [],
         only comma-separated string.
@@ -224,6 +224,35 @@ class Media(BaseModel):
         return "N/a"
 
 
+    def render_directors(self):
+        """
+        Job + Person must have been predetched already in the view calling this method.
+        return the list of person with Job='Director' in media.credits where credit.job.name='Director' attribute in without quotes and [],
+        only comma-separated string.
+        """
+
+        # if self.credits:
+        #     print(f"self.credits works as media.credits")
+
+            # people = [p.full_name for p in self.people.all() if self.credits.job.name == 'Director']
+            # # director = ", ".join()
+            # # return director
+            # return people
+        # return "N/a"
+
+
+    # def render_writers(self):
+    #     """
+    #     return the Movie.writer attribute in without quotes and [],
+    #     only comma-separated string.
+    #     """
+    #     if self.writer:
+    #         writer = ", ".join(self.writer)
+    #         return writer
+    #     return "N/a"
+
+
+
 class Movie(Media):
     '''
     ### Movie model to store movie information.
@@ -273,7 +302,6 @@ class Movie(Media):
             else:
                 return f"{hours}h{minutes}"
         return "N/a"
-
 
     def render_director(self):
         """
@@ -534,37 +562,7 @@ class Job(models.Model):
     to be associated with Person and Media/Season/Episode 
     on the corresponding through table MediaCredit/SeasonCredit/EpisodeCredit 
     '''
-
     # Constant Jobs type whitelisted to record
-    # ACTOR = "Actor"
-    # DIRECTOR = "Director"
-    # CO_DIRECTOR = "Co-Director" # could be a couple
-    # FIRST_ASSIST_DIRECTOR = "First Assistant Director" # only 1
-    # WRITER = "Writer" # can be several, 4
-    # PRODUCER = "Producer" # can be several, 4
-    # EXECUTIVE_PRODUCER = "Executive Producer" # 1 or 2
-    # CO_PRODUCER = "Co-Producer" # or 'Co-Executive Producer' 1,2
-    # CREATOR = "Creator" # can be several
-
-    # CHOICE_JOB_TYPE = [
-    #     (ACTOR , "Actor"),
-    #     (DIRECTOR, "Director"),
-    #     (CO_DIRECTOR, "Co-Director"),
-    #     (FIRST_ASSIST_DIRECTOR, "First Assistant Director"),
-    #     (WRITER, "Writer"),
-    #     (PRODUCER, "Producer"),
-    #     (EXECUTIVE_PRODUCER, "Executive Producer"),
-    #     (CO_PRODUCER, "Co-Producer"),
-    #     (CREATOR, "Creator"),
-    #     ]
-
-    # NAMES = (
-    #     ACTOR, DIRECTOR, CO_DIRECTOR, FIRST_ASSIST_DIRECTOR, WRITER,
-    #     PRODUCER, EXECUTIVE_PRODUCER, CO_PRODUCER, CREATOR,
-    # ) 
-
-    # CHOICE_JOB_TYPE = [(n, n) for n in NAMES]
-
     class JobType(models.TextChoices):
         """
             Act as whitelist to check against for the job allowed/interested to Save in Credits.
@@ -592,7 +590,6 @@ class Job(models.Model):
     def __str__(self):
         return self.name
 
-
     def clean(self):
         if self.name not in self.JobType.choices:
             raise ValidationError({"name": "Not in JobType.choices"})
@@ -612,12 +609,15 @@ class BaseCredit(models.Model):
     """
         Abstract parent model to get the credits in media, season, episode <br>
 
-        Link through between a Media instance and the people's cast/crew. 
+        Link through between a Media instance and the people's cast/crew. <br>
         With extra information on the Person's role in the media.
 
         - person = models.ForeignKey on 'Person'
         - job = models.ForeignKey on 'Job'
         - character_name = charfield, only used for actors / job="Actor"
+
+        related_mame = %(class)ss   for job & person so it dynamically gives reverse accesor via name class
+
     """
     person = models.ForeignKey('person.Person', on_delete=models.CASCADE, related_name='%(class)ss')
     job = models.ForeignKey("Job", on_delete=models.PROTECT, related_name="%(class)ss")
@@ -643,7 +643,7 @@ class MediaCredit(BaseCredit):
     """
     One person doing one job on one Media (a Movie or a Serie, season or episode). <br>
     allows Link through between a Media instance and the people's cast & crew. <br>
-    - media = models.ForeignKey on 'Media'
+    - media = ForeignKey on 'Media'
     """
 
     media = models.ForeignKey("Media", on_delete=models.CASCADE, related_name="credits")

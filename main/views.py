@@ -82,7 +82,7 @@ def home(request):
         week_end = week_start + datetime.timedelta(days=6)  # Sunday of the current week
 
         shared = cache.get("home_samples_media")
-        if shared is None:
+        if shared is None or shared['movies_count'] == 0 and shared['series_count'] == 0:
             print("\nNo cache set up yet -- Setting up** \n")
 
             # --- Prepare various content lists (eg: recently released, coming soon, etc.) ---
@@ -194,7 +194,7 @@ def home(request):
                 discover_media.append({
                     "title": media_obj.title, 
                     "id": media_obj.pk, 
-                    "render_genre": media_obj.render_genre(), 
+                    "render_genre": media_obj.render_genres(), 
                     "render_vote_average": media_obj.render_vote_average(), 
                     "vote_count": media_obj.vote_count, 
                     "render_poster": media_obj.render_poster(),
@@ -236,7 +236,7 @@ def home(request):
                     watchlist_media.append({
                         "title": media_obj.title, 
                         "id": media_obj.pk, 
-                        "render_genre": media_obj.render_genre(), 
+                        "render_genre": media_obj.render_genres(), 
                         "render_vote_average": media_obj.render_vote_average(), 
                         "vote_count": media_obj.vote_count, 
                         "render_poster": media_obj.render_poster(),

@@ -187,7 +187,7 @@ def search(request):
                 # Try to add release_date even if different fields from Movie & serie
                 "title": item.title, 
                 "id": item.pk, 
-                "render_genre": item.render_genre(), 
+                "render_genre": item.render_genres(), 
                 "render_vote_average": item.render_vote_average(), 
                 "vote_count": item.vote_count, 
                 "render_poster": item.render_poster(),
