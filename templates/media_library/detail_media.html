@@ -28,6 +28,14 @@
                         {% endif %}
 
                         <p>is adult: {{ media.adult }}</p>
+                        <p>
+                            Tmdb id: 
+                            {% if media.media_type == 'movie' %}
+                            {{ media.movie.tmdb_id }}
+                            {% else %}
+                            {{ media.serie.tmdb_id }}
+                            {% endif %}
+                        </p>
                     </div>
                     {% endif %}
                     <!-- End of dev purpose -->
@@ -178,23 +186,23 @@
 
                                             <li class="list-group-item" style="padding: 0.5rem 0.25rem;">
                                                 <p style="margin-bottom: 0.5rem;"><strong>Genre:</strong></p>
-                                                <p style="margin: auto;">{{ media.render_genre }}</p>
+                                                <p style="margin: auto;">{{ genres }}</p>
                                             </li>
 
                                             <li class="list-group-item casting">
                                                 <p><strong>Casting:</strong></p>
                                                 {% if casting %}
                                                 <div style="max-height: 200px; overflow-y: auto;">
-                                                    {% for cast in casting %}
-                                                    {% if not cast.role %}
-                                                    <p style="margin: auto;">{{ cast.name }}</p>
+                                                    {% for p, role in casting %}
+                                                    {% if not role %}
+                                                    <p style="margin: auto;">{{ p }}</p>
                                                     {% else  %}
-                                                    <p style="margin: auto;">{{ cast.name }} as <i style="font-weight:600;">{{ cast.role }}</i></p>
+                                                    <p style="margin: auto;">{{ p }} as <i style="font-weight:600;">{{ role }}</i></p>
                                                     {% endif %}
                                                     {% endfor %}
                                                 </div>
                                                 {% else %}
-                                                <p>N/a</p>
+                                                <p style="margin: 0;">N/a</p>
                                                 {% endif %}
                                             </li>
                                             
@@ -231,32 +239,35 @@
                                             
                                             <!-- if Media is a Movie -->
                                             {% if media.media_type == 'movie' %}
-                                            {% if director != writer %}
+                                                {% if director != writer %}
+                                                <li class="list-group-item" style="padding: 0.5em 0.5em 0 0.5em; margin: 0;">
+                                                    <p style="margin: 0;"><strong>director:</strong></p>
+                                                        {% if director %}
+                                                        <div style="max-height: 200px; overflow-y: auto;">
+                                                            <p style="margin: auto;">{{ director }}</p>
+                                                        </div>
+                                                        {% else %}
+                                                        <p  style="margin: 0rem;">N/a</p>
+                                                        {% endif %}
+                                                </li>
 
-                                            <li class="list-group-item" style="padding: 0.5em 0.5em 0 0.5em; margin: 0;">
-                                                <p style="margin: 0;"><strong>director:</strong></p>
-                                                <p>{{ director }}</p>
-                                            </li>
-                                            
-                                            <li class="list-group-item" style="padding: 0.5em 0.5em 0 0.5em; margin: 0;">
-                                                <p style="margin: 0;"><strong>Writer:</strong></p>
-                                                <p>{{ writer }}</p>
-                                            </li>
-                                            {% elif director == writer %}
-                                            <li class="list-group-item" style="padding: 0.5em 0.5em 0 0.5em; margin: 0;">
-                                                <p style="margin: 0;"><strong>Director & Writer:</strong></p>
-                                                <p>{{ writer }}</p>
-                                            </li>
-                                            {% endif %}
+                                                <li class="list-group-item" style="padding: 0.5em 0.5em 0 0.5em; margin: 0;">
+                                                    <p style="margin: 0;"><strong>Writer:</strong></p>
+                                                    <p>{{ writer }}</p>
+                                                </li>
+                                                {% elif director == writer %}
+                                                <li class="list-group-item" style="padding: 0.5em 0.5em 0 0.5em; margin: 0;">
+                                                    <p style="margin: 0;"><strong>Director & Writer:</strong></p>
+                                                    <p>{{ writer }}</p>
+                                                </li>
+                                                {% endif %}
                                             
                                             <!-- if Media is a Serie -->
-                                            {% if media.media_type == 'serie' %}
-                                            
+                                            {% elif media.media_type == 'serie' %}
                                             <li class="list-group-item" style="padding: 0.5em 0.5em 0 0.5em; margin: 0;">
                                                 <p style="margin: 0;"><strong>Created by:</strong></p>
                                                 <p>{{ created_by }}</p>
                                             </li>
-                                            {% endif %}
                                             {% endif %}
 
                                         </ul>

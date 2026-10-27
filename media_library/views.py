@@ -121,18 +121,22 @@ def media_list(request, media_type):
         ('most voted', '-vote_count'),
         ('lowest rating', 'vote_average'),
         ('highest rating', '-vote_average'),
+
+        # order by length later? must remove null values.
+        # ('longest', '-movie__length' or '-serie__length'),
+        # ('shortest', 'movie__length' or 'serie__length')
     )
 
     try:
         if Media:
-            # ========== Getting the current Url query parameter  ==========================
+            # ========== Getting the current Url query parameter  ==============
             query_params = request.GET.copy()
             print(f"-- Query params: {query_params}\n")  # Debug print
 
             # Remove the 'page' parameter to avoid pagination issues
             if 'page' in query_params:
                 query_params.pop('page')
-            # Allow to keep the query parameter in the url for pagination
+            # keep the query parameter in the url for pagination system (via Htmx)
             query_pagin_url = query_params.urlencode()
 
             sel_order = '-id' # default selection order / first reach of the list page
@@ -164,6 +168,8 @@ def media_list(request, media_type):
 
             elif media_type == "documentaries":
                 # Check in Media if genre contains 'documentary' then load them for templating
+                # Have to update the query once genre field remove
+                # call directly by genre model? media_genres ? 
                 media = (
                     Media.objects.filter(genre__icontains="documentary")
                     .only(*MEDIA_FIELDS)
@@ -185,12 +191,14 @@ def media_list(request, media_type):
 
             elif media_type == "animes":
                 # Check if they are Anime Movies and Series
+                # Have to update the query once genre field remove
+                # call directly by genre model? media_genres ? 
                 media = (
-                    Media.objects.filter(genre__icontains="Animation")
+                    Media.objects.filter(genres__name__icontains="Animation")
                     .only(*MEDIA_FIELDS)
                     .exclude(release_date__isnull=True)
                     .exclude(is_active=False)
-                    .prefetch_related("genres")  # Prefetch genres for movies
+                    .prefetch_related("genres")  # Prefetch genres
                 )
 
             media = media.order_by(sel_order)
@@ -219,7 +227,7 @@ def media_list(request, media_type):
                         "title": item.title,
                         # below will be use to display the year on the media_card
                         "release_date": item.release_date.year if item.release_date else None, 
-                        "render_genre": item.render_genre(), 
+                        "render_genre": item.render_genres(), 
                         "render_vote_average": item.render_vote_average(), 
                         "vote_count": item.vote_count, 
                         "render_poster": item.render_poster(),
@@ -257,12 +265,14 @@ def media_list(request, media_type):
             context = {
                 'page_obj' : page_obj,
                 'sort_by': SORT_BY, # the list of sorting-by option
-                'query_pagin_url': query_pagin_url, # send the url parameters for pagination
-                'query_sort_url': query_sort_url, # send the url parameters for sort-by
+                # send the url parameters for pagination and sort-by feat.
+                'query_pagin_url': query_pagin_url, 
+                'query_sort_url': query_sort_url, 
                 'current_order': sel_order,
                 'base_url': base_url,
                 'list_media': list_media,
                 "media_type": media_type.capitalize(),
+                # the forms
                 'watchlist_form': watchlist_form,
                 'review_form': review_form,
                 }
@@ -330,13 +340,21 @@ def media_detail(request, slug):
             # Fetch the media and it's related model for extra fields
             media = (
                 Media.objects.select_related("movie", "serie")
+                .prefetch_related("serie__seasons", )  # Prefetch seasons for series
+                .prefetch_related("comments")  # Prefetch comments for media
                 .prefetch_related("genres")
+                .prefetch_related("people")
+                
                 .get(slug=slug)
             )
+            # Extra credits from the media // Need to reattach to first query But will it optimize?
+            credits = media.credits.select_related("person", "job")
+            # use Prefetch() instead ?
 
             # get the comments related to the media
-            comments = media.comments.all().order_by('-created_at')
-            # print(f"\nNumber of comments: {(comments.count())}")
+            # comments = media.comments.all().order_by('-created_at')
+            comments = media.comments.all()
+            print(f"\nNumber of comments: {(comments.count())}")
 
             watchlist_form = WatchListForm() # open modal form When user click icon btn
             review_form = ReviewForm() # same as above
@@ -344,6 +362,7 @@ def media_detail(request, slug):
 
             context = {
                 'media': media,
+                'genres': media.render_genres(),
                 'comments': comments,
                 'form': comment_form,
                 'watchlist_form': watchlist_form,
@@ -353,27 +372,52 @@ def media_detail(request, slug):
             # Prepare part if the media requested is a serie or movie
             # load different content
             if media.media_type == 'movie':
-                print("type is Movie")
+                print("type is Movie\n\n")
                 # context['movie'] = media.movie
                 context['length'] = media.movie.render_length()
-                context['casting'] = media.movie.casting
-                context['director'] = media.movie.render_director()
-                context['writer'] = media.movie.render_writer()
-                # fetch the data from media.movie
+
+                # ---- ** Here will have to update to go fetch new model MediaCast ** -----
+                # print(f"credits:", credits, "\n\n")
+                # for c in credits:
+                #     print(f"credit:", c,)
+
+                directors = [str(d.person.full_name) for d in credits if d.job.name == "Director"]
+                writers = [str(w.person.full_name) for w in credits if w.job.name == "Writer"]
+                casting = [(c.person.full_name, c.character_name) for c in credits if c.job.name == "Actor"]
+                
+                print("\n\n", casting, "\n")
+
+                context['director'] = ", ".join([d for d in directors])
+                context['writer'] = ", ".join([w for w in writers])
+                context['casting'] = casting
+                # context['casting'] = media.movie.casting
+                # context['director'] = media.movie.render_director()
+                # context['writer'] = media.movie.render_writer()
 
             # if it is a serie - preload the season data and episode
             elif media.media_type == 'serie':
+                main_cast = None
+                avg_episode_length = 'N/a'
                 print("type is Serie")
+
                 context['serie'] = media.serie
+
+                # ---- ** Here will have to update to go fetch new model MediaCast ** -----
                 context['created_by'] = media.serie.render_created_by()
 
-                # load the seasons
-                seasons = media.serie.seasons.all()
+                # load the seasons also all credits related
+                seasons = media.serie.seasons.all() # .prefetch_related("person", "job")
                 # Show the cast of season 1 as main casting of the serie to display
-                main_cast = None
+
                 for season in seasons:
                     if season.season_number == 1:
-                        main_cast = season.casting
+                        # fetch only the credit of season 1 at the moment.
+                        # ---- **  fetch with prefetch the new related SeasonCredit model ** -----
+                        season_credits = season.credits.prefetch_related('person', 'job')
+                        print(season_credits)
+
+                        main_cast = [(c.person.full_name, c.character_name) for c in season_credits if c.job.name == "Actor"]
+
                         # avg length create a new query, maybe can optimize
                         avg_episode_length = season.render_avg_episode_length()
                         break
@@ -392,17 +436,17 @@ def media_detail(request, slug):
                 user_watchlist = get_user_watchlist(request.user, media_ids=media_id)
                 user_reviews = get_user_review(request.user, media_ids=media_id)
 
-                comment_form = CommentForm(request.POST or None) # here allow to post a comment.
+                # here allow to post a comment for logged users.
+                comment_form = CommentForm(request.POST or None) 
 
                 print(f"\nMedia In watchlist :{len(user_watchlist)}") # debug print
 
                 context.update(
                     {
                         'form': comment_form,
-                        'comments': comments,
+                        # 'comments': comments,
                         'user_watchlist': user_watchlist,
                         'user_reviews': user_reviews,
-                        
                     }
                 )
 
@@ -414,6 +458,7 @@ def media_detail(request, slug):
             return redirect('movie:list_movie')
 
     except Exception as e:
+        print('\n', traceback.format_exc() ,'\n')
         messages.error(
             request,
             "the media requested does not exist or the page experiences some issue,"

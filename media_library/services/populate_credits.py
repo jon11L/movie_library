@@ -1,5 +1,3 @@
-# import time
-
 from devtools.services.extract_populate_media import get_sources, bulk_create, check_character, get_person_ids
 from media_library.models import Job
 
@@ -35,21 +33,26 @@ WHAT MOVES WHERE
     Episode.writer   ["Glen Morgan", ...]         EpisodeCredit       Writer
     Episode.guest_star [{"name", "role"}, ...]    EpisodeCredit       Actor
 
-
   * Season.producer holds many kinds of jobs (Casting, Production Supervisor, ...).
     Only the ones in SEASON_CREW_JOBS are kept. The rest stay in the legacy field,
     and come back from TMDB if you whitelist them later and re-import.
   * Re-running is safe for the same reason (nothing is created twice).
-
 """
 
 # ================================== 2. the trigger  ===============================
 def create_credits():
     print(f"Populating Credits models")
-    """-- STEP 3. Create the credits. Every Person and Job already exists at this point."""
-    # Person = apps.get_model("person", "Person")
-    # Job = apps.get_model("media_library", "Job")
- 
+    """
+        Create the different credits per media level: <br>.
+
+        Movie.director,writer ,casting
+        Serie.created_by
+        season.casting ,producer
+        Episode.director, writer ,guest_star
+
+        Loop through intended models, extract their fields and match them with the Person and Job models
+        characther_names for job=Actor only
+    """
     # bulk_create cannot hand back the ids on every database, so we look them up by name.
     person_id = get_person_ids()
     job_id = dict(Job.objects.values_list("name", "pk"))
@@ -62,8 +65,7 @@ def create_credits():
     total_credit = 0
     for rows, Credit, parent_column in get_sources():
         _log_memory(f"...")
-        # Credit = apps.get_model("media_library", credit_model) # eg. credit-model as SeasonCredit model 
-        # Credit = Credit.objects.all() # eg. credit-model as SeasonCredit model 
+
         credits = (
             Credit(
                 **{parent_column: parent}, #eg. media_id: pk  // season_id: pk
@@ -74,11 +76,9 @@ def create_credits():
             for parent, job, name, role in rows()
         )
 
-        # total_credits = len(credits)
         # ignore_conflicts=True: if the unique constraint says "this credit
         # already exists" (duplicate in the data, or a re-run), skip it silently.
         bulk_create(Credit, credits, ignore_conflicts=True)  # duplicates are skipped
         count_credit = Credit.objects.count()
         print(f"-- Total credit {count_credit} created\n")
-    _log_memory(f"Finished -- in total '{count_credit}' credit were created.")
-    _log_memory(f"Migration finished.")
+    _log_memory(f"Migration Finished -- in total '{count_credit}' credit were created.")
