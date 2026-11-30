@@ -24,12 +24,25 @@ class BaseModel(models.Model):
         ordering = ['-created_at']
 
 
-    def save(self, *args, **kwargs):
+    def save(self, update_fields=None, *args, **kwargs):
         ''' 
         Override the save medthod to incorporate the slug field at creation.\n
         Ensure the Slug is unique across the Media
         '''
-        self.save_slug()
+        # to update updated_at field which doesn't always respond as usual.
+        # will update any model that gets updated/saved. that inherits from BaseModel
+        # will be seen, if it is the right call here (Or direct in the operation)
+        if update_fields:
+            # Convert to set/list if needed to allow modification
+            if isinstance(update_fields, set):
+                update_fields.add("updated_at")
+            elif isinstance(update_fields, list):
+                update_fields.append("updated_at")
+            else:
+                print("Update fields was neither a list or a set")
+
+        #set slugs. (Esp. on episode instance being inserted in bulk)
+        self.save_slug() 
         super().save(*args, **kwargs)
 
 
@@ -99,7 +112,7 @@ class BaseModel(models.Model):
             if self.__class__.__name__ == 'Person':
                 base_slug = self.full_name
                 if self.full_name == None or self.full_name == "":
-                    base_slug = 'person'
+                    base_slug = slugify('person')
 
             # # Ensure the return slug is unique
             self.slug = self.unique_slug(base_slug) 
@@ -114,13 +127,14 @@ class BaseModel(models.Model):
 
     def unique_slug(self, base_slug):
         '''
-        Ensure the slug is unique by appending a counter if necessary\n
+        Ensure the slug is unique by appending a counter if necessary. <br>
         This will be for models that has a title field
-        
         '''
+
         qs = type(self).objects.filter(slug__isnull=False)
         if self.pk: # object already saved/created
             qs = qs.exclude(pk=self.pk)
+            
         exist_slugs = qs.values_list("slug", flat=True)
 
         slug = base_slug

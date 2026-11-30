@@ -46,6 +46,8 @@ class Person(BaseModel):
     death_date = models.DateField(null=True, blank=True)
     birth_place = models.CharField(max_length=255, blank=True)
     popularity = models.FloatField(null=True, blank=True)
+    details_fetched = models.BooleanField(default=False, null=True)
+    # Use to check if person instance an a detail api done to fill their data.
 
     class Meta:
         db_table = "person"
