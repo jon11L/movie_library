@@ -98,7 +98,6 @@ class Command(BaseCommand):
                     f"\n" + "=" * 50 + "\n\n"
                 )
 
-
                 # process the list of movie to check and create new objects
                 batch = process_movie_list(self, list_movies['results'], imported)
                 imported = batch

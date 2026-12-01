@@ -125,7 +125,7 @@ def process_movie_list(self, list_movies, imported: dict):
                                 f"\n" + "=" * 50 + "\n\n"
                             )
                         )
-        transaction.set_rollback(True) # Cancel all DB performed operation  // To remove when all set.
+        # transaction.set_rollback(True) # Cancel all DB performed operation  // To remove when all set.
 
     return imported
 
@@ -245,6 +245,6 @@ def process_serie_list(self, list_series, imported: dict, start_time: float):
                             )
                         )
             
-        transaction.set_rollback(True) # Cancel all DB performed operation  // To remove when all set.
+        # transaction.set_rollback(True) # Cancel all DB performed operation  // To remove when all set.
 
     return imported
