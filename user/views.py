@@ -131,7 +131,7 @@ def profile_page(request, pk):
                     'type': item.media.media_type,
                     'poster': item.media.render_poster(),
                     'title': item.media.title,
-                    'genre': item.media.render_genre(),
+                    'genre': item.media.render_genres(),
                     'slug': item.media.slug,
                 })
         print(f"\nlast_watchlist: {last_watchlist[0:2]}\n") # debug print

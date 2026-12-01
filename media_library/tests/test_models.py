@@ -1,9 +1,9 @@
+import datetime
+
 from django.test import TestCase
 from django.db import IntegrityError
 from django.templatetags.static import static
 from django.core.exceptions import ValidationError
-
-import datetime
 
 from media_library.models import Media, Movie, Serie, Season, Episode, Genre
 
@@ -20,7 +20,7 @@ class MediaModelSaveTest(TestCase):
             tmdb_id=1396,
             original_title="Breaking Bad",
             title="Breaking Bad",
-            overview="A high school chemistry teacher turned methamphetamine producer navigates the dangers of the drug trade while battling personal demons.",
+            overview="A high school chemistry teacher turned...",
             tagline="All bad things must come to an end.",
             first_air_date=datetime.date(2008, 7, 5),
             last_air_date=datetime.datetime.strptime("2013-08-05", "%Y-%m-%d").date(),
@@ -50,12 +50,13 @@ class MediaModelSaveTest(TestCase):
         crime, _     = Genre.objects.get_or_create(name="Crime",   defaults={"slug": "crime"})
         thriller, _  = Genre.objects.get_or_create(name="Thriller",defaults={"slug": "thriller"})
         action, _    = Genre.objects.get_or_create(name="Action",  defaults={"slug": "action"})
-        sci_fi, _    = Genre.objects.get_or_create(name="Science Fiction", defaults={"slug": "science-fiction"})
+        sci_fi, _ = Genre.objects.get_or_create(
+            name="Science Fiction", defaults={"slug": "science-fiction"}
+        )
 
         # Set genres via M2M relationship
         cls.serie.genres.set([drama, crime, thriller])
         cls.serie_2.genres.set([action, sci_fi, thriller])
-
 
     def test_genre_model(self):
         """ Test that the instance of genre model saved correctly and can be retrieved."""
@@ -124,7 +125,6 @@ class MediaModelSaveTest(TestCase):
         self.assertEqual(type(self.serie.status), str)
         self.assertIsNotNone(self.serie.status)
         self.assertTrue(self.serie.status == "Released")
-
 
     # -- Update the Genre testing has it got now an ext Model with M2M relationship with Media model
     def test_serie_genres_field_set_m2m(self):
@@ -250,10 +250,12 @@ class MediaModelSaveTest(TestCase):
         new_serie_2 = Serie(title="test film", media_type="serie", tmdb_id=56, vote_average=0)
         new_serie_2.full_clean()
         new_serie_2.save()
-        
+
     def test_vote_average_over_value_limits(self):
         """Test that vote_average validation works."""
-        new_serie = Serie.objects.create(title="Invalid", media_type="serie", tmdb_id=55, vote_average=15.0)
+        new_serie = Serie.objects.create(
+            title="Invalid", media_type="serie", tmdb_id=55, vote_average=15.0
+        )
         with self.assertRaises(ValidationError):
             new_serie.full_clean()
             new_serie.save()
@@ -318,11 +320,17 @@ class SerieModelMethodTest(TestCase):
         )
 
         # Create Genre instances for testing
-        action, _    = Genre.objects.get_or_create(name="Action",  defaults={"slug": "action"})
-        sci_fi, _    = Genre.objects.get_or_create(name="Science Fiction", defaults={"slug": "science-fiction"})
+        action, _ = Genre.objects.get_or_create(
+            name="Action", defaults={"slug": "action"}
+        )
+        sci_fi, _ = Genre.objects.get_or_create(
+            name="Science Fiction", defaults={"slug": "science-fiction"}
+        )
+        thriller, _ = Genre.objects.get_or_create(
+            name="Thriller", defaults={"slug": "thriller"}
+        )
         # drama, _     = Genre.objects.get_or_create(name="Drama",   defaults={"slug": "drama"})
         # crime, _     = Genre.objects.get_or_create(name="Crime",   defaults={"slug": "crime"})
-        thriller, _  = Genre.objects.get_or_create(name="Thriller",defaults={"slug": "thriller"})
 
         # Set genres via M2M relationship
         cls.serie.genres.set([action, sci_fi])
@@ -336,14 +344,15 @@ class SerieModelMethodTest(TestCase):
         self.assertNotEqual(str(self.serie_2), "Breaking Bad")
         self.assertEqual(str(self.serie_2), "Westworld")
 
-    def test_render_genre(self):
+    def test_render_genres(self):
         """Test the render_genre method of the Serie object."""
-        self.assertEqual(type(self.serie.render_genre()), str)
-        self.assertEqual(self.serie.render_genre(), "Action - Science Fiction")
-        self.assertIn("Science Fiction", self.serie_2.render_genre())
-        self.assertNotEqual(self.serie_2.render_genre(), "Horror - Science Fiction")
-        self.assertEqual(self.serie_2.render_genre(), "Action - Science Fiction - Thriller")
-
+        self.assertEqual(type(self.serie.render_genres()), str)
+        self.assertEqual(self.serie.render_genres(), "Action - Science Fiction")
+        self.assertIn("Science Fiction", self.serie_2.render_genres())
+        self.assertNotEqual(self.serie_2.render_genres(), "Horror - Science Fiction")
+        self.assertEqual(
+            self.serie_2.render_genres(), "Action - Science Fiction - Thriller"
+        )
 
     def test_render_production(self):
         """Test the render_production method of the Serie object."""
@@ -380,7 +389,6 @@ class SerieModelMethodTest(TestCase):
         self.assertEqual(self.serie_2.render_banner(), None)
         self.assertIn("/banner1.jpg", self.serie.banner_images)
         self.assertEqual(self.serie.banner_images, ["/banner1.jpg", "/banner2.jpg"])
-
 
     def test_render_poster_images(self):
         self.assertNotEqual(self.serie.render_poster(), "/poster1.jpg")
@@ -714,7 +722,7 @@ class EpisodeModelMethodTest(TestCase):
             episode_number=1,
             title="Pilot",
             release_date=datetime.date(2008, 1, 20),
-            overview="High school chemistry teacher Walter White's life is suddenly transformed.",
+            overview="High school chemistry teacher Walter White's ...",
             banner_images=["/banner_1.jpg", "/banner_2.jpg"],
             director=["Vince Gilligan", "J. Roberts"],
             writer=["Peter Medak", "writer 2"],

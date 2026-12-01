@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'comment',
     'media_library', # Base where Media Movie/Serie are structured and stored
     'main',
+    'person', # Person model for actors, directors, etc.
     'review', # Review and score system
     'user',
     'watchlist',

@@ -59,3 +59,5 @@ add_status_watchlist.py
 devtools/management/commands/migrate_likes_to_review.py
 
 api_test.py
+
+count_media_credit_fields

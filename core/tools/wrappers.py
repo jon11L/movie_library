@@ -40,10 +40,11 @@ def num_queries(func):
 
             for query in connection.queries:
                 if 'django_session' in query['sql']:
-                    print(" -- XXXXX Django session query detected, skipping print XXXXX --\n")
+                    print("-- XXX Django session query detected, skipping log XXX --\n")
                     continue  # Skip printing session queries
 
                 print(f"--> {query['sql']}\n")
+            print(f"- Number of queries: {len(connection.queries)}")
             print("=======================\n")
 
         return result # Return first the result of the wrapped function

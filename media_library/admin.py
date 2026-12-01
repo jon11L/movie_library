@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Media, Movie, Serie, Season, Episode
+from .models import Media, Movie, Serie, Season, Episode, Genre, Job
 # Register your models here.
 
 @admin.register(Media)
@@ -53,3 +53,21 @@ class SeasonAdmin(admin.ModelAdmin):
 class EpisodeAdmin(admin.ModelAdmin):
     list_display = ("pk", "title", "tmdb_id","slug", "episode_number", "season", "created_at", "updated_at")
     search_fields = ("title", "slug", "tmdb_id")
+
+
+@admin.register(Genre)
+class GenreAdmin(admin.ModelAdmin):
+    list_display = ("pk", "name", "slug")
+    prepopulated_fields = {"slug": ("name",)}
+    search_fields = ("name",)
+    list_filter = ("name",)
+
+
+
+# Test add new model in admin:
+@admin.register(Job)
+class JobAdmin(admin.ModelAdmin):
+    list_display = ("pk", "name", "slug")
+    # prepopulated_fields = {"slug": ("name",)}
+    search_fields = ("name",)
+    list_filter = ("name",)

@@ -58,6 +58,7 @@ class TMDBClient:
         # update = kwargs.get("update")
         print(f"{page} -- {endpoint} --- {t_type} --- {kwargs.get('update')} --{kwargs.get('tmdb_id')}")
         try:
+            # Getting the URL for a page/list of movie
             if t_type == 'movie_list':
                 if endpoint == 'discover':
                     sort_by = random.choice(["popularity.desc", "popularity.asc","release_date.desc", "vote_count.desc"])
@@ -67,11 +68,12 @@ class TMDBClient:
                 else:
                     url = f"{self.BASE_URL}/movie/{endpoint}?language=en-US&page={page}" 
 
+            # Getting the URL for a single movie
             elif t_type == 'movie_detail':
                     url = f"{self.BASE_URL}/movie/{kwargs.get('tmdb_id')}?append_to_response=videos,credits,images"
 
 
-            elif t_type == 'tv': # api call for list of series.
+            elif t_type == 'tv': # api call for list of TV-Show.
                 if endpoint == "discover":
                     sort_by = random.choice(["popularity.desc", "popularity.asc","release_date.desc", "vote_count.desc"])
                     url =f"{self.BASE_URL}/discover/tv?include_adult=false&include_null_first_air_dates=false&language=en-US&page={page}&sort_by={sort_by}"
@@ -80,19 +82,53 @@ class TMDBClient:
                 else:
                     url = f"{self.BASE_URL}/tv/{endpoint}?page={page}" 
 
+            # Getting the URL for a single serie
             elif t_type == 'serie': # Url for serie detail
                 url = f"{self.BASE_URL}/tv/{kwargs.get('tmdb_id')}?append_to_response=videos,credits,external_ids,images"
+
+            # Getting the URL for a season of a serie
             elif t_type == 'season': # season and episode details
                 url = f"{self.BASE_URL}/tv/{kwargs.get('tmdb_id')}/season/{kwargs.get('season_number')}?append_to_response=videos,credits,images"
 
+
+            # Getting the multi search URL endpoint
+            elif t_type == 'multi_search':
+                url = f"{self.BASE_URL}/search/multi?query={kwargs.get('query')}&include_adult=false&language=en-US&page=1"
+
+            else:
+                # No recognized type of query
+                print(f"Unknown t_type: {t_type}")
+                return None
+    
+            print(f"Url: {url}")
+            return url
+        
         except KeyError as e:
-            print(f"Missing required argument: {e}\n")
+            print(f"Missing required argument: \n{e}\n")
             return None
 
         except Exception as e:
-            print(f"An error occurred while generating the URL: {e}\n")
+            print(f"-- An error occurred while generating the URL: \n{e}\n")
             return None
         
 
-        print(f"Url: {url}")
-        return url
+
+# to add an url to fetch Person detail, pass the person's tmdb_id
+# f"{self.BASE_URL}/person/{kwargs.get('tmdb_id')}?append_to_response=videos,credits,images"
+
+# to fetch Person with extra images
+# 'https://api.themoviedb.org/3/person/31?append_to_response=images&language=en-US' \
+
+
+# search for individual movie
+# 'https://api.themoviedb.org/3/search/movie?query=cchch&include_adult=false&language=en-US&page=1' \
+# Will return possibly several title
+# Get only the exact title
+
+
+# Search for a person
+# 'https://api.themoviedb.org/3/search/person?query=john&include_adult=false&language=en-US&page=1' \
+
+
+
+# https://api.themoviedb.org/3/search/multi?query=ichi-the-killer&include_adult=false&language=en-US&page=1

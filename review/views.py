@@ -309,7 +309,7 @@ def list_view(request, user_pk: int):
                 list_media.append({
                     "id": item.media.pk, 
                     "title": item.media.title, 
-                    "render_genre": item.media.render_genre(), 
+                    "render_genre": item.media.render_genres(), 
                     "release_date": item.media.release_date,
                     "render_vote_average": item.media.render_vote_average(), 
                     "vote_count": item.media.vote_count, 
