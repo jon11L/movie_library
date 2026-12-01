@@ -193,7 +193,7 @@ def extract_cast(payload: dict) -> list:
 
     # print(f"-- cast present: {cast}")
     for m in cast[:CAST_LIMIT]:
-        if not (m.get("id") or not m.get("name")):
+        if not (m.get("id") and m.get("name")):
             # remove people with no name or no id.
             continue
         # Up to 20 Cast are kept max, with Name and ID.
