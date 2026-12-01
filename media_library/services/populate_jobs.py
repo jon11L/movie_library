@@ -6,13 +6,11 @@ def seed_jobs():
         Populate the Job model with the JOB_NAMES list (copy from Job.JobType choice)
     """
     print(f"-- Populating Job's model")
-    # Job = apps.get_model("media_library", "Job")
-
     for name in Job.JobType:
-    # for name in JOB_NAMES:
         obj, created = Job.objects.get_or_create(name=name)
         if created:
             print(f"job: '{obj}' created.")
-
-    print(f"Total job listed: {Job.objects.count()}")
-        # Job.save
+    job_count = Job.objects.count()
+    print(f"Total job listed: {job_count}")
+    
+    return job_count

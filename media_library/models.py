@@ -34,11 +34,58 @@ class Genre(models.Model):
         super().save(*args, **kwargs)
 
 
+class Job(models.Model):
+    '''
+    ### <br> Stores a list of different jobs/work role. <br><br>
+    to be associated with Person and Media/Season/Episode 
+    on the corresponding through table MediaCredit/SeasonCredit/EpisodeCredit 
+
+    Whitelisted job done by JobType innerclass textchoices
+    '''
+    # Constant Jobs type whitelisted to record
+    class JobType(models.TextChoices):
+        """
+        Act as whitelist.
+        Check against for the job allowed/interested to Save in the Credits.
+        """
+        ACTOR = "Actor", "Actor" # Limit to 20
+        CREATOR = "Creator", "Creator" # limit to 4
+        CO_DIRECTOR = "Co-Director", "Co-Director" # limit to 3
+        CO_PRODUCER = "Co-Producer", "Co-Producer" # limit to 3
+        DIRECTOR = "Director", "Director" # limit to 4
+        EXECUTIVE_PRODUCER = "Executive Producer", "Executive Producer" # limit to 3
+        FIRST_ASSIST_DIRECTOR = "First Assistant Director", "First Assistant Director" # limit to 1
+        PRODUCER = "Producer", "Producer" # limit to 4
+        WRITER = "Writer", "Writer" # limit 3
+        # At most 50 credits/person per Media.
+
+    # Removed the choices=JobType.choices to prevent ...
+    name = models.CharField(max_length=255, unique=True)  # e.g. "Director"
+    slug = models.SlugField(unique=True, blank=True, editable=False)
+
+    class Meta:
+        db_table = "job"
+        verbose_name = "Job"
+        verbose_name_plural = "Jobs"
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+    def clean(self):
+        if self.name not in self.JobType.values:
+            raise ValidationError({"name": "Not in JobType.choices"})
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.name)
+        super().save(*args, **kwargs)
+
+
 class Media(BaseModel):
     '''
     ### Media model to store common information for both movies and series.
-
-    <br/>
+    <br>
 
     #### This Media model is Parent model in a Multi-Table Inheritance and is inherited by Movie and Serie models.
     Media will create a one-to-one relationship with the child models.
@@ -252,7 +299,6 @@ class Media(BaseModel):
     #     return "N/a"
 
 
-
 class Movie(Media):
     '''
     ### Movie model to store movie information.
@@ -448,7 +494,19 @@ class Season(BaseModel):
 
 class Episode(BaseModel):
     """
+    Represente episodes of season (belonging themselves to a serie) <br>
     
+    contains the following fields:
+    - season = ForeignKey on Season 
+    - episode_number: models.IntegerField
+    - title: CharField
+    - overview : TextField
+    - length: IntegerField
+    - release_date: DateField
+    - people = ManyToManyField on "person.Person", through="EpisodeCredit", related_name="episodes"
+    - banner_images: ArrayField of CharField
+    - tmdb_id: IntegerField
+
     """
     season = models.ForeignKey(
         Season, on_delete=models.CASCADE, related_name="episodes"
@@ -490,7 +548,7 @@ class Episode(BaseModel):
     class Meta:
 
         db_table = "episode"
-        unique_together = ("season", "episode_number")
+        unique_together = ("season", "episode_number") # should add tmdb_id ? or only for import check
         verbose_name = "Episode"
         verbose_name_plural = "Episodes"
         ordering = ["season", "episode_number"]
@@ -556,50 +614,6 @@ class Episode(BaseModel):
         )  # default banner image if None set.
 
 
-class Job(models.Model):
-    '''
-    ### <br> Stores a list of different jobs/work role. <br><br>
-    to be associated with Person and Media/Season/Episode 
-    on the corresponding through table MediaCredit/SeasonCredit/EpisodeCredit 
-    '''
-    # Constant Jobs type whitelisted to record
-    class JobType(models.TextChoices):
-        """
-            Act as whitelist to check against for the job allowed/interested to Save in Credits.
-        """
-        ACTOR = "Actor", "Actor"
-        CREATOR = "Creator", "Creator"
-        CO_DIRECTOR = "Co-Director", "Co-Director"
-        CO_PRODUCER = "Co-Producer", "Co-Producer"
-        DIRECTOR = "Director", "Director"
-        EXECUTIVE_PRODUCER = "Executive Producer", "Executive Producer"
-        FIRST_ASSIST_DIRECTOR = "First Assistant Director", "First Assistant Director"
-        PRODUCER = "Producer", "Producer"
-        WRITER = "Writer", "Writer"
-
-    name = models.CharField(max_length=255, unique=True)
-    # name = models.CharField(max_length=255, choices=JobType.choices, unique=True)  # e.g. "Director"
-    slug = models.SlugField(unique=True, blank=True, editable=False)
-
-    class Meta:
-        db_table = "job"
-        verbose_name = "Job"
-        verbose_name_plural = "Jobs"
-        ordering = ["name"]
-
-    def __str__(self):
-        return self.name
-
-    def clean(self):
-        if self.name not in self.JobType.choices:
-            raise ValidationError({"name": "Not in JobType.choices"})
-
-    def save(self, *args, **kwargs):
-        if not self.slug:
-            self.slug = slugify(self.name)
-        super().save(*args, **kwargs)
-
-
 # MediaCredit model is set into media_library/models.py to avoid circular import issues with Person model.
 # it is a through model for the ManyToMany relationship between Media and Person,
 # allowing to store additional information about the role of a person in a media entry.
@@ -616,9 +630,11 @@ class BaseCredit(models.Model):
         - job = models.ForeignKey on 'Job'
         - character_name = charfield, only used for actors / job="Actor"
 
-        related_mame = %(class)ss   for job & person so it dynamically gives reverse accesor via name class
-
+        related_mame = %(class)ss
+        for job & person so it dynamically gives reverse accesor via name class
+        eg calling from MediaCredit as .mediacredits
     """
+    
     person = models.ForeignKey('person.Person', on_delete=models.CASCADE, related_name='%(class)ss')
     job = models.ForeignKey("Job", on_delete=models.PROTECT, related_name="%(class)ss")
     character_name = models.CharField(max_length=255, blank=True)  # e.g. "Tony Stark"
@@ -644,6 +660,8 @@ class MediaCredit(BaseCredit):
     One person doing one job on one Media (a Movie or a Serie, season or episode). <br>
     allows Link through between a Media instance and the people's cast & crew. <br>
     - media = ForeignKey on 'Media'
+
+    Will essentially host for:  Actors - Director - Writer 
     """
 
     media = models.ForeignKey("Media", on_delete=models.CASCADE, related_name="credits")
@@ -660,6 +678,10 @@ class MediaCredit(BaseCredit):
             )
         ]
 
+    def __str__(self):
+        extra = f" as {self.character_name}" if self.character_name else ""
+        return f"{self.person} - {self.job}{extra} -- on (media {self.media.title})"
+        # return f"{self.person} - {self.job}{extra}"
 
 class SeasonCredit(BaseCredit):
     """
@@ -682,6 +704,9 @@ class SeasonCredit(BaseCredit):
             )
         ]
 
+    def __str__(self):
+        extra = f" as {self.character_name}" if self.character_name else ""
+        return f"{self.person} - {self.job}{extra} -- on (media {self.season.serie.title})"
 
 class EpisodeCredit(BaseCredit):
     """
@@ -704,6 +729,9 @@ class EpisodeCredit(BaseCredit):
             )
         ]
 
+    def __str__(self):
+        extra = f" as {self.character_name}" if self.character_name else ""
+        return f"{self.person} - {self.job}{extra} -- on (media {self.episode.title})"
 
 # When importing a new media
 
@@ -711,3 +739,98 @@ class EpisodeCredit(BaseCredit):
 # then onto movie_data.get('crew', '')
 # have a preselection of interested Job to save,
 # aka: director, first assist director, producer, exec producer,  writer,
+
+
+# x = [
+#     (1, 1449832),(2, 1449833),(3, 1449834),(4, 1449835),
+#     (5, 1449836),(6, 1449837),(7, 1449845),(8, 1449846),(9, 3052740),
+#     (10, 3052739),(11, 3052741),(12, 3052742),(13, 3052744),(14, 3052745),
+#     (15, 3052743),(16, 6902875),(17, 286636),(18, 286564),(19, 286656),
+#     (20, 3051373),(21, 3051374),(22, 3051375),(23, 3051378),(24, 3051379),
+#     (25, 3051381),(26, 3051384),(27, 3051386),(28, 3051388),(29, 3051391),
+#     (30, 3051393),(31, 3051396),(32, 286637),(33, 286638),(34, 286639),
+#     (35, 286645),(36, 286646),(37, 286647),(38, 286648),(39, 286649),
+#     (40, 286650),(41, 286652),(42, 286651),(43, 286653),(44, 286654),
+#     (45, 286663),(46, 286664),(47, 286566),(48, 286665),(49, 286662),
+#     (50, 286658),(51, 286659),(52, 286660),(53, 286661),(54, 286657),
+#     (55, 286640),(56, 286561),(57, 286641),(58, 286642),(59, 286643),
+#     (60, 2060170),
+# ]
+
+
+
+# Exist ep: 678544 - ep_num:1 - tmdb:286564
+# Exist ep: 678545 - ep_num:2 - tmdb:286636
+# Exist ep: 678546 - ep_num:3 - tmdb:2060170
+# Exist ep: 678547 - ep_num:4 - tmdb:1449832
+# Exist ep: 678548 - ep_num:5 - tmdb:1449833
+# Exist ep: 678549 - ep_num:6 - tmdb:1449834 
+# Exist ep: 678550 - ep_num:7 - tmdb:1449835 
+# Exist ep: 678551 - ep_num:8 - tmdb:1449836 
+# Exist ep: 678552 - ep_num:9 - tmdb:1449837 
+# Exist ep: 678553 - ep_num:10 - tmdb:1449845
+# Exist ep: 678554 - ep_num:11 - tmdb:1449846
+# Exist ep: 678555 - ep_num:12 - tmdb:3052742
+# Exist ep: 678556 - ep_num:13 - tmdb:3052745
+# Exist ep: 678557 - ep_num:14 - tmdb:3052739
+# Exist ep: 678558 - ep_num:15 - tmdb:3052741
+# Exist ep: 678559 - ep_num:16 - tmdb:6902875
+# Exist ep: 678560 - ep_num:17 - tmdb:3052743
+# Exist ep: 678561 - ep_num:18 - tmdb:3052744
+# Exist ep: 678562 - ep_num:19 - tmdb:3051373
+# Exist ep: 678563 - ep_num:20 - tmdb:3051374
+# Exist ep: 678564 - ep_num:21 - tmdb:3051375
+# Exist ep: 678565 - ep_num:22 - tmdb:305137
+# Exist ep: 678566 - ep_num:23 - tmdb:3051379
+# Exist ep: 678567 - ep_num:24 - tmdb:3051381
+# Exist ep: 678568 - ep_num:25 - tmdb:305138
+# Exist ep: 678569 - ep_num:26 - tmdb:305138
+# Exist ep: 678570 - ep_num:27 - tmdb:3051388n
+# Exist ep: 678571 - ep_num:28 - tmdb:3051391
+# Exist ep: 678572 - ep_num:29 - tmdb:305139
+# Exist ep: 678573 - ep_num:30 - tmdb:3051396
+# Exist ep: 678574 - ep_num:31 - tmdb:286637
+# Exist ep: 678575 - ep_num:32 - tmdb:286638
+# Exist ep: 678576 - ep_num:33 - tmdb:286639 
+# Exist ep: 678577 - ep_num:34 - tmdb:286645
+# Exist eps: 678578 - ep_num:35 - tmdb:286646
+# Exist eps: 678579 - ep_num:36 - tmdb:286647
+# Exist eps: 678580 - ep_num:37 - tmdb:286648
+# Exist eps: 678581 - ep_num:38 - tmdb:286649
+# Exist eps: 678582 - ep_num:39 - tmdb:286650
+# Exist eps: 678583 - ep_num:40 - tmdb:286652
+# Exist eps: 678584 - ep_num:41 - tmdb:286651
+# Exist eps: 678585 - ep_num:42 - tmdb:286653
+# Exist eps: 678586 - ep_num:43 - tmdb:286654
+# Exist eps: 678587 - ep_num:44 - tmdb:286663
+# Exist eps: 678588 - ep_num:45 - tmdb:286664
+# Exist eps: 678589 - ep_num:46 - tmdb:286566
+# Exist eps: 678590 - ep_num:47 - tmdb:286665
+# Exist eps: 678591 - ep_num:48 - tmdb:286662
+# Exist eps: 678592 - ep_num:49 - tmdb:286658
+# Exist eps: 678593 - ep_num:50 - tmdb:286659
+# Exist eps: 678594 - ep_num:51 - tmdb:286660
+# Exist eps: 678595 - ep_num:52 - tmdb:286661
+# Exist eps: 678596 - ep_num:53 - tmdb:286657
+# Exist eps: 678597 - ep_num:54 - tmdb:286640
+# Exist eps: 678598 - ep_num:55 - tmdb:286561
+# Exist eps: 678599 - ep_num:56 - tmdb:286641
+# Exist eps: 678600 - ep_num:57 - tmdb:286642
+# Exist eps: 678601 - ep_num:58 - tmdb:286643
+# Exist eps: 678602 - ep_num:59 - tmdb:286656
+
+
+
+
+
+# Example queries:
+
+# Get the 10 seasons with the most episodes.
+# seasons = Season.objects.annotate(
+#     episode_count=Count("episodes")
+# ).values(
+#     "id",
+#     "name",
+#     "episode_count",
+#     "serie__title"
+# ).order_by("-episode_count")[:10]

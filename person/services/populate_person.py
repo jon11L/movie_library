@@ -1,15 +1,3 @@
-import time
-
-from ..models import Person
-
-from devtools.services.debug_helper import _log_memory
-from devtools.services.extract_populate_media import (
-    get_sources,
-    bulk_create,
-    get_person_ids,
-    unique_slug,
-)
-
 """
 DATA MIGRATION:
 Creates one Person per distinct name found anywhere in the legacy data
@@ -53,6 +41,18 @@ reversing the migration entirely deletes any data/rows of models listed in model
       * Migrated people only have a name (tmdb_id is empty). The importer matches them
         to real TMDB people the next time each media is imported.
 """
+import time
+
+from ..models import Person
+
+from devtools.services.debug_helper import _log_memory
+from devtools.services.extract_populate_media import (
+    get_sources,
+    bulk_create,
+    get_person_ids,
+    unique_slug,
+)
+
 
 # ================= 1. Settings =======================
 BATCH_SIZE = 20000 # What amount 'names' will hold at most before flushing to bulk_create
@@ -99,10 +99,10 @@ def create_people():
     print(f"-- Populating Person's model starts")
     person = Person.objects.all()
 
-    # value = the first spelling we met (that is the one we save).
-    # Key = casefolded name (to detect "same person, different spelling"),
+    # Key: casefolded name (to detect "same person, different spelling"),
+    # value: the first spelling we met (that is the one we save).
     existing = set(get_person_ids().keys())  # people from an earlier run, does not create them twice 
-    used_slugs = set(p.slug for p in person)
+    used_slugs = set(person.values_list('slug', flat=True))
     
     names = {}
     
@@ -122,101 +122,8 @@ def create_people():
         # used_slugs = set(Person.objects.values_list("slug", flat=True))
     flush_names(existing, names, used_slugs)
 
-    people = Person.objects.count() # orinting out the count existing
+    people = Person.objects.count() # printing out the count existing
     print(f"-- Populating Person's model done!\n- Person: {people}")
     _log_memory("Migration finished.")
 
-
-
-
-
-
-
-
-
-# def reset_models(reset_models, connection):
-#     """
-#     Reset all models sent to this function. <br>
-#     Rows deleted, Sequence Ids move back to 1.
-
-#     Reset_models: expect a list of Models, that will be process for all row deletion
-#     connection: comes from 'from django.db import connection <br> schema_editor.connection '
-#     """
-#     db_alias = connection.alias
-
-#     for model in reset_models:
-#         try:
-#             print(f"-- Deleting rows from {model._meta.label}")
-#             deleted, _ = model.objects.using(db_alias).all().delete()
-#             print(f"-- Deleted {deleted:,} rows")
-
-
-#         except Exception:
-#             logger.exception(
-#                 "Failed to delete rows from model %s",
-#                 model._meta.label,
-#             )
-#             print("Failed to delete rows from model %s", model._meta.label)
-#             raise
-
-#     print("-- Resetting PostgreSQL ID sequences")
-#     # Resetting the sequence id to 1 after rows deletion
-#     try:
-#         with connection.cursor() as cursor:
-#             for model in reset_models:
-#                 try:
-#                     pk_column = model._meta.pk.column
-#                     table_name = model._meta.db_table
-
-#                     # Find the sequence associated with this table's PK.
-#                     cursor.execute(
-#                         "SELECT pg_get_serial_sequence(%s, %s)",
-#                         [table_name, pk_column],
-#                     )
-#                     sequence_name = cursor.fetchone()[0] # Cursor on the first row/seq found
-
-#                     if sequence_name:
-#                         # Reset the sequence to 1
-#                         cursor.execute(
-#                             "SELECT setval(%s::regclass, 1, false)",
-#                             [sequence_name],
-#                         )
-#                         print(
-#                             f"-- Reset sequence for {model._meta.label}: "
-#                             f"next ID will be 1, seq_name: {sequence_name}"
-#                         )
-#                     else:
-#                         print(
-#                             f"-- No PostgreSQL sequence found for "
-#                             f"{model._meta.label}"
-#                         )
-
-#                 except Exception:
-#                     logger.exception(
-#                         "Failed to reset sequence for model %s "
-#                         "(table: %s)",
-#                         model._meta.label,
-#                         model._meta.db_table,
-#                     )
-#                     print("Failed to reset sequence for model %s", "(table: %s)")
-#                     print(model._meta.label, model._meta.db_table,)
-#                     raise
-
-#     except Exception:
-#         logger.exception(
-#             "Failed while resetting PostgreSQL sequences for the "
-#             "requested models"
-#         )
-#         print("Failed while resetting PostgreSQL sequences for the requested models.")
-#         raise
-
-
-# ======================= 6. WHAT DJANGO ACTUALLY CALLS ========================
-
-# Call forward and backward in their respective migration file.
-# This file is intended for these migrations files:
-#   person/migrations/0002_populate_person.py
-#   media_library/migrations/0007_migrate_credits_people.py
-
-# DO NOT REMOVE, MOVE OR MODIFY THESE FILES, TREAT AS LEGACY MIGRATIONS
-# Until a migration squash happens, and the populating script becomes non longer relevant.
+    return people

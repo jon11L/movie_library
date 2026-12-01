@@ -65,9 +65,9 @@ class GenreAdmin(admin.ModelAdmin):
 
 
 # Test add new model in admin:
-# @admin.register(Job)
-# class JobAdmin(admin.ModelAdmin):
-#     list_display = ("pk", "name", "slug")
-#     prepopulated_fields = {"slug": ("name",)}
-#     search_fields = ("name",)
-#     list_filter = ("name",)
+@admin.register(Job)
+class JobAdmin(admin.ModelAdmin):
+    list_display = ("pk", "name", "slug")
+    # prepopulated_fields = {"slug": ("name",)}
+    search_fields = ("name",)
+    list_filter = ("name",)

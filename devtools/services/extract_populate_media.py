@@ -1,4 +1,17 @@
-import logging
+"""
+# Helper function file for:
+    person/services/populate_person.py
+    media_library/services/populate_jobs.py
+    media_library/services/populate_credits.py
+
+HOW THE FILE IS ORGANISED (read it top to bottom)
+  1. Settings          the job list and which Season.producer jobs we keep
+  2. Generic helpers   tiny tools that know nothing about the database models
+  3. Readers           turn ONE kind of legacy JSON into clean (name, ...) values
+  4. Table walkers     walk ONE legacy table and produce a uniform stream of rows
+  5.  Lookups          get_person_ids
+  6. Backward reverse function: (Optional!)
+"""
 
 # from django.db import migrations, connection
 # from django.core.management.color import no_style
@@ -15,36 +28,21 @@ from media_library.models import (
     MediaCredit,
     SeasonCredit,
     EpisodeCredit,
-
 )
-
 from person.models import Person
 
-"""
-# Helper function file for:
-    person/services/populate_person.py
-    media_library/services/populate_jobs.py
-    media_library/services/populate_credits.py
-
-HOW THE FILE IS ORGANISED (read it top to bottom)
-  1. Settings          the job list and which Season.producer jobs we keep
-  2. Generic helpers   tiny tools that know nothing about the database models
-  3. Readers           turn ONE kind of legacy JSON into clean (name, ...) values
-  4. Table walkers     walk ONE legacy table and produce a uniform stream of rows
-  5.  Lookups          get_person_ids
-  6. Backward reverse function: (Optional!)
-"""
-
+import logging
+import os
 # Configure Logging
-# BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# LOG_DIR = os.path.join(BASE_DIR, "logs")
-# os.makedirs(LOG_DIR, exist_ok=True)  # Ensure the directory exists
-# LOG_FILE = os.path.join(LOG_DIR, "tmdb_import.log")
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LOG_DIR = os.path.join(BASE_DIR, "logs")
+os.makedirs(LOG_DIR, exist_ok=True)  # Ensure the directory exists
+LOG_FILE = os.path.join(LOG_DIR, "transfer_media_credits.log")
 
-# logging.basicConfig(
-#     format="%(asctime)s - %(levelname)s - %(message)s",
-#     level=logging.INFO,
-# )
+logging.basicConfig(
+    format="%(asctime)s - %(levelname)s - %(message)s",
+    level=logging.INFO,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -68,7 +66,7 @@ def _clean(text):
     return " ".join(text.split()) if isinstance(text, str) else ""
 
 
-def unique_slug(name, used):
+def unique_slug(name: str, used: set):
     """'Tom Hanks' -> 'tom-hanks', or 'tom-hanks-2' if taken. Not ASCII -> 'person'."""
     base = slugify(name) or "person"
     slug, n = base, 2
@@ -150,6 +148,7 @@ def extract_producer(value):
         [{"job": "Co-Executive Producer", "name": "James Genn"},
             {"job": "Casting", "name": "Carmen Cuba"}]
       ->  ("James Genn", "Co-Producer")      (Casting is not in SEASON_CREW_JOBS: skipped)
+        So if a producer was saved as job:secondary producer gets removed
     """
     for item in _list_items(value):
         if not isinstance(item, dict):
@@ -206,6 +205,11 @@ def _movie_rows():
         .order_by("id")
         .iterator(chunk_size=CHUNK)
     )
+
+
+# Check but maybe add if statement ensure it is the correct job.
+# like, if 
+
 
     for pk, director, writer, casting in rows:
         for name in _names(director):
