@@ -3,8 +3,9 @@ import traceback
 import random
 
 from django.db import transaction
-from core.tools.helper_reusable_function import parse_date
+from django.utils import timezone
 
+from core.tools.helper_reusable_function import parse_date
 from import_data.api_clients.TMDB.fetch_data import get_api_data
 from import_data.tools.check_media_validity import check_movie_validity
 from import_data.tools.build_genre_field import sync_genres
@@ -217,7 +218,8 @@ def save_or_update_movie(tmdb_id: int, exist_movie, job_names=None):
             # images & trailer
             "poster_images" : poster_images,
             "banner_images" : banner_images,
-            "trailers" : yt_trailer
+            "trailers" : yt_trailer,
+            "updated_at": timezone.now(),
             }
 
         with transaction.atomic():

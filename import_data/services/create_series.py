@@ -163,6 +163,7 @@ def save_or_update_series(tmdb_id, job_names=None):
         "poster_images": poster_images,
         "banner_images": banner_images,
         "status": serie_data.get('status'),
+        "updated_at": timezone.now(),
     }
 
     try:
@@ -326,6 +327,7 @@ def get_seasons(serie: object, number_of_seasons: list[int], tmdb_id: int, job_n
             "overview" : season_data.get('overview'),
             "poster_images": posters,
             "trailers" : yt_trailer,
+            "updated_at": timezone.now(),
         }
 
         try:
