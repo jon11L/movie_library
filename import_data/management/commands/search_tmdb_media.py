@@ -116,27 +116,7 @@ class Command(BaseCommand):
                 f"{imported['skipped']} skipped/failed - {imported['runtime']}s"
             ))
 
-
-            # check Db count after
-            c_ep_aft = EpisodeCredit.objects.all().count()
-            c_ep_credit_aft = EpisodeCredit.objects.all().count()
-            c_season_cred_aft = SeasonCredit.objects.all().count()
-            c_season_aft = Season.objects.all().count()
-            c_movie_aft = Movie.objects.all().count()
-            c_serie_aft = Serie.objects.all().count()
-            c_media_credit_aft = MediaCredit.objects.all().count()
-            c_pers_aft = Person.objects.all().count()
-
-            print(
-                f"DB after:"
-                f"\n{c_movie_aft }(movie){c_serie_aft}(serie) --> credit {c_media_credit_aft}"
-                f"\ncount season: {c_season_aft } --> credits:{c_season_cred_aft}(season)"
-                f"\ncount episode: {c_ep_aft} --> credits:{c_ep_credit_aft}(ep)"
-                f"\ncount person: {c_pers_aft}"
-                f""
-            )
-
-            transaction.set_rollback(True) # Cancel all DB performed operation  // To remove when all set.
+            # transaction.set_rollback(True) # Cancel all DB performed operation  // To remove when all set.
 
         log_import = (
             f"SUMMARY: Multi-search (import)"
@@ -149,15 +129,6 @@ class Command(BaseCommand):
         # saved log in file report import.
         logger.info(log_import)
         self.stdout.write(self.style.SUCCESS(log_import))
-
-
-
-# DB before:
-# 51488(movie)8968(serie) --> credit 597225
-# count season: 43354 -->  credits:247634(season)
-# count episode: 1884869 -->  credits:1884869(ep)
-# count person: 515983
-
 
 
 
