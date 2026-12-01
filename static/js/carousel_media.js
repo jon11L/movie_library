@@ -1,6 +1,6 @@
-(function () {
+let hoverTimer = null;
+const CARD = '.media-grid .media-card';
 
-    let hoverTimer = null;
 
     const CARD = '.carousel-card .media-card';
 
@@ -21,11 +21,9 @@
         clearTimeout(hoverTimer);
 
         // Set a timer befor the hovered transition/animation starts
-        // hoverTimer = setTimeout(() => {
-        card.classList.add('is-hovered');
-        console.log(`mouse hover, adding attr: is-hovered`)
-
-        // }, 2500);
+        hoverTimer = setTimeout(() => {
+            card.classList.add('is-hovered');
+        }, 4500);
     });
 
 
@@ -49,22 +47,15 @@
         if (!card) return;
 
         if (card.classList.contains('is-hovered')) {
-            // clearTimeout(hoverTimer);
-            // card.classList.remove('is-hovered');
-            if (card.classList.contains('is-active')) {
-                console.log(`class contains: is-active cls attr -- Removing attr.`);
-                card.classList.remove('is-active');
-            } else {
-                clearTimeout(hoverTimer);
-                hoverTimer = setTimeout(() => card.classList.add('is-active'), 250);
-                console.log(`adding cls attr: is-active`);
-            }
-
-        } else {
-            clearTimeout(hoverTimer); // cancel if moved away before 2s
-            hoverTimer = setTimeout(() => card.classList.add('is-hovered'), 1250);
-            console.log(`adding cls attr: is-hovered`);
+            clearTimeout(hoverTimer);
+            card.classList.remove('is-hovered');
         }
+            else {
+                clearTimeout(hoverTimer); // cancel if moved away before 2s
+                hoverTimer = setTimeout(() => {
+                    card.classList.add('is-hovered');
+                }, 500);
+            }
     });
 
 }) ();
