@@ -1,24 +1,25 @@
 import logging
-import datetime
 import time
 import random
 import os
 
 from django.core.management.base import BaseCommand
 
-from media_library.models import Serie
-# from import_data.api_clients.TMDB.fetch_series import get_serie_data
+from core.tools.wrappers import timer, num_queries
+
 from import_data.api_clients.TMDB.fetch_data import get_api_data
 from import_data.services.create_series import save_or_update_series
 from import_data.tools.media_update_check import check_update_since
 from import_data.tools.build_endpoint_import import get_page
-
+from import_data.services.process_list_media import process_serie_list
+# models
+from media_library.models import Serie
 
 # Configure Logging
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOG_DIR = os.path.join(BASE_DIR, "logs")
 os.makedirs(LOG_DIR, exist_ok=True)  # Ensure the directory exists
-LOG_FILE = os.path.join(LOG_DIR, "tmdb_import.log")
+LOG_FILE = os.path.join(LOG_DIR, "tmdb_import_series.log")
 
 logging.basicConfig(
     format="%(asctime)s - %(levelname)s - %(message)s",
@@ -40,6 +41,8 @@ logger.propagate = False
 class Command(BaseCommand):
     help = 'Import series data from TMDB'
 
+    @timer
+    # @num_queries
     def handle(self, *args, **kwargs):
         self.import_list_series()
 
@@ -74,13 +77,12 @@ class Command(BaseCommand):
         # retry feature if the url page brings error (eg. out of range).
         while retry < MAX_RETRIES:
             endpoint = random.choice(endpoints)
-
             page = get_page(endpoint)
 
             self.stdout.write(
                 f"Fetching series from '{endpoint}' list, With page n: {page}"
-                ) # debug print
-            
+                )
+
             try:
                 list_series = get_api_data(
                     page=page,
@@ -93,11 +95,12 @@ class Command(BaseCommand):
                     raise ValueError("No series list found or too few results.")
 
                 self.stdout.write(
-                    f"Processing the list of series."
-                    f"\n" + "=" * 50 + "\n\n"
-                )
+                    f"Processing the list of series.\n" + "=" * 50 + "\n\n")
 
-                batch = self.process_serie_list(list_series, imported, start_time)
+                # loop and run through all the serie fetched.
+                batch = process_serie_list(
+                    self, list_series["results"], imported, start_time
+                )
                 imported = batch
                 break # if list_series exist then break out of the Loop
 
@@ -145,113 +148,6 @@ class Command(BaseCommand):
         logger.info(log_import)
         self.stdout.write(self.style.SUCCESS(log_import))
 
-
-    def process_serie_list(self, list_series, imported: dict, start_time):
-        '''
-        Process a batch of series from TMDB api response.\n
-        return the count of imported/saved and skipped items
-        - count, created, updated, skipped
-        '''
-        imported = imported
-
-        for serie in list_series['results']:
-            # ------- break here after 4 series so the Task does not run too long. --------
-            # test check with timing. If over 15sec
-            check_time = time.time()
-            elapsed_time =  check_time - start_time
-
-            if elapsed_time > 12.0:
-                self.stdout.write(f"Breaking after {imported['count']} series.\n")
-                break
-
-            imported["count"] += 1
-
-            self.stdout.write(f"-------")  # debug print
-            self.stdout.write(
-                f"Importing *Serie {imported["count"]} (id: {serie['id']})"
-            )  # debug print
-
-            # Check if serie exists
-            if not Serie.objects.filter(tmdb_id=serie['id']).exists():
-                time.sleep(0.5)
-
-                try:
-                    new_serie, is_created = save_or_update_series(serie['id'])
-                    if new_serie:
-                        imported['created'] += 1
-                        self.stdout.write(
-                            self.style.SUCCESS(
-                                f"Imported serie: {serie['name']}\n"
-                                f"\n" + "=" * 50 + "\n\n"
-                            )
-                        )
-                    else:
-                        imported['skipped'] += 1
-                        self.stdout.write(
-                            self.style.WARNING(
-                                f"Cancel to import serie: {serie['name']}. No data returned\n"
-                                "Skipping....\n"
-                                f"\n" + "=" * 50 + "\n\n"
-                            )
-                        )
-
-                except Exception as e:
-                    self.stdout.write(
-                        f"Error importing {serie['id']} "
-                        f"- {serie['name']}: {e}"
-                    )
-                    imported["skipped"] += 1
-                    continue
-
-            else:
-                # if the serie already exist, check when it was released and updated
-                # and if it necessit a new update
-                # Reduces unnecessary api calls if serie was recently updated in DB
-                exist_serie = Serie.objects.get(tmdb_id=serie['id'])
-                need_update, desired_updt_days = check_update_since(exist_serie, "Serie")
-
-                if need_update == False:
-                    # if time_difference.days < 14:
-                    self.stdout.write(self.style.WARNING(
-                        f"{serie['name']} already exists in DB "
-                        f"and was updated less than {desired_updt_days} days ago.\n"
-                        "-- Skipping....\n"
-                        f"\n" + "=" * 50 + "\n\n"
-                        ))
-                    imported['skipped'] += 1
-                    continue
-
-                else:
-                    # proceed to update the serie's object data
-                    time.sleep(0.5)
-                    self.stdout.write(
-                        self.style.WARNING(
-                            f"'{serie['name']}' already exists in DB. "
-                            f"-- Min-delay update of {desired_updt_days} days passed. "
-                            f"-- Updating!\n"
-                        )
-                    )
-                    new_serie, is_created = save_or_update_series(serie['id'])
-
-                    if new_serie and not is_created:
-                        imported['updated'] += 1
-                        self.stdout.write(
-                            self.style.SUCCESS(
-                                f"Updated  serie: **{new_serie}**"
-                                f"\n" + "=" * 50 + "\n\n"
-                            ))
-
-                    elif not new_serie:
-                        imported['skipped'] += 1
-                        self.stdout.write(
-                            self.style.WARNING(
-                                f"**Cancel to save in DB. "
-                                f"No serie or no sufficient data. Probably deleted. **"
-                                f"\n" + "=" * 50 + "\n\n"
-                            )
-                        )
-
-        return imported
 
 
 # ------ To import a single serie ---- // NOT IN USE. //

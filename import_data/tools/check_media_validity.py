@@ -20,7 +20,9 @@ def check_movie_validity(movie_data, processed_data: dict):
     # priorities:
     LOW = 1 # (11 fields), 
     MEDIUM = 2 # (8 fields), 
+    MEDIUM_HIGH = 3 # (8 fields), 
     HIGH = 4.5 # (5)
+    VERY_HIGH = 6 # (5)
 
     today = datetime.date.today()
     processed_data = processed_data
@@ -39,7 +41,7 @@ def check_movie_validity(movie_data, processed_data: dict):
             "value": bool(
                 movie_data.get("title") or bool(movie_data.get("original_title"))
             ),
-            "priority": HIGH,
+            "priority": VERY_HIGH,
         },
         "director": {
             "value": len(processed_data.get("director", [])) > 0,
@@ -57,11 +59,11 @@ def check_movie_validity(movie_data, processed_data: dict):
         # medium priority
         "genre": {
             "value": len(processed_data.get("genre", [])) > 0,
-            "priority": MEDIUM,
+            "priority": MEDIUM_HIGH,
         },
         "production": {
             "value": len(processed_data.get("production", [])) > 0,
-            "priority": MEDIUM,
+            "priority": MEDIUM_HIGH,
         },
         "banner_images": {
             "value": len(processed_data.get("banner_images", [])) > 0,
@@ -80,8 +82,8 @@ def check_movie_validity(movie_data, processed_data: dict):
             and movie_data.get("runtime") > 0,
             "priority": MEDIUM,
         },
+        "imdb_id": {"value": bool(movie_data.get("imdb_id")), "priority": MEDIUM_HIGH},
         "overview": {"value": bool(movie_data.get("overview")), "priority": MEDIUM},
-        "imdb_id": {"value": bool(movie_data.get("imdb_id")), "priority": MEDIUM},
         # low priority
         "original_title": {
             "value": bool(movie_data.get("original_title")),
@@ -185,6 +187,7 @@ def check_serie_validity(serie_data, processed_data: dict):
     Total fields to check: **20**
     '''
     BASE_SCORE = 50 # if missing data, point are subtracted according to the priority set
+    MIN_REQUIRED_SCORE = 35
     # priorities:
     LOW = 1.5 # (11 fields), 
     MEDIUM = 3 # (5 fields), 
@@ -195,12 +198,15 @@ def check_serie_validity(serie_data, processed_data: dict):
     processed_data = processed_data
     first_air_date = processed_data.get("first_air_date")
 
+    print(f"check_serie_validity: ")
     if first_air_date and first_air_date > today:
         print(f"Serie has a future release date: {first_air_date}.")
         MIN_REQUIRED_SCORE = 31
+    elif first_air_date and first_air_date < today:
+        print(f"Serie already released : {first_air_date}.")
     else:
-        print(f"Serie already released or no release date found: {first_air_date}.")
-        MIN_REQUIRED_SCORE = 35
+        print(f"Serie has no release date found: {first_air_date}.")
+
 
     all_datas = {
         # high priority

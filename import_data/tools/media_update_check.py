@@ -31,14 +31,13 @@ def check_update_since(media: object, media_type: str):
     updated_at = media.updated_at.date()
     updated_since = datetime.datetime.now(datetime.timezone.utc).date() - updated_at 
 
-    print(f"- {media_type} {media.tmdb_id} - {media.title} exists.")
     print(f"- Last updated {updated_since.days} days ago. {updated_at}")
 
     if media_type == "Serie":
         last_ep_out = Episode.objects.filter(
             season__serie=media,  # ← Follow relationship backwards
-            release_date__isnull=False      # ← Only episodes with release_date
-        ).order_by('-release_date').first()  # ← Get the most recent
+            release_date__isnull=False  # ← Only episodes with release_date
+        ).order_by('-release_date').first()
 
     if last_ep_out:
         # only works when a serie was being sent and last season had episoeds with rels_date
@@ -54,7 +53,10 @@ def check_update_since(media: object, media_type: str):
     # check if release date is in the past
     if release_date:
         when_release =  datetime.date.today() - release_date
-        if when_release.days < 0:
+        if not when_release:
+            print(f"bug, it does not get the 'when release' date")
+        
+        elif when_release.days < 0:
             # Movie/Serie is not released yet.
             print(f"- {media_type} is not released yet... -- In '{when_release.days} days'")
 
@@ -71,15 +73,15 @@ def check_update_since(media: object, media_type: str):
             else:
                 print(f"- {media_type} was updated before the release date or never updated. updt:{updated_at}") 
                 
+        print(f"is_released, is_recently_released, is_update_after_release, when release")
+        print(f"{is_released}, {is_recently_released}, {is_update_after_release} , {when_release.days if release_date else None}")
     desired_updt_days = 15 # gives a minimum of 15 days before updating again
-    print(f"is_released, is_recently_released, is_update_after_release, when release")
-    print(f"{is_released}, {is_recently_released}, {is_update_after_release} , {when_release if release_date else None}")
     
     # set how long before a Media get updated again depending on certain conditons 
     # eg. when was it released? was it updated after release?
     if is_recently_released and is_update_after_release:
         # Media rencently released and updated already
-        desired_updt_days = 17
+        desired_updt_days = 10
 
     elif is_recently_released and not is_update_after_release:
         # Media recently released but not updated since release, need updates
@@ -88,16 +90,18 @@ def check_update_since(media: object, media_type: str):
     # to modify (give low num) or comment this condition if Db structure and import has changed,
     elif is_released and not is_recently_released and is_update_after_release:
         # Media released since a while and updated already, no need to reupdate often
-        desired_updt_days = 40
+        desired_updt_days = 4 # Reset when media data has been updated
         
     elif release_date and not is_released and when_release.days >= -30:
         # Media not released but releasing within 30days so more info may be added 
-        desired_updt_days = 2
+        desired_updt_days = 3
 
     elif release_date and not is_released and when_release.days <= -100:
         # Media not releasing soon so more info may be added or wait to get close the release
         desired_updt_days = 30
 
+
+    #Temporarily allow all update so it can fill the new Credits models: return True
     if updated_since.days <= desired_updt_days:
         return False, desired_updt_days
     return True, desired_updt_days

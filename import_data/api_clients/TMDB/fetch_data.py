@@ -1,7 +1,10 @@
-from .base_client import TMDBClient
 import time
 import random
 import requests
+from typing import Any, Iterable
+
+from .base_client import TMDBClient
+
 
 def get_api_data(*args, **kwargs): 
     """
@@ -21,20 +24,32 @@ def get_api_data(*args, **kwargs):
     MAX_RETRIES = 3
     retry = 0
     tmdb_client = TMDBClient()
+    data = {}
 
     # Retry logic
     while retry < MAX_RETRIES:
         # pass the same data as in get_api_data(*args, **kwargs) 
-        url = tmdb_client.generate_url(*args, **kwargs)
-        headers = tmdb_client.HEADERS
-
         try:
+            url = tmdb_client.generate_url(*args, **kwargs)
+            headers = tmdb_client.HEADERS
+
+            if not url:
+                retry += 1
+                print(
+                    'Reason: Url empty.\n'
+                    f'Retrying... Attempt {retry}/{MAX_RETRIES} in {retry}seconds\n'
+                    )
+                time.sleep(retry)
+                continue
+        
             response = requests.get(url, headers=headers)
             print(f"API call made: {url}")  # debug print
             if response.status_code == 200:
                 # Successful response. Returns the json data and stops here.
                 print(f"Response received. success: {response.status_code}\n")
-                return response.json()
+                data = response.json()
+                return data
+            
             elif response.status_code == 34:
                 retry += 1
                 print(
@@ -79,7 +94,7 @@ def get_api_data(*args, **kwargs):
             "Max retries reached. Call failed.\n"
             f"Could not fetch successful result for '{kwargs.get('t_type')}' with url: \n{url}."
             )
-        return None # exit this query call if max retries reached
+        return data # exit this query call if max retries reached
 
     print("--------Max retries reached. Exiting.----(Check for possible error with URL)")
 
