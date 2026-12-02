@@ -178,7 +178,6 @@ def save_or_update_series(tmdb_id, job_names=None):
             # Media created, Pk attribute is available, associating genres with the serie instance.
             sync_genres(serie, serie_data.get("genres", []))
 
-
             if serie and is_created:
                 print(f"\n*New serie Created: '{serie}'")
             elif serie and not is_created:

@@ -72,14 +72,13 @@ class Command(BaseCommand):
 
         while retry < MAX_RETRIES:
             endpoint = random.choice(endpoints)
-
-            # select a date depending on the endpoint and if a date for top pages.
-            page = get_page(endpoint)
+            page = get_page(endpoint) # select a date depending on the endpoint and if a date for top pages.
 
             self.stdout.write(
                 f"Fetching movies from '{endpoint}' list, With page n: {page}\n"
             )
 
+            # 1. FETCH API DATA
             try:
                 list_movies = get_api_data(
                     page=page,
@@ -93,17 +92,6 @@ class Command(BaseCommand):
                         "No movies list found or too few results."
                     )
 
-                self.stdout.write(
-                    "Processing the list of movies.\n"
-                    f"\n" + "=" * 50 + "\n\n"
-                )
-
-                # process the list of movie to check and create new objects
-                batch = process_movie_list(self, list_movies['results'], imported)
-                imported = batch
-
-                break # break the while Loop if page is reached
-
             except ValueError as value_e:
                 retry += 1
                 self.stdout.write(
@@ -111,10 +99,14 @@ class Command(BaseCommand):
                     f" page={page}, endpoint={endpoint}."
                     f"\nError message: '{value_e}'"
                     )
-                self.stdout.write(self.style.WARNING(
-                    f"Retrying... Attempt {retry}/{MAX_RETRIES} in {retry*4}seconds"
+                
+                if retry < MAX_RETRIES:
+                    self.stdout.write(self.style.WARNING(
+                        f"Retrying... Attempt {retry}/{MAX_RETRIES} "
+                        f"in {retry * 4} seconds"
                     ))
-                time.sleep(retry*4)  # wait before retrying
+                    time.sleep(retry * 4)
+                continue
 
             except Exception as e:
                 retry += 1
@@ -123,10 +115,25 @@ class Command(BaseCommand):
                     f"page={page}, endpoint={endpoint}."
                     f"\n(Exception) Error message: '{e}'"
                     )
-                self.stdout.write(self.style.WARNING(
-                    f"Retrying... Attempt {retry}/{MAX_RETRIES} in {retry*4}seconds"
+                
+                if retry < MAX_RETRIES:
+                    self.stdout.write(self.style.WARNING(
+                        f"Retrying... Attempt {retry}/{MAX_RETRIES} "
+                        f"in {retry * 4} seconds"
                     ))
-                time.sleep(retry*4)
+                    time.sleep(retry * 4)
+                continue
+
+            # 2. PROCESS MOVIES
+            self.stdout.write(
+                "Processing the list of movies.\n"
+                f"\n" + "=" * 50 + "\n\n"
+            )
+            # process the list of movie to check and create new objects
+            batch = process_movie_list(self, list_movies['results'], imported)
+            imported = batch
+
+            break # break the while Loop if page is reached
 
         # --- If all retries failed, exit early ---
         if retry == MAX_RETRIES:
@@ -141,6 +148,7 @@ class Command(BaseCommand):
         end_time = time.time()
         elapsed_time = end_time - start_time
         imported['runtime'] = round(elapsed_time, 2)
+
         # final summary, logs result into file:
         self.stdout.write(
             self.style.SUCCESS(
@@ -161,112 +169,6 @@ class Command(BaseCommand):
         logger.info(log_import)
         self.stdout.write(self.style.SUCCESS(log_import))
 
-
-    # def process_movie_list(self, list_movies, imported: dict):
-    #     '''
-    #     Process a batch of movie list from TMDB api response.\n
-    #     Check if the movie already exist.\n
-    #     send to check if enough to date to create/update\n
-        
-    #     return the count of imported/saved movies and skipped
-    #     - count, created, updated, skipped
-    #     '''
-    #     for movie in list_movies['results']:
-    #         # time.sleep(1)
-    #         imported['count'] += 1
-    #         tmdb_id = movie['id']
-    #         title = movie['title']
-    #         self.stdout.write(
-    #             f"\n" + "=" * 50 + "\n\n"
-    #             f"passing movie {imported['count']}\n"
-    #             f"Importing Movie title: {title} (ID: {tmdb_id})\n"
-    #             )
-
-    #         if movie['adult']:
-    #             self.stdout.write(
-    #                 self.style.WARNING(
-    #                     f"Movie {tmdb_id} is marked as adult content. Skipping..."
-    #                 )
-    #             )
-    #             imported["skipped"] += 1
-    #             continue
-
-    #         # Check if media does not exists
-    #         if not Movie.objects.filter(tmdb_id=tmdb_id).exists():
-    #             time.sleep(0.5)
-
-    #             try:
-    #                 # grab and save Datas from api query in a new single movie's instance
-    #                 new_movie, created = save_or_update_movie(tmdb_id)
-    #                 if new_movie:
-    #                     imported['created'] += 1
-    #                     self.stdout.write(
-    #                         self.style.SUCCESS(f"Imported movie: **{new_movie}** \n")
-    #                     )
-    #                 else:
-    #                     imported["skipped"] += 1
-    #                     self.stdout.write(
-    #                         self.style.ERROR(
-    #                             f"Cancel import of movie ID: {tmdb_id}. "
-    #                             f"No sufficient data returned."
-    #                         )
-    #                     )
-
-    #             except Exception as e:
-    #                 self.stdout.write(self.style.ERROR(f"Error importing {movie['title']}: {e}"))
-    #                 imported['skipped'] += 1
-    #                 continue
-
-    #         else:
-    #             # if the movie already exist, check when it was released and updated
-    #             # and if it necessit a new update
-    #             # Reduces unnecessary api calls if movie was recently updated in DB
-    #             exist_movie = Movie.objects.get(tmdb_id=tmdb_id)
-    #             need_update, desired_updt_days = check_update_since(exist_movie, "Movie")
-
-    #             if need_update == False:
-    #                 self.stdout.write(self.style.WARNING(
-    #                     f"{movie['title']} already exists in DB"
-    #                     f"and was updated less than {desired_updt_days} days ago. "
-    #                     " -- Skipping....\n"
-    #                     f"\n" + "=" * 50 + "\n\n"
-    #                     ))
-    #                 imported['skipped'] += 1
-    #                 continue
-
-    #             else:
-    #                 # proceed to update the serie's object data
-    #                 time.sleep(0.5)
-
-    #                 self.stdout.write(
-    #                     self.style.WARNING(
-    #                         f"'{movie['title']}' already exists in DB. "
-    #                         f"-- Min-delay update of {desired_updt_days} days passed. "
-    #                         f"-- Updating!\n"
-    #                     )
-    #                 )
-    #                 new_movie, is_created = save_or_update_movie(tmdb_id)
-
-    #                 if new_movie and not is_created:
-    #                     imported['updated'] += 1
-    #                     self.stdout.write(
-    #                         self.style.SUCCESS(
-    #                             f"Updated  movie: **{new_movie}**"
-    #                             f"\n" + "=" * 50 + "\n\n"
-    #                         )
-    #                     )
-
-    #                 elif not new_movie:
-    #                     imported['skipped'] += 1
-    #                     self.stdout.write(
-    #                         self.style.WARNING(
-    #                             f"**Cancel to save in DB. "
-    #                             f"No movie or no sufficient data. Probably deleted. **"
-    #                             f"\n" + "=" * 50 + "\n\n"
-    #                         )
-    #                     )
-
-    #     return imported
 
 
 #   # Determine appropriate HTTP status code

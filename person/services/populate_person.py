@@ -41,18 +41,17 @@ reversing the migration entirely deletes any data/rows of models listed in model
       * Migrated people only have a name (tmdb_id is empty). The importer matches them
         to real TMDB people the next time each media is imported.
 """
-import time
 
-from ..models import Person
-
+from core.tools.helper_reusable_function import unique_slug, get_all_exist_slugs
 from devtools.services.debug_helper import _log_memory
 from devtools.services.extract_populate_media import (
     get_sources,
     bulk_create,
     get_person_ids,
-    unique_slug,
+#    unique_slug,
 )
-
+# models
+from ..models import Person
 
 # ================= 1. Settings =======================
 BATCH_SIZE = 20000 # What amount 'names' will hold at most before flushing to bulk_create
@@ -82,7 +81,7 @@ def flush_names(exist: set, names:dict, used_slugs):
         Person(full_name=name, slug=unique_slug(name, used_slugs))
         for key, name in names.items()
         if key not in exist
-    )
+    ) # loop over Person's name and existing slugs to create unique slugs
     
     bulk_create(Person, new_people)
     # append the new retained names to list of already existing names.
@@ -101,9 +100,10 @@ def create_people():
 
     # Key: casefolded name (to detect "same person, different spelling"),
     # value: the first spelling we met (that is the one we save).
-    existing = set(get_person_ids().keys())  # people from an earlier run, does not create them twice 
-    used_slugs = set(person.values_list('slug', flat=True))
-    
+    existing_pers = set(get_person_ids().keys())  # people from an earlier run, does not create them twice 
+    # used_slugs = set(person.values_list('slug', flat=True))
+    used_slugs = get_all_exist_slugs(person)
+
     names = {}
     
     # Pass over every legacy table, keep one spelling per case-insensitive name.
@@ -111,16 +111,16 @@ def create_people():
         _log_memory(f"...")
         for _parent, _job, name, _role in rows():  # `_x` = value not needed here
             key = name.casefold()
-            if key not in existing:
+            if key not in existing_pers:
                 names.setdefault(key, name)
 
             if len(names) >= BATCH_SIZE:
             # Larger batch, if over send to bulk_create
-                flush_names(existing, names, used_slugs)
+                flush_names(existing_pers, names, used_slugs)
 
         # already_there = _person_ids(Person)  # people from an earlier run, does not create them twice 
         # used_slugs = set(Person.objects.values_list("slug", flat=True))
-    flush_names(existing, names, used_slugs)
+    flush_names(existing_pers, names, used_slugs) # any remaining
 
     people = Person.objects.count() # printing out the count existing
     print(f"-- Populating Person's model done!\n- Person: {people}")

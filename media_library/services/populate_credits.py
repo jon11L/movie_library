@@ -84,5 +84,6 @@ def create_credits():
         bulk_create(Credit, credits, ignore_conflicts=True)  # duplicates are skipped
         count_credit = Credit.objects.count()
         print(f"-- Total credit {count_credit} created\n")
+    
     _log_memory(f"Migration Finished -- in total '{count_credit}' credit were created.")
     return count_credit

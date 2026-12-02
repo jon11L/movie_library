@@ -10,8 +10,7 @@ from import_data.api_clients.TMDB.fetch_data import get_api_data
 from import_data.tools.check_media_validity import check_movie_validity
 from import_data.tools.build_genre_field import sync_genres
 from import_data.tools.tmdb_data_extract_credits import set_credits_and_people
-from import_data.services.set_credits import sync_credits
-from import_data.tools.set_people import process_candidates_to_people
+
 # Models
 from media_library.models import Movie
 from person.models import Person

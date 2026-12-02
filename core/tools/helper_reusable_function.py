@@ -1,5 +1,8 @@
 import datetime
 
+from django.utils.text import slugify
+
+
 def parse_date(value):
     """
     Turn any variable with datetime value into a datetime object. <br>
@@ -14,10 +17,9 @@ def parse_date(value):
         return None
 
 
-
-
-def get_all_slugs(people) -> set[str]:
+def get_all_exist_slugs(obj) -> set[str]:
     '''
+    pass a list of object instances and get all the existing slugs <br>
     Get all existing slug into a set()
     it will load hundred thousands of value...
     <hr>
@@ -33,8 +35,19 @@ def get_all_slugs(people) -> set[str]:
     print(f"Get all people slugs for future creation to ensure unique")
     slugs: set[str] = set()
     # slugs = {p.slug for p in people}
-    slugs = set(people.values_list('slug'))
+    slugs = set(obj.values_list('slug', flat=True))
 
     print(f"some slugs: {[s for i, s in enumerate(slugs) if i <= 4]}")
     print(f"Got all slug: {len(slugs)} slugs fetched")
     return slugs
+
+
+def unique_slug(name: str, used: set):
+    """'Tom Hanks' -> 'tom-hanks', or 'tom-hanks-2' if taken. Not ASCII -> 'person'."""
+    base = slugify(name) or "person"
+    slug, n = base, 2
+    while slug in used:
+        slug = f"{base}-{n}"
+        n += 1
+    used.add(slug)
+    return slug
