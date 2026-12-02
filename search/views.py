@@ -166,6 +166,7 @@ def search(request):
         # Allow to keep the query parameter in the url for pagination
         query_pagin_url = query_params.urlencode()
 
+        # Set and Remove the order by parameter
         if 'order_by' in query_params:
             sel_order = query_params.get('order_by')
             print(f"selected order: {sel_order}")

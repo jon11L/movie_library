@@ -28,13 +28,12 @@
                         <!-- click on search button in Navbar without search given // same with search filter button without any filter applied-->
                         {% if not total_found and not query_params %}
                         <h3 style="color: green;">Start your search</h3>
-                        <div style="padding-bottom: 18%;"></div>
                     
                         <!-- filter form button clicked with filters and results -->
                         {% elif query_params and total_found %}
                         <h3 style="color: green;">Search results for your query.</h3>
                         <div class="d-block d-sm-flex" style="gap: 0.75rem; color: darkgreen; margin-bottom: 1rem; justify-content: center;">
-                            <h5 style="color: inherit;">{{ total_found }} items match your query.</h5>        
+                            <h5 style="color: inherit;">{{ total_found }} match found.</h5>        
                             <h5 style="color: inherit;">
                                 {% if content_type == 'all' or content_type == 'movie' %}
                                 {{ movie_count }}
@@ -63,7 +62,6 @@
                         {% elif query_params and not total_fount %}
                         <h3 style="color: red;">No result could be found based on your query</h3>        
                         <h6 style="color: darkred;"> please refine your filtering options</h6>
-                        <div style="padding-bottom: 15%;"></div>
                         {% endif %}
                     </div>
                     
@@ -81,32 +79,8 @@
     </div>
 
 
-<script>
-    document.getElementById('toggleDateRange').addEventListener('change', function() {
-        const exactDateField = document.getElementById('exactDateField');
-        const rangeDateField = document.getElementById('rangeDateField');
-        const exactYearActif = document.getElementById('exact-year-actif');
-        const RangeYearActif = document.getElementById('range-year-actif');
-        
-        if (this.checked) {
-            exactDateField.style.display = 'none';
-            rangeDateField.style.display = 'inline-block';
-            exactYearActif.style.display = 'none';
-            RangeYearActif.style.display = 'inline-block';
-          // Clear the exact date field to avoid conflicting filters
-            document.querySelector('#exactDateField input').value = '';
-            
-        } else {
-            exactDateField.style.display = 'inline-block';
-            rangeDateField.style.display = 'none';
-            exactYearActif.style.display = 'inline-block';
-            RangeYearActif.style.display = 'none';
-            // Clear the range fields
-            document.querySelectorAll('#rangeDateField input').forEach(input => input.value = '');
-        }
-    });
-</script>
 
+<script src="{% static 'js/media_filter.js' %}"></script>
 <script src="{% static 'js/media_grid_animation.js' %}"></script>
 
 {% endblock %}
