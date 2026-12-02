@@ -15,6 +15,7 @@
     --page-background-color-dark: rgb(16, 15, 21);
     --text-color-light: black;
     --text-color-dark: white;
+    /* --border-color-gold: rgb(224, 185, 57); */
     /* Set different color for the various text element (p vs H1, h2 etc..) */
 }
 
@@ -97,14 +98,16 @@ body {
 
 /* --- general main wrapper --- */
 .main-wrapper {
+    /* So the footer always stays at the bottom */
+    min-height: 74vh; 
 	margin: auto;
-	padding: 0.5rem 0.25% 0 0.25%;
+	padding: 0rem 0.25% 0 0.25%;
 }
 
 /* ========== Main Rows of the Home page ========= */
 .main-wrapper-home {
 	margin: auto;
-	padding: 0.5rem 0.5% 1rem 0.5%;
+	padding: 0rem 0.5% 1rem 0.5%;
 }
 
 /* dummy templates side wrapper. // ASIDE LEFT WRAPPER */
@@ -132,15 +135,11 @@ body {
 /* making min-width 990px instead of 960 due to custom class d-lg-block */
 /* which makes appear the side-wrapper at 990px */
 
-@media (min-width: 768px) {
+@media (max-width: 767px) {
 	.main-wrapper {
-		max-width: 95%;
-	}
-	.main-wrapper-home {
-		max-width: 95%;
+        min-height: 70vh;
 	}
 }
-
 
 @media (min-width: 992px) {
 	/* .col-xl-1-5 {
@@ -154,8 +153,8 @@ body {
     } */
     .main-wrapper-home {
         /* If implementing dark mode change border color to fit */
-        border-left: solid gray 2px;
-        border-right: solid gray 2px;
+        border-left: solid rgb(224, 185, 57, 0.6)2px;
+        border-right: solid rgb(224, 185, 57, 0.6) 2px;
         flex: 0 0 70%;
         max-width: 100%;
     }
@@ -297,7 +296,7 @@ Need to reorganize the name or call a parent custom class
     scroll-snap-type: x mandatory; /* allow the carousel to works */
     scrollbar-width: none;
     -ms-overflow-style: none;
-    /* width: 95%; */
+    width: 95%;
     margin: 0 0.5rem;
     scroll-padding-left: 0.5rem;
     /* scroll-behavior handled by JS scrollTo for smooth */
@@ -385,35 +384,36 @@ Need to reorganize the name or call a parent custom class
     /* transition: transform 0.5s ease-out; */
     padding: 0;
     aspect-ratio: 2/3;
-    opacity: 0.9;
     /* flex: 0 0 calc(17.25% - 0.7rem);  */
     /* transform: scale(0.95); */
     /* transition: transform 0.8s ease-in-out; */
 }
 
-.media-card.is-hovered {
-    opacity: 1;
-}
 
 /* Only affect media-card size in the carousel samples. */
 .carousel-card .media-card {
     /* flex: 0 0 calc(20.5% - 0.7rem); */
     scroll-snap-align: start; 
-    transition: transform 1.2s ease-in-out, opacity 2s ease-in, filter 2s ease-in; 
+    transition: transform 1.5s ease-in-out, opacity 2s ease-in;
 
 }
 
-.carousel-card .media-card.is-active {
-    transform: translateY(1%) scale(1.075);
-    z-index: 4;
+
+/* Trying to add a 2 steps focus on the movie */
+.carousel-card  .media-card.is-active{
+    /* box-shadow: 0.25rem 0.25rem 0.25rem rgba(4, 100, 100, 0.2), -0.25rem -0.25rem 0.25rem wheat; */
+    transform: translateY(0%) scale(1.06);
+    z-index: 15;
+    transition: transform 2.2s ease-in-out;
 }
+
+
 /* Only target all siblings of the media being hovered */
 .carousel-card:has(.media-card.is-active) .media-card:not(.is-hovered){
-    opacity: 0.45;
-    filter: blur(2px);
-    transition: opacity 2.5s ease-in, filter 2.5s ease-in; 
+    opacity: 0.3;    
+    /* filter: blur(2px); */
+    transition: opacity 2s ease-in;
 }
-
 
 
 /* ==== vote and users buttons on Media list ==== */
@@ -421,18 +421,32 @@ Need to reorganize the name or call a parent custom class
     display: flex;
     width: 100%;
     justify-content: space-between;
-    background-color:  rgba(10, 10, 20, 0.400); 
+    /* background-color:  rgba(10, 10, 20, 0.100);  */
     border-top-left-radius: 0.25em; 
     border-top-right-radius: 0.25em;
     align-items: center;
     z-index: 0;
     position: absolute;
-    transition: background-color 0.8s ease-in-out;
+    /* transition: background-color 0.8s ease-in-out; */
 }
 
+
 .media-card:hover .vote-button-list {
-    background-color:  rgba(10, 10, 20, 0.8);
-}
+    /* background-color:  rgba(10, 10, 20, 0.5); */
+    background-image: linear-gradient(
+        to right,
+        transparent 0%,
+        rgba(10, 10, 10, 0.05) 20%,
+        rgba(10, 10, 10, 0.1) 35%,
+        rgba(10, 10, 10, 0.15) 50%,
+        rgba(10, 10, 10, 0.3) 75%,
+        rgba(10, 10, 10, 0.6) 80%,
+        rgba(10, 10, 10, 0.8) 85%,
+        /* rgba(10, 10, 10, 0.8) 90%, */
+        rgba(10, 10, 10, 0.9) 95%,
+        rgba(10, 10, 10, 0.95) 100%
+    );
+        }
 
 /* Vote average/vote count on list media cards */
 .vote-average{
@@ -508,6 +522,7 @@ Need to reorganize the name or call a parent custom class
     opacity: 1;
     /* z-index: 5; */
     background-color: whitesmoke;
+
 }
 
 
@@ -562,8 +577,8 @@ Need to reorganize the name or call a parent custom class
 
 .media-card:hover .poster-wrapper{
     box-shadow: 0.3rem 0.3rem 0.4rem rgba(4, 100, 100, 0.75), -0.3rem -0.3rem 0.3rem wheat;
-    transition: box-shadow 0.3s ease-in;
-    transition-delay: 0.1s;
+    transition: box-shadow 0.6s ease-in-out;
+    /* transition-delay: 0.1s; */
 }
 
 /* Title on media grid card /list */
@@ -627,7 +642,7 @@ Need to reorganize the name or call a parent custom class
     /* font-weight: 550; */
     font-size: 96%;
     background-color: rgba(10, 10, 10, 0.8);
-    transition: font-size 0.6s ease-in;
+    transition: font-size 0.5s ease-in;
 }
 
 @media (max-width: 425px) {
@@ -756,45 +771,50 @@ Need to reorganize the name or call a parent custom class
     display: block;
     justify-content: space-between; 
     align-items: center;
-    margin-top: 1rem;
+    text-align: center;
+    /* margin-top: 1rem; */
     gap: 1rem;
 }
 
 .count-watchlist {
-    text-align:center; 
+    text-align: center; 
+    /* margin: auto; */
+    /* padding: 0; */
+    flex-wrap: wrap; 
+    gap: 1rem; 
+    justify-content: center;
 }
 
-/* Only affect sor-by layout on watchlist page */
-/* .watchlist-count-sort .order-by-wrapper {
-    justify-content: end; 
-    text-align: right; 
-    margin-right: 1rem; 
-    padding-bottom: 0.5rem;
+.count-watchlist h5{
+    color: rgb(224, 185, 57);
+}
+
+/* @media (min-width: 425px) {
+    .count-watchlist {
+        margin: 0 0rem 0rem 1rem ;
+    }
 } */
 
-@media (min-width: 425px) {
+@media (min-width: 560px) {
+    .count-watchlist {
+        margin: 1rem 0rem 2rem 2rem ;
+        gap: 2rem; 
+
+    }
+}
+
+@media (min-width: 768px) {
     .watchlist-count-sort {
         display: flex;
     }
     .count-watchlist {
         text-align:left; 
-        margin: 1rem 0rem 0 0.5rem;
+        margin: 1rem 0rem 0rem 2rem ;
     }
-}
-
-@media (min-width: 768px) {
-
-    .count-watchlist {
-        text-align:left; 
-        margin: 0 1rem 0rem 2rem ;
-    }
-
     .order-by-wrapper {
         margin-right: 1.5rem;
     }
 }
-
-
 
 
 /* ========== Profile page ============= */
@@ -958,6 +978,7 @@ Need to reorganize the name or call a parent custom class
 
 /* ======== Edit user's password Page/form ===== */
 .edit-password-card {
+    /* min-height: 75vh; */
     margin: 0 auto;
     margin-top: 2%;
 }
@@ -991,9 +1012,6 @@ Need to reorganize the name or call a parent custom class
         max-width: 320px;
     } */
 
-    .under-user-update-form {
-        margin-bottom: 8%;
-    }
 }
 
 
@@ -1007,10 +1025,6 @@ Need to reorganize the name or call a parent custom class
     }
     .under-login-form {
         margin-bottom: 21%;
-    }
-    
-    .under-user-update-form {
-        margin-bottom: 16%;
     }
     
     /* Pushes down to fill the page on large screen / for edit_user */
@@ -1049,7 +1063,7 @@ Need to reorganize the name or call a parent custom class
 
 .edit-profile-buttons {
     display: flex;
-    padding: 2rem;
+    padding: 2rem 0 0;
     margin: auto;
     justify-content: space-around;
     gap: 5rem;
@@ -1087,15 +1101,17 @@ Need to reorganize the name or call a parent custom class
 
 /* ==================== FOOTER ====================== */
 .footer {
-    position: relative;
+    position: absolute;
     width: 100%;
     flex-shrink: 0;
     text-align: center;
     background-color: rgb(93, 93, 93);
+    /* min-height: 150px; */
+
     /* background-color: rgb(60, 18, 24); */
     /* color: antiquewhite; */
 
-    bottom: 0;
+    bottom: 100;
     left: 0px;
     right: 0px;
     margin-bottom: 0px;
@@ -1103,4 +1119,12 @@ Need to reorganize the name or call a parent custom class
 
 .footer a {
     color: antiquewhite;
+}
+
+
+@media (max-width: 992px) {
+    .footer {
+        min-height: 180px;
+    }
+
 }
