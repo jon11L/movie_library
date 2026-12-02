@@ -31,6 +31,7 @@ from core.context import get_user_watchlist,  get_user_review
 # Temporary placement for paginator design
 from core.tools.paginator import page_window
 from core.tools.wrappers import timer, num_queries
+from search.filters import MediaFilter
 
 
 # class WatchListListView(generics.ListCreateAPIView):
@@ -97,6 +98,7 @@ from core.tools.wrappers import timer, num_queries
 #         serializer.save(user=self.request.user)
 
 
+
 @timer
 @num_queries
 def list_view(request, user_pk: int):
@@ -107,7 +109,7 @@ def list_view(request, user_pk: int):
     base_url = f"/watchlist/list/{user_pk}"
     sort_by = None
     list_media = [] # list to hold the content (movies, series)
-
+    filtered_count = 0 # to track the amount of content after filtering
     user_watchlist = set()
     user_reviews = set()
     list_media_ids = set() # to track the media ids being displayed and correlate with user data, to avoid larger queries.
@@ -168,7 +170,19 @@ def list_view(request, user_pk: int):
             # Remove the 'page' parameter to avoid pagination issues
             if 'page' in query_params:
                 query_params.pop('page')
+
+
+            empty_parameters = [k for k, v in query_params.items() if not v.strip()]
+            for i in empty_parameters:
+                print(f"-- Removing empty query parameter: {i}\n")  # Debug print
+                query_params.pop(i)
+
+            # Must find the url that gets displayed on the search bar and clean it
+            # How to ?
+            print(f"-- Cleaned query params: {query_params}\n")  # Debug print
+
             query_pagin_url = query_params.urlencode()
+            # print(f"-- Query pagination url: {query_pagin_url}\n")  # Debug print
 
             # query_string_url = query_params.urlencode()
             select_order = '-id' # default selection order / first reach of the list page
@@ -179,11 +193,37 @@ def list_view(request, user_pk: int):
             print(f"selected order: {select_order}")
             query_sort_url = query_params.urlencode()
 
+
+            query_search_url = query_params.urlencode()
+
+
+            # filter through all media as usual
+            #  Then below refilter over only entries in watchlist.
+            media_filter = MediaFilter(request.GET)
+
+
             watchlist = (
                 WatchList.objects.filter(user=user_pk)
                 .select_related("media")
                 .prefetch_related("media__genres")
             )
+
+
+            IGNORED_KEYS = {"page", "order_by", "csrfmiddlewaretoken", "content_type"}
+            has_filters = (
+                any(v.strip() for k, v in request.GET.items() if k not in IGNORED_KEYS)
+                or request.GET.get("content_type", "all") != "all"
+            )
+
+            total_count = watchlist.count()
+
+
+            if has_filters:
+                # Keep only watchlist rows whose media matches the filter
+                watchlist = watchlist.filter(media__in=media_filter.qs.values("pk"))
+
+                filtered_count = watchlist.count()
+
 
             list_watchlist = []
 
@@ -224,7 +264,6 @@ def list_view(request, user_pk: int):
 
                 list_media_ids.add(item.media.pk)
 
-            total_content = watchlist.count()
             # Collect the media ids to check if user has watchlist or reviews
             # -------- Check if the user media exist in the watchlist/review of current user --------
             user_watchlist = get_user_watchlist(request.user, media_ids=list_media_ids)
@@ -235,15 +274,18 @@ def list_view(request, user_pk: int):
                 'sort_by': sort_by,
                 'query_pagin_url': query_pagin_url,
                 'query_sort_url': query_sort_url,
+                'query_search_url': query_search_url,
                 'current_order': select_order,
                 'base_url': base_url,
                 'list_media' : list_media,
                 'user': t_user.username,
                 "user_watchlist": user_watchlist,
-                'total_content': total_content,
+                'total_count': total_count,
+                'filtered_count': filtered_count,
                 'watchlist_form': watchlist_form,
                 'review_form': review_form,
                 'user_reviews': user_reviews,
+                'filter': media_filter # filters
             }
 
             # Temporary placement for paginator design

@@ -19,32 +19,49 @@
 
                 <div style="text-align: center; margin-bottom: 0.25rem;">
                     {% if request.user.username == user %}
-                    <h1 style="margin-bottom: 0;">Your watchlist:</h1>
+                    <h2 style="margin-bottom: 0; font-weight: 550;">Your watchlist:</h2>
                     {% else %}
-                    <h1 style="margin-bottom: 0;">{{ user }}'s watch list:</h1>
+                    <h2 style="margin-bottom: 0; font-weight: 550;">{{ user }}'s watch list:</h2>
                     {% endif %}
                 </div>
                 
+                <!------------------ Search Filter  form  ----------------->
+                {% include "search/filters_form.html" %}
+
+                <br>
                 {% if list_media %}
+
                 <div class="watchlist-count-sort">
-                    <div>
-                        <h6 class="count-watchlist">{{ total_content }} items in your watchlist</h6>
+
+                    <div class="d-flex count-watchlist">
+                        <h5 class=""><strong>{{ total_count }}</strong> items in total</h5>
+                    
+                        {% if filtered_count %}
+                        <h5 class=""><strong>{{ filtered_count }}</strong> with these filters.</h5>
+                        {% endif %}
                     </div>
-    
-                    <!-- Sort-by selector -->
-                    {% include "partials/sort_by.html" %}
 
+                    <div style="min-width: max-content; margin: 0; padding: 0; align-self: self-end;">
+                        <!-- Sort-by selector -->
+                        {% include "partials/sort_by.html" %}
+                    </div>
                 </div>
-
 
                 <div id="media-list">
                         {% include "partials/media_grid.html" %}
                 </div>
                 
                 {% else %}
-                <div style="padding-top: 10%;"></div>
-                <h3 style="text-align: center; color: bisque; margin: auto;">No Media saved yet...</h3>
-                <div style="padding-top: 32.5%;"></div>
+
+                <div style="padding-top: 5%;"></div>
+                <h3 style="text-align: center; color: bisque; margin: auto;">
+                    {% if request.GET %}
+                    No media in your watchlist matches your filters...
+                    {% else %}
+                    No Media saved yet...
+                    {% endif %}
+                </h3>
+                <div style="padding-top: 5%;"></div>
                 {% endif %}
 
             </main>
@@ -59,6 +76,8 @@
     </div>
 
 
+
+<script src="{% static 'js/media_filter.js' %}"></script>
 <script src="{% static 'js/media_grid_animation.js' %}"></script>
 
 {% endblock %}

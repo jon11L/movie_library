@@ -212,6 +212,7 @@ class MediaFilter(django_filters.FilterSet):
         and filter the queryset accordingly
         """
         # debug print below
+        print(f"*Filtering by release_date")
         print(f"*Filtering by {name}: {value}")
         print(f"self.data is: {self.data}")
         # print(f"self.data is: {queryset[0:3]}...")
@@ -261,6 +262,7 @@ class MediaFilter(django_filters.FilterSet):
         (or model being filtered: Movie or Serie)
         - 'queryset.model' is the model object being filtered 
         """
+        print(f"*Filtering by title")
         print(f"Filtering by {name}: {value}")
         print(f"self.data is: {self.data}")#  key and value passed from filter query search
         print(f"queryset_model is: {queryset.model}") # the media/model being filtered.
