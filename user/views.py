@@ -220,6 +220,7 @@ def update_profile(request, pk):
         return redirect(to='user:login')
 
 
+
 def update_user(request, pk):
     ''' User can submit form to edit their first_name, last_name and user_name'''
 
@@ -291,6 +292,30 @@ def update_password(request, pk):
     else:
         messages.error(request, ("You must be logged in to access this page"))
         return redirect(to='user:login')
+
+
+@login_required
+def account_setting_page(request):
+    if not request.user.is_authenticated:
+        print("\n* Unauthorised acces: unknown user tried to access account setting page *\n")
+        messages.error(request, ("You are not authorized to acces this page."))
+        return redirect(to='main:home')
+
+
+    elif request.user.is_authenticated:
+        # fetch the profile being requested
+        # current_user = User.objects.get(pk=pk)
+
+        # if request.method == 'GET':
+        #     form = UpdateUserForm(instance=current_user)
+
+            return render(request, 'user/account_setting.html')
+
+
+    else:
+        messages.error(request, ("You must be logged in to access this page"))
+        return redirect(to='user:login')
+
 
 
 #  Will be implemented in a separate models for account settings/preferences of user

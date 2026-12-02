@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% load static %}
+
+
+<div class="custom-wide">
+    <div class="row">
+
+
+        <!-- Left section of the screen -->
+        <aside class="custom-col-1-5 side-wrapper">
+            <div></div>
+        </aside>
+
+
+        <main class="custom-col-9 main-wrapper">
+
+
+            <!-- Links to update credentials: user name, password -->
+            <div>
+
+                <div class="edit-account-card">
+                    <h5 style="color: inherit; padding-top: 0.5rem;">To edit your user account</h5>
+                    <p><small>(user-name, password, first and last name.)</small></p>
+                    <div class="edit-account-btns">
+                        <a href="{% url 'user:update_user_name' request.user.id %}" class="btn btn-secondary">
+                            <small>Update account</small>
+                        </a>
+                        <a href="{% url 'user:update_user_pw' request.user.id %}" class="btn btn-secondary">
+                            <small>change password</small>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+
+        </main>
+
+        <!-- Right section of the screen -->
+        <aside class="custom-col-1-5 side-wrapper">
+            <div>
+            </div>
+        </aside>
+
+
+    </div>
+</div>
+
+{% endblock %}
