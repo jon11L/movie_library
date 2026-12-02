@@ -17,13 +17,12 @@
 			<span class="navbar-toggler-icon"></span>
 		</button>
 
-
 		<a class="navbar-brand mt-2 home-btn" href="{% url 'main:home' %}">
 			<h4 class="">Home</h4>
 		</a>
 		
-
 		<!-- Center-left -->
+		<!-- Create a modal feature for Search when clicking on it. so it focus in the middle of screen -->
 		<!-- Search content by title / redirect to search page // Search input and submit button -->
 		<div class="navbar-search">
 			<form class="search-form form-inline" role="search" method="GET" action="{% url 'search:search' %}">
@@ -44,16 +43,20 @@
 			<ul class="navbar-nav ms-lg-1 mt-2">
 
 				<li class="nav-item">
-					<a class="nav-link active d-lg-none" href="{% url 'main:home' %}" aria-label="home page link">
+					<a class="nav-link d-lg-none" href="{% url 'main:home' %}" aria-label="home page link">
 						<h5 class="link-btn">Home</h5>
 					</a>
 				</li>
-
-				<hr class="divider">
+				
+				<hr class="divider" style="margin: 0.5rem 0;">
+				
+				{% with url_name=request.resolver_match.url_name path=request.path %}
 
 				<li class="nav-item">
 					{% if request.user.is_authenticated %}
-					<a class="nav-link active me-lg-4 me-xl-4 ms-xl-3" href="{% url 'watchlist:list_view' request.user.pk %}">
+					<a class="nav-link me-lg-4 me-xl-4 ms-xl-3 {% if url_name == 'list_view' %}active{% endif %}"
+						{% if url_name == 'list_view' %}aria-current="page"{% endif %}
+					href="{% url 'watchlist:list_view' request.user.pk %}">
 						<h5 class="link-btn">Your Watchlist</h5>
 					</a>
 					{% else %}
@@ -61,33 +64,45 @@
 					{% endif %}
 				</li>
 
-				<hr class="divider">
+				<hr class="divider" style="margin: 0.5rem 0;">
 
 				<li class="nav-item">
-					<a class="nav-link active" aria-current="page" href="{% url 'media_library:movies' %}">
+					<a class="nav-link {% if url_name == 'movies' %}active{% endif %}" 
+						{% if url_name == 'movies' %}aria-current="page"{% endif %}
+						href="{% url 'media_library:movies' %}">
 						<h5 class="link-btn">Movies</h5>
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link active" aria-current="page" href="{% url 'media_library:series' %}">
+					<a class="nav-link {% if url_name == 'series' %}active{% endif %}"
+						{% if url_name == 'series' %}aria-current="page"{% endif %}
+						href="{% url 'media_library:series' %}">
 						<h5 class="link-btn">TV-shows</h5>
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link active" aria-current="page" href="{% url 'media_library:documentaries' %}">
+					<a class="nav-link {% if url_name == 'documentaries' %}active{% endif %}"
+					 	{% if url_name == 'documentaries' %}aria-current="page"{% endif %}
+					  	href="{% url 'media_library:documentaries' %}">
 						<h5 class="link-btn">Documentaries</h5>
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link active" aria-current="page" href="{% url 'media_library:short-films' %}">
+					<a class="nav-link {% if url_name == 'short-films' %}active{% endif %}"
+						{% if url_name == 'short-films' %}aria-current="page"{% endif %}
+						href="{% url 'media_library:short-films' %}">
 						<h5 class="link-btn">Short-films</h5>
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link active" aria-current="page" href="{% url 'media_library:animes' %}">
+					<a class="nav-link {% if url_name == 'animes' %}active{% endif %}"
+						{% if url_name == 'animes' %}aria-current="page"{% endif %}
+						href="{% url 'media_library:animes' %}">
 						<h5 class="link-btn">Anime</h5>
 					</a>
 				</li>
+				{% endwith %}
+
 			</ul>
 		</div>
 
@@ -95,35 +110,37 @@
 			<!-- Right-aligned dropdown menu -->
 			<ul class="navbar-nav navbar-profile">
 				{% if request.user.is_authenticated %}
-				<li class="nav-item dropdown">
+				<li class="nav-item dropdown profile-login">
 					
-					<div class="nav-link dropdown-toggle" 
+					<div class="nav-link profile-link" 
 						href="" role="button" 
 						data-bs-toggle="dropdown"
 						aria-expanded="false">
 	
 						{% if request.user.profile.profile_picture %}
-						<img src="{{ request.user.profile.profile_picture.url }}" class="img-fluid rounded-circle"
-							style="width: 2.25rem; height: 2.25rem;" alt="Profile photo">
+						<img src="{{ request.user.profile.profile_picture.url }}" class="img-fluid rounded-circle profile-img-link" alt="Profile photo">
 						{% else %}
-						<img src="{% static 'images/default_user_pic.png' %}" class="img-fluid rounded-circle" style="width: 2.25rem; height: 2.25rem;" alt="Profile photo">
+						<img src="{% static 'images/default_user_pic.png' %}" class="img-fluid rounded-circle profile-img-link">
 						{% endif %}
 					</div>
 					
-					<ul class="dropdown-menu dropdown-menu-end" style="background-color: darkgray; text-align: center;">
+					<ul class="dropdown-menu dropdown-menu-end menu-profile">
 						<li>
-							<small style="font-weight: 600;">{{ request.user.username.capitalize }}</small>
+							<p class="menu-profile-name">{{ request.user.username.capitalize }}</p>
 						</li>
-						<hr class="dropdown-divider">
+						<li><hr class="dropdown-divider my-0 p-0" ></li>
 						
 						
-						<li>
+						<li style="padding: 0; margin: 0;">
 							<a class="dropdown-item" href="{% url 'user:profile_page' request.user.id %}">My profile</a>
 						</li>
-						<li>
+						<li style="padding: 0; margin: 0;">
 							<a class="dropdown-item" href="{% url 'user:update_profile' request.user.id %}">Edit profile</a>
 						</li>
-						<li><hr class="dropdown-divider"></li>
+						<li style="padding: 0; margin: 0;">
+							<a class="dropdown-item" href="{% url 'user:setting_account_page' %}">Edit account</a>
+						</li>
+						<li><hr class="dropdown-divider my-0 p-0" ></li>
 						<li>
 							<a class="dropdown-item" href="{% url 'user:logout' %}">Log out</a>
 						</li>
@@ -134,14 +151,14 @@
 				<li class="nav-item dropdown">
 					<a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
 						aria-expanded="false">
-						<span class="d-none d-xl-inline-block">Sign up / Login</span> 
+						<span class="d-none d-xl-inline-block" style="font-weight: 550;">Sign up / Login</span> 
 						<!-- <i class="fa-solid fa-user d-inline-block d-md-none"></i>  -->
 						<img src="{% static 'images/user_icon.svg' %}" class="img-fluid rounded-circle d-inline-block d-xl-none" 
 						style="width: 1,75rem; height: 1.75rem; background-color: gray; margin-top: 0.2rem;"  alt="user icone">
 
 					</a>
 					<ul class="dropdown-menu dropdown-menu-end" style="background-color: darkgray; text-align: center;">
-						<li><a class="dropdown-item" href="{% url 'user:login' %}">Login</a></li>
+						<li><a class="dropdown-item" href="{% url 'user:login' %}" >Login</a></li>
 						<li><a class="dropdown-item" href="{% url 'user:register' %}">Register</a></li>
 					</ul>
 				</li>
@@ -156,6 +173,7 @@
 
 
 <script>
+	// For the drop down menu on Small screen
 document.addEventListener("show.bs.dropdown", function (event) {
     document.querySelectorAll(".dropdown.show").forEach(dropdown => {
         if (dropdown !== event.target) {
@@ -165,4 +183,5 @@ document.addEventListener("show.bs.dropdown", function (event) {
         }
     });
 });
+
 </script>
