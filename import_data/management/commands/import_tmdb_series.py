@@ -8,8 +8,6 @@ from django.core.management.base import BaseCommand
 from core.tools.wrappers import timer, num_queries
 
 from import_data.api_clients.TMDB.fetch_data import get_api_data
-from import_data.services.create_series import save_or_update_series
-from import_data.tools.media_update_check import check_update_since
 from import_data.tools.build_endpoint_import import get_page
 from import_data.services.process_list_media import process_serie_list
 # models
@@ -83,6 +81,7 @@ class Command(BaseCommand):
                 f"Fetching series from '{endpoint}' list, With page n: {page}"
                 )
 
+            # 1. FETCH API DATA
             try:
                 list_series = get_api_data(
                     page=page,
@@ -94,16 +93,6 @@ class Command(BaseCommand):
                 if not list_series or len(list_series['results']) <= 5:
                     raise ValueError("No series list found or too few results.")
 
-                self.stdout.write(
-                    f"Processing the list of series.\n" + "=" * 50 + "\n\n")
-
-                # loop and run through all the serie fetched.
-                batch = process_serie_list(
-                    self, list_series["results"], imported, start_time
-                )
-                imported = batch
-                break # if list_series exist then break out of the Loop
-
             except ValueError as value_e:
                 retry += 1
                 self.stdout.write(
@@ -111,7 +100,14 @@ class Command(BaseCommand):
                     f"page={page}, endpoint={endpoint}."
                     f"\nError: {value_e}"
                     )
-                time.sleep(retry*4)  # wait for 4 second*num attempts before retrying
+                
+                if retry < MAX_RETRIES:
+                    self.stdout.write(self.style.WARNING(
+                        f"Retrying... Attempt {retry}/{MAX_RETRIES} "
+                        f"in {retry * 4} seconds"
+                    ))
+                    time.sleep(retry * 4)
+                continue
 
             except Exception as e:
                 retry += 1
@@ -119,12 +115,28 @@ class Command(BaseCommand):
                     f"(Exception) Error getting series"
                     f"page={page}, endpoint={endpoint}. \nError: {e}\n"
                     )
-                self.stdout.write(self.style.WARNING(
-                    f"Retrying... Attempt {retry}/{MAX_RETRIES} in {retry*4}seconds"
+                
+                if retry < MAX_RETRIES:
+                    self.stdout.write(self.style.WARNING(
+                        f"Retrying... Attempt {retry}/{MAX_RETRIES} "
+                        f"in {retry * 4} seconds"
                     ))
-                time.sleep(retry*4)
+                    time.sleep(retry * 4)
+                continue
 
-        # If all retries failed, exit early
+            # 2. PROCESS SERIES
+            self.stdout.write(
+                f"Processing the list of series.\n" + "=" * 50 + "\n\n")
+
+            # loop and run through all the serie fetched.
+            batch = process_serie_list(
+                self, list_series["results"], imported, start_time
+            )
+            imported = batch
+            break # if list_series exist then break out of the Loop
+
+
+        # If all retries failed, exit early // Log it
         if retry == MAX_RETRIES:
             self.stdout.write(self.style.ERROR(
                 "Max retries reached. Could not fetch imported series. -- Task ending."
@@ -133,7 +145,6 @@ class Command(BaseCommand):
 
         end_time = time.time()
         elapsed_time = end_time - start_time
-
         imported['runtime'] = round(elapsed_time, 2)
 
         log_import = (            
