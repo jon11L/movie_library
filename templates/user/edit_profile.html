@@ -13,7 +13,7 @@
             
             <main class="custom-col-9 main-wrapper">
 
-                <div style="margin: auto; width: 95%;">
+                <div style="margin: 0 auto; width: 95%; padding: 0 auto;">
 
                     <!-- Forms input to edit profile -->
                     <div style="text-align: center; padding-bottom: 2rem;">
@@ -61,26 +61,7 @@
 
                     </div>
                     
-                    <hr>
-    
-                    <!-- Links to update credentials: user name, password -->
-                    <div class="edit-account-card">
-                        
-                        <div>
-                            <h5 style="color: inherit; padding-top: 0.5rem;">To edit your user account</h5>
-                            <p><small>(user-name, password, first and last name.)</small></p>
-    
-                            <div class="edit-account-btns">
-                                <a href="{% url 'user:update_user_name' request.user.id %}" class="btn btn-secondary">
-                                    <small>Update account</small>
-                                </a>
-                                <a href="{% url 'user:update_user_pw' request.user.id %}" class="btn btn-secondary">
-                                    <small>change password</small>
-                                </a>
-                            </div>
-                        </div>
-                        
-                    </div>
+                    <!-- <hr style="padding-bottom: 0; margin-bottom: 0;"> -->
 
                 </div>
 
