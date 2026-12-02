@@ -3,11 +3,13 @@
     width: 100%;
     height: 50px;
     /* background-color: rgb(56, 9, 16); */
-    background-color: rgb(40, 2, 7);
+    /* background-color: rgb(40, 2, 7); */
+    background-color: rgb(16, 15, 21);
     top:0;
     z-index: 1030; /* to prevent the navbar getting covered up by other content */
     display: flex;
     align-items: center;
+    border-bottom: 0.1rem solid rgb(234, 188, 53, 0.4);
 }
 
 .navbar-spacer {
@@ -32,15 +34,30 @@
 
 
 /* =========== Media links on Navbar =========== */
-.link-btn:hover, .link-btn:active {
-    color: antiquewhite;
+.nav-link{
+    height: fit-content;
 }
+
 .link-btn {
     color: rgb(224, 185, 57);
-    /* color: rgb(243, 209, 16); */
+    transition: font-weight 0.5s ease-in;
+    padding-bottom: 0.3rem;
+    padding-top: 0.25rem;
 }
 
+.nav-link:hover .link-btn, .nav-link:active .link-btn {
+    color: white;
+}
 
+.nav-link:active .link-btn {
+    color: white;
+    border-bottom: 1px solid rgba(230, 230, 230, 0.792);
+}
+
+.nav-link[aria-current="page"] .link-btn {
+    color: white;
+    border-bottom: 1px solid rgba(230, 230, 230, 0.792);
+}
 /* ============== Home button ======================== */
 .home-btn {
     display: none;
@@ -52,8 +69,9 @@
     font-weight:600 ;
 }
 
-.home-btn:hover {
-    color: antiquewhite;
+.home-btn h4:hover {
+    color: white;
+    font-size:x-large;
 }
 
 /* ========== Search Navbar ====================== */
@@ -70,7 +88,6 @@
 }
 
 .search-input {
-    /* transition: width 0.3s ease; */
     border-radius: 2em;
     border-bottom-right-radius: 0;
     border-top-right-radius: 0;
@@ -78,21 +95,59 @@
 
 .nav-search-btn {
     background-color: rgb(49, 132, 132);
-    border-radius: 1em; 
+    border-radius: 2em; 
     border-bottom-left-radius: 0;
     border-top-left-radius: 0;
     border-color: rgb(62, 158, 158); 
     color: white;
     margin-left: 0;
-    /* background-color: rgb(62, 158, 158); */
     padding: 0.25rem 0.5rem 0.25rem 0.4rem;
 }
 
-.nav-search-btn:hover, .home-search-btn:active {
-    background-color: rgb(9, 95, 95);
-    color: rgb(224, 185, 57);
-    border-color: rgb(62, 158, 158);
-    transition: color 0.4s ease-in-out, background-color 0.4s ease-in-out, border-color 0.4s ease-in-out, box-shadow 0.4s ease-in-out
+.profile-link {
+    transition: background-color 0.75s;
+    border-radius: 50%;
+    min-width: 3rem; 
+    min-height: 3rem;   
+}
+
+.profile-img-link{
+    width: 2.5rem; 
+    height: 2.5rem;
+    aspect-ratio: 1/1;
+}
+
+.menu-profile {
+    background-color: rgb(128, 128, 128); 
+    text-align: center; 
+    padding-bottom: 0;
+    padding-top: 0;
+    border:  ridge 2px rgb(243, 191, 94, 0.8);
+}
+
+.menu-profile-name {
+    font-weight:550;
+}
+
+.menu-profile li {
+    background-color: rgba(67, 62, 94, 0.342);
+
+}
+.menu-profile a, .menu-profile-name {
+    /* background-color: rgba(67, 62, 94, 0.342); */
+    padding: 0.5rem;
+    margin: 0;
+}
+
+.profile-link:hover {
+    background-color: rgba(67, 62, 94, 0.447);
+}
+
+.profile-login a:hover {
+    background-color: rgba(34, 29, 66, 0.492);
+    color: rgb(221, 210, 196);
+    text-shadow: 0.25px 0 0 currentColor, -0.25px 0 0 currentColor;
+
 }
 
 
@@ -102,11 +157,16 @@
     }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
     .navbar-search {
         max-width: 180px;
-        /* margin-left: 1rem; */
     }
+    
+    .link-btn {
+        padding-bottom: 0.25rem;
+        padding: 0rem;
+    }
+
 }
 
 @media (min-width: 768px) {
@@ -126,18 +186,17 @@
 
     /* layout of the Left drop down menu */
     .navbar-collapse {
-        /* background-color: rgb(90, 87, 87); */
         background-color: rgba(22, 22, 22);
         border: solid 2px rgb(64, 62, 62);
         border-radius: 0.5em;
     }
 
     .nav-item {
-        margin-left: 0.75rem;
+        /* margin-left: 0.75rem; */
         padding: 0.5rem 0;
     }
     .nav-item .nav-link {
-        padding: 0rem;
+        padding: 0rem 0.5rem;
         width: fit-content;
     }
 
@@ -145,51 +204,42 @@
         padding: 0rem;
         margin: 0rem;
     }
-
     #mainNavDropMenu {
         position:absolute;
         margin-top: 3.25rem;
         top: 0;
         min-width: 220px;
     }
-
-    .navbar-nav .divider {
-        margin: 0.25rem 0.5rem 0.5rem 0.5rem; 
-        color: antiquewhite;
+    .profile-img-link {
+        width: 2.25rem; 
+        height: 2.25rem;
+        transform: translateX(0.4rem) translatey(0.4rem);
     }
-}
 
+}
 
 /* Desktop screen: navbar is not collapsed */
 /* From lg/large screens */
 @media (min-width: 992px) {
-    .navbar-collapse .navbar-brand{
-        display: none;
-    }
     .home-btn {
         display: block;
-        /* margin-left: 8px; */
     }
-
     .navbar-collapse {
-        /* justify-content: right; */
         width: fit-content;
-
     }
-
-    .link-btn:hover {
-        transform: scale(1.1);
-        transition: transform 1s;
-    }
-    
-    .home-btn:hover {
-        transform: scale(1.1);
-        transition: transform 1s;
+    .navbar-collapse .navbar-brand{
+        display: none;
     }
 
     .navbar-search {
         width: 200px;
         margin-right: 0;
+    }
+
+    .link-btn:hover, .home-btn:hover {
+        /* font-weight: 550;  */
+        text-shadow: 0.5px 0 0 currentColor, -0.5px 0 0 currentColor;
+        transition: text-shadow 0.5s ease-in;       
     }
 }
 

@@ -61,3 +61,5 @@ devtools/management/commands/migrate_likes_to_review.py
 api_test.py
 
 count_media_credit_fields
+
+# main.js (For now not in use)
