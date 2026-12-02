@@ -1,0 +1,199 @@
+
+
+
+/* ================== Home page  ====================*/
+
+/* === Banderol on homepage ==== */
+.banderol {
+    /* background-color: rgb(56, 9, 16); */
+    background-color: rgb(40, 2, 7);
+    text-align: center;
+    padding: 0.75rem;
+    margin: 0.25rem 0;
+    border-radius: 2em;
+}
+
+.banderol h3 {
+    color: rgb(243, 209, 16);
+    text-align: center;
+    padding-top: 0px;
+    margin-bottom: 0px;
+}
+
+
+/*  Carousel for sample media display */
+/*  Check between margin,padding, gap and flex on media_-card to align properly in the center */
+.carousel-scroll-wrapper {
+    display: flex; 
+    align-items: center;
+    /* gap: 0.75rem; */
+    padding: 0rem 0;
+    margin: 0 auto;
+    position: relative;
+    width: 100%;
+    justify-content: center;
+    /* Does overfloew does anything here */
+    overflow: visible; 
+}
+
+.carousel-card {
+    display: flex; 
+    flex-wrap: nowrap; 
+    padding: 0.5rem;
+    overflow-x: auto;
+    overflow-wrap: normal;
+    gap: 0.75rem;
+    scroll-snap-type: x mandatory; /* allow the carousel to works */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    /* width: 95%; */
+    margin: 0 0.5rem;
+    scroll-padding-left: 0.5rem;
+    /* scroll-behavior handled by JS scrollTo for smooth */
+}
+
+.carousel-card::-webkit-scrollbar {
+    display: none; /* Hide scrollbar for WebKit browsers */
+}
+
+.carousel-arrow {
+    flex-shrink: 0;
+    background-color: rgb(89, 85, 85, 0.15);
+    border: solid black 1px;
+    border-radius: 50%;
+    width: 3rem;
+    height: 3rem;
+    font-size: xx-large;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 0.35rem;
+    /* position: relative;
+    z-index: 2; */
+    transition: transform 0.5s ease-in, opacity 0.6s ease, background-color 0.7s ease, backdrop-filter 0.5s ease-in-out;
+    /* backdrop-filter: blur(4px); */
+    color: whitesmoke;
+}
+
+.carousel-arrow span {
+    color: rgb(0, 0, 0, 0.8);  /* dark */
+}
+
+
+.carousel-arrow:hover {
+    /* background-color: rgb(85, 82, 82); */
+    color: rgb(224, 185, 57);
+    border: solid 1px rgb(224, 185, 57);
+    transform: scale(1.25);
+    opacity: 95%;
+    backdrop-filter: blur(2px);
+}
+
+.carousel-arrow--left {
+    padding-left: 0rem;
+    position: absolute;
+    z-index: 5;
+    left: 4px;
+}
+.carousel-arrow--right {
+    padding-right: 0;
+    position: absolute;
+    z-index: 5;
+    right: 4px;
+}
+
+.carousel-arrow--left:hover {
+    left: 0.3rem;
+}
+.carousel-arrow--right:hover {
+    right: 0.3rem;
+}
+
+.carousel-dots {
+    display: flex;
+    justify-content: center;
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+}
+
+.carousel-arrow--hidden {
+    opacity: 0%;
+    pointer-events: none; /* prevents clicking through an invisible button */
+}
+
+
+
+
+
+
+
+
+
+/* Carousel style + arrows navig. for scrolling through media cards */
+/* Only affect media-card size in the carousel samples. */
+.carousel-card .media-card {
+    /* flex: 0 0 calc(20.5% - 0.7rem); */
+    scroll-snap-align: start; 
+    transition: transform 1.2s ease-in-out, opacity 2s ease-in, filter 2s ease-in; 
+}
+
+.carousel-card .media-card.is-hovered {
+    transform: translateY(1%) scale(1.075);
+    z-index: 4;
+}
+/* Only target all siblings of the media being hovered */
+.carousel-card:has(.media-card.is-hovered) .media-card:not(.is-hovered){
+    opacity: 0.45;    
+    filter: blur(2px);
+    transition: opacity 2.5s ease-in, filter 2.5s ease-in; 
+}
+
+
+
+
+
+
+
+
+
+
+@media (max-width: 475px) {
+    /* on Carousel 2 per row */
+    .carousel-card .media-card {
+        flex: 0 0 calc(50% - 0.375rem); 
+    }
+}
+
+@media (min-width: 476px) {
+    /* on Carousel 3 per row */
+    .carousel-card .media-card {
+        flex: 0 0 calc(33.33% - 0.5rem); 
+    }
+}
+
+
+@media (min-width: 768px) {
+    /* on Carousel 4 per row */
+    .carousel-card .media-card {
+        flex: 0 0 calc(25% - 0.575rem); 
+    }
+}
+
+@media (min-width: 1224px) {
+    /* on Carousel 5 per row */
+    .carousel-card .media-card {
+        flex: 0 0 calc(20% - 0.625rem); 
+    }
+}
+
+@media (min-width: 1440px) {
+    .carousel-card {
+        margin: 0 3rem;
+    }
+    /* on Carousel 6 per row */
+    /* .carousel-card .media-card {
+        flex: 0 0 calc(16.66% - 0.63rem); 
+    } */
+}

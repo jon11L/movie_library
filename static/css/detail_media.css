@@ -223,9 +223,11 @@
 .detail-poster {
     margin: auto; 
     padding: 0px;
+    /* pointer-events: none;  */
 }
 
 .media-overview-detail p {
+    pointer-events:all; 
     min-height: 100px;
     max-height: 200px;
     overflow-y: auto;
@@ -234,10 +236,10 @@
 
 }
 
-/* .media-overview-detail p::-webkit-scrollbar { */
-    /* Hide scrollbar for WebKit browsers */
-    /* display: none;  */
-/* } */
+/* Hide scrollbar for WebKit browsers */
+/* .media-overview-detail p::-webkit-scrollbar {
+    display: none; 
+} */
 
 .release-length {
     flex-wrap: nowrap;
@@ -401,6 +403,7 @@
     min-width: 130px;
     width: 100%;
     max-width: 220px;
+    min-height: 120px;
     /* padding: 0 0.5rem; */
 }
 

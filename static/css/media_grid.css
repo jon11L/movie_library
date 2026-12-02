@@ -1,6 +1,6 @@
 /* ==== Only for lists pages. Different from sample like home page. ==== */
 .media-grid {
-    justify-content: center;
+    /* justify-content: center; */
     border: solid grey 2px;
     border-radius: 2em;
     padding: 1.25rem 1.5% 1rem 1.5%;
@@ -13,13 +13,6 @@
     /* transition-delay: 0s; */
     /* the effect need to go back sudden not 2s, where to ? */
 }
-
-/* create a delay before it happens if possible */
-/* .media-grid .media-card.is-hovered{
-    transform: translateY(4%) scale(1.125);
-    z-index: 4;
-    transition: transform 2.5s ease-in-out;
-} */
 
 /* Trying to add a 2 steps focus on the movie */
 .media-grid .media-card.is-active{
