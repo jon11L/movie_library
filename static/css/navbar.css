@@ -213,7 +213,7 @@
     .profile-img-link {
         width: 2.25rem; 
         height: 2.25rem;
-        transform: translateX(0.4rem) translatey(0.4rem);
+        transform: translatey(0.4rem);
     }
 
 }
