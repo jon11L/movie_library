@@ -208,6 +208,16 @@
     padding: 0;
 }
 
+.casting-people a {
+    text-decoration: none;
+    color: inherit
+}
+
+.casting-people a:hover {
+    border-bottom: solid 1px black;
+    font-weight: bold;
+}
+
 /* Space left for the background image and poster/content below */
 /* .banner-space {
     height: 1rem;

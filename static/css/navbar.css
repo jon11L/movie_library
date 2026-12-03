@@ -147,7 +147,6 @@
     background-color: rgba(34, 29, 66, 0.492);
     color: rgb(221, 210, 196);
     text-shadow: 0.25px 0 0 currentColor, -0.25px 0 0 currentColor;
-
 }
 
 
@@ -161,12 +160,10 @@
     .navbar-search {
         max-width: 180px;
     }
-    
     .link-btn {
         padding-bottom: 0.25rem;
         padding: 0rem;
     }
-
 }
 
 @media (min-width: 768px) {
