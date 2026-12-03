@@ -192,12 +192,12 @@
                                             <li class="list-group-item casting">
                                                 <p><strong>Casting:</strong></p>
                                                 {% if casting %}
-                                                <div style="max-height: 200px; overflow-y: auto;">
+                                                <div class="casting-people" style="max-height: 200px; overflow-y: auto;">
                                                     {% for p, role in casting %}
                                                     {% if not role %}
-                                                    <p style="margin: auto;">{{ p }}</p>
+                                                    <p style="margin: auto;"><a href="{% url 'person:details' p.slug %}">{{ p.full_name }}</a></p>
                                                     {% else  %}
-                                                    <p style="margin: auto;">{{ p }} as <i style="font-weight:600;">{{ role }}</i></p>
+                                                    <p style="margin: auto;"><a href="{% url 'person:details' p.slug %}">{{ p.full_name }}</a> as <i style="font-weight:600;">{{ role }}</i></p>
                                                     {% endif %}
                                                     {% endfor %}
                                                 </div>
