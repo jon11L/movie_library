@@ -372,33 +372,24 @@ def media_detail(request, slug):
             # Prepare part if the media requested is a serie or movie
             # load different content
             if media.media_type == 'movie':
-                print("type is Movie\n\n")
-                # context['movie'] = media.movie
-                context['length'] = media.movie.render_length()
+                print("Media type: Movie\n\n")
 
-                # ---- ** Here will have to update to go fetch new model MediaCast ** -----
-                # print(f"credits:", credits, "\n\n")
-                # for c in credits:
-                #     print(f"credit:", c,)
+                # Select the cast & crew 
+                directors = [str(d.person) for d in credits if d.job.name == "Director"]
+                writers = [str(w.person) for w in credits if w.job.name == "Writer"]
+                casting = [(c.person, c.character_name) for c in credits if c.job.name == "Actor"]
+                # print("\n\n", casting, "\n")
 
-                directors = [str(d.person.full_name) for d in credits if d.job.name == "Director"]
-                writers = [str(w.person.full_name) for w in credits if w.job.name == "Writer"]
-                casting = [(c.person.full_name, c.character_name) for c in credits if c.job.name == "Actor"]
-                
-                print("\n\n", casting, "\n")
-
-                context['director'] = ", ".join([d for d in directors])
-                context['writer'] = ", ".join([w for w in writers])
+                context['director'] = ", ".join(directors)
+                context['writer'] = ", ".join(writers)
                 context['casting'] = casting
-                # context['casting'] = media.movie.casting
-                # context['director'] = media.movie.render_director()
-                # context['writer'] = media.movie.render_writer()
+                context['length'] = media.movie.render_length()
 
             # if it is a serie - preload the season data and episode
             elif media.media_type == 'serie':
+                print("Media type: Serie")
                 main_cast = None
                 avg_episode_length = 'N/a'
-                print("type is Serie")
 
                 context['serie'] = media.serie
 
@@ -416,10 +407,10 @@ def media_detail(request, slug):
                         season_credits = season.credits.prefetch_related('person', 'job')
                         print(season_credits)
 
-                        main_cast = [(c.person.full_name, c.character_name) for c in season_credits if c.job.name == "Actor"]
+                        avg_episode_length = season.render_avg_episode_length()
+                        main_cast = [(c.person, c.character_name) for c in season_credits if c.job.name == "Actor"]
 
                         # avg length create a new query, maybe can optimize
-                        avg_episode_length = season.render_avg_episode_length()
                         break
                 context['casting'] = main_cast
                 context['seasons'] = seasons
@@ -444,7 +435,6 @@ def media_detail(request, slug):
                 context.update(
                     {
                         'form': comment_form,
-                        # 'comments': comments,
                         'user_watchlist': user_watchlist,
                         'user_reviews': user_reviews,
                     }
