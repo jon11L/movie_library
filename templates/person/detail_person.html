@@ -21,6 +21,7 @@
                     <div style=" color: aliceblue;">
                         
                         <p style="padding: 0; margin: 0.25rem 0;"><strong>id: {{ person.pk }}</strong></p>
+                        <p style="padding: 0; margin: 0.25rem 0;"><strong>Tmdb_id: {{ person.tmdb_id }}</strong></p>
                         <p style="padding: 0; margin: 0.25rem 0;">created: {{ person.created_at|date:"d-m-Y H:i" }}</p>
                         
                         {% if person.created_at|date:"Y-m-d H" == person.updated_at|date:"Y-m-d H" %}
@@ -40,44 +41,49 @@
             <main class="custom-col-9 main-wrapper">
                 
                 <div style="padding-top: 1.5rem;"></div>
-                <div style="display: flex; flex-wrap: wrap; gap: 3rem; justify-content: space-between; align-content: center;">
+                <div style="display: flex; flex-wrap: wrap; gap: 3rem; justify-content: space-between;">
 
-                    <div class="person_profile" style="margin: auto;">
+                    <div class="person_profile" style="margin: auto; max-width: 500px;">
 
-                            <h3>{{ person.full_name }}</h3>
+                        <div style="display: flex;">
+                            <div class="detail-poster">
+                                {% if person.profile_images %}
+                                <img src=" {{ person.render_photo }} " class="img-fluid rounded" alt="{{ media.title }} photo">
+                                {% else %}
+                                <img src="{% static 'images/default_user_pic.png' %}" class="img-fluid rounded-circle"
+                                width="150px" height="150px" alt="Profile photo">
+                                {% endif %}
+                            </div>
                             
-                            <div style="display: flex;">
-                                <div class="detail-poster">
-                                    {% if person.profile_images %}
-                                    <img src=" {{ person.render_photo }} " class="img-fluid rounded" alt="{{ media.title }} photo">
-                                    {% else %}
-                                    <img src="{% static 'images/default_user_pic.png' %}" class="img-fluid rounded-circle"
-                                        width="150px" height="150px" alt="Profile photo">
-                                    {% endif %}
-                                </div>
+                            <div class="person-info" style="margin: 6rem 0 0 2rem;">
+                                <p>DOB: {{ person.birth_date }}</p>
+                                <p>Nationality: {{ person.birth_place }}</p>
+                                <!-- <p>age: {{ person.age }}</p> -->
 
-                                <div class="person-info" style="margin: 6rem 0 0 2rem;">
-                                    <p>age: {{ person.age }}</p>
-                                    <p>Nationality: {{ person.age }}</p>
-                                    <!-- <p>age: {{ person.age }}</p> -->
-                                    <p>bio: {{ person.bio }}</p>
 
-                                </div>
                             </div>
+                        </div>
+                        <h3>{{ person.full_name }}</h3>
 
-                            <div style="padding-top: 2.5rem;">
-                                <h4>Appears on:</h4>
-                                <p>{{ person.full_name }} appears on {{ count }} film and Tv-show entries.</p>
-                            </div>
+                        <div style="padding-top: 2.5rem;">
+                            <h4 style="margin-left: 1.25rem;">bio:</h4>
+                            <p>{{ person.bio|truncatechars:1000 }}</p>
+
+                        </div>
                     </div>
-    
 
 
-                    <div style="padding-top: 0rem; margin: auto;">
+                    <div style="padding-top: 0rem; margin: 0 auto; max-width: 50%; width: fit-content;">
+                        <div class="appears-on" style="text-align: center;">
+                            <h4>Appears on:</h4>
+                            <p>Appears on {{ count }} film and Tv-show entries.</p>
+                            <!-- <p>Appears on {{ count_show }} seasons and Tv-show entries.</p> -->
+                        </div>
+                        <br>
                         <div style="padding-top: 1rem; text-align: center; border: solid 1px darkgray; border-radius: 0.5em;">
                             <br>
                             <h4 style="padding-bottom: 1rem;">Top 10</h4>
-                            <ol style="text-decoration: none;">
+                            <ol style="text-decoration: none; padding: 0 1rem;">
                                 {% for a in top_10 %}
                                 <li style="display: flex; text-decoration: none; flex-wrap: wrap;">
                                     <p style="margin: 0 0.4rem 0 0;">{{a.job}}</p>
@@ -86,7 +92,7 @@
                                     <p style="margin: 0 0.4rem 1rem 0; font-style: italic;">
                                         in 
                                         <a href="{% url 'media_library:detail' a.media.slug %}" style="text-decoration: none; color: cornflowerblue;">
-                                            {{ a.media.title }}
+                                            {{ a.media.title|truncatechars:55 }}
                                         </a>
                                         ({{ a.media.release_date.year }})
                                     </p>
@@ -95,6 +101,29 @@
                             </ol>
                         </div>
                     </div>
+
+                    <!-- <div style="padding-top: 0rem; margin: auto;">
+                        <div style="padding-top: 1rem; text-align: center; border: solid 1px darkgray; border-radius: 0.5em;">
+                            <br>
+                            <h4 style="padding-bottom: 1rem;">Top 10</h4>
+                            <ol style="text-decoration: none;">
+                                {% for a in top_10_show %}
+                                <li style="display: flex; text-decoration: none; flex-wrap: wrap;">
+                                    <p style="margin: 0 0.4rem 0 0;">{{a.job}}</p>
+                                    <p style="margin: 0 0.4rem 0 0;">{% if a.character_name %} -- as <strong> {{ a.character_name }} {% endif %} </strong></p> 
+                                    
+                                    <p style="margin: 0 0.4rem 1rem 0; font-style: italic;">
+                                        in 
+                                        <a href="{% url 'media_library:detail' a.season.serie.slug %}" style="text-decoration: none; color: cornflowerblue;">
+                                            {{ a.season.serie.title }}
+                                        </a>
+                                        ({{ a.season.serie.first_air_date.year }})
+                                    </p>
+                                </li>
+                                {% endfor %}
+                            </ol>
+                        </div>
+                    </div> -->
 
                 </div>
 
