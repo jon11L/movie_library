@@ -1,3 +1,6 @@
+'''
+import_data/services/create_movies.py
+'''
 import datetime
 import traceback
 import random
@@ -26,7 +29,7 @@ def save_or_update_movie(tmdb_id: int, exist_movie, job_names=None):
     try:
         # Fetch movie details from TMDB API
         data = get_api_data(
-            t_type = 'movie_detail',
+            query_type = 'movie_detail',
             tmdb_id=tmdb_id
             )
 
@@ -45,7 +48,6 @@ def save_or_update_movie(tmdb_id: int, exist_movie, job_names=None):
         spoken_languages = []
         release_date = None
         movie_credit = {} # will hold the credit data from tmdb, expect a dict
-
 
         # Extract trailer from the combined response
         trailer_data = data.get("videos", {}).get("results", [])
@@ -81,7 +83,6 @@ def save_or_update_movie(tmdb_id: int, exist_movie, job_names=None):
                 # If the release date is not available, it stays set to None
                 release_date = parse_date(data.get('release_date'))
                 print(f"release_date is: {release_date}")
-
 
         select_posters = [] # will append the images to it and keep the urls only
         select_banners = [] 
@@ -130,8 +131,6 @@ def save_or_update_movie(tmdb_id: int, exist_movie, job_names=None):
 
         banner_images = select_banners # set to save in the object
 
-        # Will be soon removed as the new M2M Genres function correctly
-        genre = [genre["name"] for genre in data.get("genres", [])]
 
         # Extract credits from the combined response
         movie_credit = data.get('credits', {}) # expects a dict
@@ -161,12 +160,11 @@ def save_or_update_movie(tmdb_id: int, exist_movie, job_names=None):
         # ------ Will check if the movie fetched has enough data to be saved --------
         # store in a Dict to pass in the check_movie_validity function
         processed_data = {
-            "production": production,
-            "director": director,
-            "writers": writers,
-            "cast": cast,
-            # "genre": genre,
-            "genre": [genre["name"] for genre in data.get("genres", [])],
+            "production": production, 
+            "director": director, # remove after in the bulk_update (or will it ignore?) 
+            "writers": writers, # same
+            "cast": cast, # same
+            "genre": [genre["name"] for genre in data.get("genres", [])], # also remove
             "release_date" : release_date,
             "spoken_languages" : spoken_languages,
             "poster_images": poster_images,
@@ -193,7 +191,7 @@ def save_or_update_movie(tmdb_id: int, exist_movie, job_names=None):
             # Core Movie Details
             "original_title" : data.get("original_title"),
             "title" : data.get("title") or data.get("original_title"),  # Use original_title if title is missing
-            "release_date" : release_date,
+            "release_date" : release_date, #to comment
             "origin_country" : data.get("origin_country"),
             "original_language" : data.get("original_language"),
             "production" : production, # List of production companies
@@ -210,7 +208,7 @@ def save_or_update_movie(tmdb_id: int, exist_movie, job_names=None):
             "budget" : data.get("budget"),
             "revenue" : data.get("revenue"),
             "tagline" : data.get("tagline"),
-            "spoken_languages" : spoken_languages,
+            "spoken_languages" : spoken_languages, # to comment
             # Metrics
             "vote_count" : data.get("vote_count"),
             "popularity" : data.get("popularity"),

@@ -1,5 +1,8 @@
+'''
+import_data/management/commands/import_tmdb_movies.py
+'''
+
 import logging
-import datetime
 import time
 import random
 import os
@@ -83,7 +86,7 @@ class Command(BaseCommand):
                 list_movies = get_api_data(
                     page=page,
                     endpoint=endpoint,
-                    t_type = 'movie_list'
+                    query_type = 'movie_list'
                     # update=False
                     )
 

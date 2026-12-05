@@ -1,5 +1,7 @@
 """
-# Helper function file for:
+devtools/services/extract_populate_media.py
+
+## Helper function file for:
     person/services/populate_person.py
     media_library/services/populate_jobs.py
     media_library/services/populate_credits.py
@@ -12,13 +14,13 @@ HOW THE FILE IS ORGANISED (read it top to bottom)
   5.  Lookups          get_person_ids
   6. Backward reverse function: (Optional!)
 """
+import logging
+import os
 
-# from django.db import migrations, connection
-# from django.core.management.color import no_style
 from django.utils.text import slugify
 from itertools import islice
 
-# from devtools.services.debug_helper import log_memory
+# models
 from media_library.models import (
     Movie,
     Serie,
@@ -31,8 +33,7 @@ from media_library.models import (
 )
 from person.models import Person
 
-import logging
-import os
+
 # Configure Logging
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOG_DIR = os.path.join(BASE_DIR, "logs")
@@ -64,17 +65,6 @@ SEASON_CREW_JOBS = {
 def _clean(text):
     """'  Tom   Hanks ' -> 'Tom Hanks'. Non-strings -> ''."""
     return " ".join(text.split()) if isinstance(text, str) else ""
-
-
-def unique_slug(name: str, used: set):
-    """'Tom Hanks' -> 'tom-hanks', or 'tom-hanks-2' if taken. Not ASCII -> 'person'."""
-    base = slugify(name) or "person"
-    slug, n = base, 2
-    while slug in used:
-        slug = f"{base}-{n}"
-        n += 1
-    used.add(slug)
-    return slug
 
 
 def chunks(iterable, size=CHUNK):
@@ -196,6 +186,7 @@ def get_person_ids():
 # `.values_list(...)` fetches only the columns we need (not whole objects), and
 # `.iterator(chunk_size=...)` streams them from the database in chunks instead of
 # loading the whole table.
+
 def _movie_rows():
     print(f"Looping through Movies")
     # Movie = apps.get_model("media_library", "Movie")
@@ -205,11 +196,6 @@ def _movie_rows():
         .order_by("id")
         .iterator(chunk_size=CHUNK)
     )
-
-
-# Check but maybe add if statement ensure it is the correct job.
-# like, if 
-
 
     for pk, director, writer, casting in rows:
         for name in _names(director):

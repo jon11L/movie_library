@@ -1,47 +1,19 @@
+'''
+import_data/services/process_list_media.py
+'''
+
 import time
 
 from django.db import transaction
-from django.db.models import Q
 
-from core.tools.helper_reusable_function import unique_slug, get_all_exist_slugs
 from import_data.services.create_movies import save_or_update_movie 
 from import_data.services.create_series import save_or_update_series 
 from import_data.tools.media_update_check import check_update_since
 
 from media_library.tools.get_jobs import get_jobs_name_pk_dict
+from person.tools.helper_queries import set_missing_people_slug
 
 from media_library.models import Movie, Serie
-from person.models import Person
-
-
-def set_missing_people_slug():
-    ''' 
-    Load all person without slug
-    Set them and then Bulk_update
-    '''
-
-    # Load all Person without a slug, if any creates them.
-    print(f"Loading Person and create unique slugs on missing")
-    person = Person.objects.all()
-    used_slugs = get_all_exist_slugs(person)
-    # get person with missing slugs. loop over them and set slugs - then bulk update
-
-    pers_missing_slugs = person.filter(
-        Q(slug__isnull=True) | Q(slug='')
-    )
-    print(f"Count persons missing slugs: {pers_missing_slugs.count()}")
-    if pers_missing_slugs.count() > 0:
-
-        pers_to_update = []
-        for p in pers_missing_slugs.iterator():
-            p.slug = unique_slug(p.full_name, used_slugs)
-            pers_to_update.append(p)
-
-        update_pers = Person.objects.bulk_update(pers_to_update, ['slug'], batch_size=500)
-        print(f"len new updt pers with slug: {update_pers}")
-        return update_pers
-
-    return None
 
 
 def process_movie_list(self, list_movies, imported: dict):
@@ -162,7 +134,6 @@ def process_movie_list(self, list_movies, imported: dict):
             )
             imported["skipped"] += 1
 
-
     # Set missing slugs after new Person possibly created
     if imported['created'] > 0 or imported['updated'] > 0:
         try:
@@ -209,7 +180,7 @@ def process_serie_list(self, list_series, imported: dict, start_time: float):
             self.stdout.write(f"-------")  # debug print
             self.stdout.write(
                 f"Importing *Serie {imported["count"]} (id: {serie['id']}*)"
-            )  # debug print
+            )
 
             # Check if serie exists
             exist_serie = Serie.objects.filter(tmdb_id=serie['id']).first()

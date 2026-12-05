@@ -1,10 +1,11 @@
 '''
+import_data/tools/tmdb_data_extract_credits.py
+
 here will lay the code to get or create person listed on tmdb_api call
 Shared parts betweem create_movies and create_series
 
 Everything about people(Person) lives here so create_movies / create_series / update
 commands all share the same logic.
-
 
 The current data  (after doing a )has mostly Director in general for Movies.
 What if a person in a movie incoming is actually listed Co-Director ?
@@ -16,7 +17,6 @@ but would not be Director and First assistant direct... or Producer and co.
 Does it change between a new Movie and an update?
 So far update goes through all data again.
 
-
 Create a list of pseudo-object that can be use for credit,
 While storing all Person data, for the checking/creating person
 
@@ -25,18 +25,15 @@ movie:  actor, director, writer
 serie: creator
 season: casting, producer
 episode: guest_star, director, writer
-
 '''
 from dataclasses import dataclass
 from typing import Any, Iterable
 from collections import defaultdict
 from devtools.services.data_cleaner_tools import clean_str
-from devtools.services.extract_populate_media import unique_slug
 from import_data.tools.set_people import process_candidates_to_people
 from import_data.services.set_credits import sync_credits
 
-from media_library.models import MediaCredit, SeasonCredit, EpisodeCredit, Job
-from person.models import Person
+from media_library.models import EpisodeCredit, Job
 
 
 CHARACTER_MAX_LENGTH = 255  # BaseCredit.character_name max_length
@@ -102,7 +99,7 @@ def load_existing_credits(obj: Any):
     Only works when media already exist. as it needs to do a look up query <br>
     else will return empty list [].
     '''
-    print(f"load_exissting_credit()")
+    print(f"load_existing_credit()")
     qs = obj.credits.all().select_related('job', 'person')
     if qs:
         return list(qs)
@@ -383,7 +380,7 @@ def build_credit_candidates(data, media_type: str):
 
 
 
-def set_credits_and_people(obj, media_type: str, tmdb_data: dict, created, job_names=None):
+def set_credits_and_people(obj, media_type: str, tmdb_data: dict, created: bool, job_names=None):
     """
     Create or update Credits corresponding to the `obj` received,
     allow to know which Model is being acted on <br>
