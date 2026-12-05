@@ -1,7 +1,8 @@
+'''
+import_data/api_clients/TMDB/fetch_data.py
+'''
 import time
-import random
 import requests
-from typing import Any, Iterable
 
 from .base_client import TMDBClient
 
@@ -15,10 +16,11 @@ def get_api_data(*args, **kwargs):
 
     Fetch paginated list of popular movies
     With the following variable arguments:
+    - kwargs should contains the following  
     - endpoint = kwargs.get("endpoint") -> for filter selection (eg. popular, upcoming)
     - page = kwargs.get("page") -> the page to hit the api
-    - t_type = kwargs.get("t_type") -> the model type that is targeted (eg. Movie, Serie, Season)
-
+    - query_type = kwargs.get("query_type") -> the model type that is targeted 
+    (eg. Movie, Serie, Season)
     """
     # update = kwargs.get("update")
     MAX_RETRIES = 3
@@ -71,7 +73,7 @@ def get_api_data(*args, **kwargs):
         except requests.exceptions.RequestException as e:
             retry += 1
             print(
-                f"Request exception Error getting '{kwargs.get('t_type')}' with url: {url}\n"
+                f"Request exception Error getting '{kwargs.get('query_type')}' with url: {url}\n"
                 f"Error Reason: {e}\n"
                 f"trying again same endpoint: in {retry*3}\n"
                 "--------------\n"
@@ -81,7 +83,7 @@ def get_api_data(*args, **kwargs):
         except Exception as e:
             retry += 1
             print(
-                f"Failed, An error occurred while fetching the '{kwargs.get('t_type')}' of movies with url: {url}\n"
+                f"Failed, An error occurred while fetching the '{kwargs.get('query_type')}' of media with url: {url}\n"
                 f"Error Reason: {e}\n"
                 f"Retrying... Attempt {retry}/{MAX_RETRIES}\n"
                 f"trying again same endpoint:{kwargs.get("endpoint")}-page{kwargs.get("page")} in {retry*3}seconds\n"
@@ -92,7 +94,7 @@ def get_api_data(*args, **kwargs):
     if retry == MAX_RETRIES:
         print(
             "Max retries reached. Call failed.\n"
-            f"Could not fetch successful result for '{kwargs.get('t_type')}' with url: \n{url}."
+            f"Could not fetch successful result for '{kwargs.get('query_type')}' with url: \n{url}."
             )
         return data # exit this query call if max retries reached
 

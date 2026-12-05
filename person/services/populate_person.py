@@ -48,7 +48,6 @@ from devtools.services.extract_populate_media import (
     get_sources,
     bulk_create,
     get_person_ids,
-#    unique_slug,
 )
 # models
 from ..models import Person
@@ -100,8 +99,7 @@ def create_people():
 
     # Key: casefolded name (to detect "same person, different spelling"),
     # value: the first spelling we met (that is the one we save).
-    existing_pers = set(get_person_ids().keys())  # people from an earlier run, does not create them twice 
-    # used_slugs = set(person.values_list('slug', flat=True))
+    existing_pers = set(get_person_ids().keys())  # people from an earlier run, will not create them twice 
     used_slugs = get_all_exist_slugs(person)
 
     names = {}

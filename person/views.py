@@ -33,16 +33,28 @@ def details_person(request, slug):
                 .order_by("-media__popularity")
             )
 
+            # should get and add Tv shows they appear on
+            appears_on_show = (
+                person.seasoncredits.all()
+                .select_related("season__serie", "job")
+                .order_by("-season__serie__popularity")
+            )
+
             count = appears_on.count()
-            top_10 = appears_on.order_by("-media__release_date")[:10]
+            count_show = appears_on_show.count()
+            top_10 = appears_on.order_by("-media__release_date")[:5]
+            top_10_show = appears_on_show.order_by("-season__serie__first_air_date")[:5]
             print(f"Person: {person.full_name} appears on {count} media entries.")
             print(f"Media entries: {[entry.media.title for entry in top_10[:2]]} ...")
 
             context = {
                 'person': person,
                 'appears_on': appears_on,
+                'appears_on_show': appears_on_show,
                 'top_10': top_10,
+                'top_10_show': top_10_show,
                 'count': count,
+                'count_show': count_show,
                 }
 
             return render(request,'person/detail_person.html', context=context)

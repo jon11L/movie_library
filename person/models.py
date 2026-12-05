@@ -8,7 +8,6 @@ from core.models import BaseModel
 
 
 # Create your models here.
-
 class Person(BaseModel):
     ''' Represent a person's instance appearing in any Media <br><br>
     
@@ -18,7 +17,7 @@ class Person(BaseModel):
         - person.SeasonCredit.media.all()
         - person.EpisodeCredit.media.all()
     '''
-
+    
     class Gender(models.IntegerChoices):
         NOT_SET = 0, "Not specified"
         FEMALE = 1, "Female"
@@ -44,7 +43,7 @@ class Person(BaseModel):
     )
     birth_date = models.DateField(blank=True, null=True)
     death_date = models.DateField(null=True, blank=True)
-    birth_place = models.CharField(max_length=255, blank=True)
+    birth_place = models.CharField(max_length=255, blank=True, null=True)
     popularity = models.FloatField(null=True, blank=True)
     details_fetched = models.BooleanField(default=False, null=True)
     # Use to check if person instance an a detail api done to fill their data.
