@@ -1,3 +1,6 @@
+'''
+core/tools/helper_reusable_function.py
+'''
 import datetime
 
 from django.utils.text import slugify
@@ -8,6 +11,9 @@ def parse_date(value):
     Turn any variable with datetime value into a datetime object. <br>
     with format: "%Y-%m-%d"
     """
+    if not value:  # None or "" is normal for TMDB (e.g. deathday of living people)
+        return None
+
     try:
         return datetime.datetime.strptime(value, "%Y-%m-%d").date()
     
@@ -23,7 +29,6 @@ def get_all_exist_slugs(obj) -> set[str]:
     Get all existing slug into a set()
     it will load hundred thousands of value...
     <hr>
-
                     #### WARNING
     Find a way to best use it. Only once per Media  <br>
     (May be later possible once, per media list?) <br>

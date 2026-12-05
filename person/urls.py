@@ -22,11 +22,6 @@ from . import views
 app_name = 'person'
 
 urlpatterns = [
-    # path('list/<str:media_type>', views.list, name='list'),
     path('details/<slug:slug>', views.details_person, name='details'),
 
 ]
-
-
-# to add in the template once the views are updated
-# <a href="{% url 'person:detail' c.person.slug %}">
