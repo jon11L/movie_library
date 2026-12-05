@@ -34,6 +34,7 @@ def details_person(request, slug):
             )
 
             # should get and add Tv shows they appear on
+            # need to keep distinct series to list  
             appears_on_show = (
                 person.seasoncredits.all()
                 .select_related("season__serie", "job")
@@ -42,8 +43,8 @@ def details_person(request, slug):
 
             count = appears_on.count()
             count_show = appears_on_show.count()
-            top_10 = appears_on.order_by("-media__release_date")[:5]
-            top_10_show = appears_on_show.order_by("-season__serie__first_air_date")[:5]
+            top_10 = appears_on.order_by("-media__release_date")[:10]
+            top_10_show = appears_on_show.order_by("-season__serie__first_air_date")[:10]
             print(f"Person: {person.full_name} appears on {count} media entries.")
             print(f"Media entries: {[entry.media.title for entry in top_10[:2]]} ...")
 

@@ -97,6 +97,25 @@ def task_create_slug_for_episode(self):
         raise self.retry(exc=exc, countdown=retry_countdown)
 
 
+@shared_task(bind=True, max_retries=3)
+def task_import_person_details(self):
+    """
+    Periodic Celery task to generate slugs for new episodes imported.
+    """
+    try:
+        logger.info('Invoking command Task: Import person details.')        
+        call_command('import_person_data')
+        logger.info('Management command to import person details completed successfully')
+        return True
+    
+    except Exception as exc:
+        logger.error('Task failed: %s', exc, exc_info=True)  # Include traceback
+        retry_countdown = self.request.retries * 30
+        logger.info(f'Retrying task in {retry_countdown} seconds...') 
+        raise self.retry(exc=exc, countdown=retry_countdown)
+
+
+
 # just to correct the production field in movies // issues with creation of nested list instead of list
 # @shared_task(bind=True, max_retries=3)
 # def task_correct_movies(self):
