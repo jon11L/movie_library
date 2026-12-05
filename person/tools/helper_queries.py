@@ -1,4 +1,6 @@
 '''
+person/tools/helper_queries.py
+
 Tooling file, that will include regular queries with Person model.
 '''
 from django.db.models import Q
@@ -13,12 +15,8 @@ def bulk_update_people(people_update_list: list, fields_list: list):
     - people_update_list: iterable of Person instances <br>
     - fields_list : the current fields to be updated
     '''
-    print(f"bulk update the following:\n{people_update_list}")
-    for i, p in enumerate(people_update_list):
-        print(
-            f"{i}: name:'{p.full_name}' - DOB:'{p.birth_date}' - b_place:'{p.birth_place}'"
-            f"\nimages:{p.profile_images}"
-            )
+    print(f"bulk update people:")
+
     num = Person.objects.bulk_update(people_update_list, fields_list)
     return num
 
