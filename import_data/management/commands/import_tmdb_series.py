@@ -1,3 +1,6 @@
+'''
+import_data/management/commands/import_tmdb_series.py
+'''
 import logging
 import time
 import random
@@ -86,7 +89,7 @@ class Command(BaseCommand):
                 list_series = get_api_data(
                     page=page,
                     endpoint=endpoint,
-                    t_type='tv'
+                    query_type='tv'
                     # update = False
                     )
 
@@ -158,49 +161,3 @@ class Command(BaseCommand):
         # saved log in file report import.
         logger.info(log_import)
         self.stdout.write(self.style.SUCCESS(log_import))
-
-
-
-# ------ To import a single serie ---- // NOT IN USE. //
-# def import_serie(request, tmdb_id):
-#     '''Import a movie in making a request to TMDB api and store it in the database'''
-#     print(f"request importing a new serie")
-#     try:
-#         if request.method == 'GET' and request.user.is_superuser:
-
-#             try:
-#                 # check if the movie is already in our database
-#                 exisiting_serie = Serie.objects.get(tmdb_id=tmdb_id)
-#                 print(f"Serie already exists: serie {exisiting_serie.id}: {exisiting_serie.title}")
-#                 return JsonResponse({
-#                     'status': 'already exists in DB',
-#                     'tmdb_id': exisiting_serie.tmdb_id,
-#                     'serie_id': exisiting_serie.id,
-#                     'title': exisiting_serie.title
-#                 }, status=200)
-
-#             # if the movie is not then we try to fetch it.
-#             except Serie.DoesNotExist:
-
-#                 result = add_series_from_tmdb(tmdb_id)
-
-#                 # Determine appropriate HTTP status code
-#                 status_code = {
-#                     'added': 201,
-#                     'exists': 200,
-#                     'error': 404
-#                 }.get(result['status'], 400)
-
-#                 return JsonResponse(result, status=status_code)
-#         else:
-#             print(f"Unauthorized access to 'import_serie' page.")
-#             messages.error(request, "You are not authorized to import series")
-#             return redirect('main:home')
-
-#     except Exception as e:
-#         messages.error(request, "the page seem to experience some issue, please try again later")
-#         print(f" error :{e}")
-#         return JsonResponse({
-#             'status': 'error',
-#             'message': 'An unexpected error occurred'
-#         }, status=500)

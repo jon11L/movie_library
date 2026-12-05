@@ -1,7 +1,9 @@
 """
+import_data/tools/set_people.py
 
-set_people.py - everything about PEOPLE during a TMDB import.
-This file contains functions related to processing and managing Person instances during a TMDB import.
+- everything about PEOPLE during a TMDB import. <br>
+This file contains functions related to processing
+and managing Person instances during a TMDB import. <br>
 Functions include:
 - _fill_blanks: Completes a legacy Person with TMDB data without overwriting existing
 
@@ -10,22 +12,19 @@ from typing import Any, Iterable
 
 from django.utils import timezone
 
+# from core.tools.helper_reusable_function import unique_slug
 from devtools.services.data_cleaner_tools import clean_str
-from devtools.services.extract_populate_media import unique_slug, check_character
+from devtools.services.extract_populate_media import check_character
+from person.tools.helper_queries import bulk_update_people
 
 from person.models import Person
 
 
-# field on Person
-# gender = m.get("gender")
-# popularity = m.get("popularity")
-# profile_images = member.get("profile_path") or ""
-# bio = f"{biography}"  # for Bio in str text, some \n are used. How are they tranformed once stored.
-
-
 # def _fill_blanks(person: Person, cand: CreditCandidate) -> None:
 def fill_fields(person: Person, cand) -> None:
-    """Update on an existing person with TMDB data. don't overwrite some fields once set."""
+    """
+    Update on an existing person with TMDB data. don't overwrite some fields once set.
+    """
     person.tmdb_id = cand.tmdb_id
 
     if not person.profile_images and cand.photo_profiles:
@@ -41,15 +40,10 @@ def fill_fields(person: Person, cand) -> None:
 def _new_person(candidate) -> Person:
     """
     Unmatched candidates. Build a person object
-    bulk_create skips save()
-    Need to do a post_save function at the end
     """
-
-    # base = unique_slug(cand.name, used_slugs)[:200] or "person"
     return Person(
         tmdb_id=candidate.tmdb_id,
         full_name=check_character(candidate.name),
-        # slug=f"{base}-{cand.tmdb_id}", # to correct
         profile_images=[candidate.photo_profiles] if candidate.photo_profiles else [],
         gender=candidate.gender if candidate.gender in Person.Gender.values else 0,
         popularity=candidate.popularity,
@@ -98,15 +92,15 @@ def build_existing_people(exist_people, pending_candidate: Iterable)  -> list:
     return people_update_list
 
 
-def update_existing_people(people_update_list):
-    '''
-    Here does a bulk update on People without Tmdb_id <br>
-    - people_update_list: iterable of Person instances <br>
-    '''
-    num = Person.objects.bulk_update(
-        people_update_list, ["tmdb_id", "profile_images", "gender", "popularity", 'slug']
-    )
-    return num
+# def bulk_update_people(people_update_list):
+#     '''
+#     Here does a bulk update on People without Tmdb_id <br>
+#     - people_update_list: iterable of Person instances <br>
+#     '''
+#     num = Person.objects.bulk_update(
+#         people_update_list, ["tmdb_id", "profile_images", "gender", "popularity", 'slug']
+#     )
+#     return num
 
 
 def bulk_create_people(people_update_list):
@@ -118,12 +112,11 @@ def bulk_create_people(people_update_list):
     return new_people
 
 
-
 # Create a set of tuples with each person (tmdb_id, full_member)
 def set_unique_candidates(candidates: Iterable) -> dict[int, Any]:
     '''
     Create a dict with each candidate (tmdb_id as key and Candidate Instance as value) <br>
-    that were selected in the data, keeps only one person if appearing several times <br>
+    that were selected in the data, keeps only one person unique if appearing several times <br>
 
     return a dict with with unique tmdb_id:
     - key: tmdb_id
@@ -143,34 +136,6 @@ def set_unique_candidates(candidates: Iterable) -> dict[int, Any]:
     return candidates_ids
 
 
-
-# def candidate_in_db(c_list, people):
-#     ''' 
-#     (Credits not existing, no update. 
-#     that it is in creating new credit and assiociating person) <br>
-
-#     Check if the selected people from data exist in the DB. <br>
-#     - c_list: potential candidate from payload data (Coming credits[] -> cast{} ...)
-#     - people: existing people/Person in DB
-#     Separate people existing already in DB and the ones that don't
-#     '''
-#     # Working on it
-#     p_list = []
-#     credits_people_in = set() # keep people unique
-#     credits_people_out = set()
-#     tmdb_people_id = [cand.tmdb_id for cand in c_list]
-
-#     tmdb_people_name = [cand.name for cand in c_list if cand.tmdb_id not in tmdb_people_id]
-
-#     credits_people_in.add(people.filter(tmdb_id__in=tmdb_people_id))
-#     credits_people_in.add(people.filter(full_name__in=tmdb_people_name))
-
-#     for cand in c_list:
-#         p_list.append((cand.tmdb_id, cand.name))
-
-#     return None, None
-
-
 def get_exist_credit_people(known_credits) -> dict[str, Person]:
     ''' 
     Takes the list of exisiting credits and return a dict: <br>
@@ -185,30 +150,14 @@ def get_exist_credit_people(known_credits) -> dict[str, Person]:
             # at first most all will have no tmdb
             # the outer function knows to update these instances, because no tmdb_id
             # get the tmdb_id as the key and the person object as the value
-            existing_people.setdefault(c.person.full_name, c.person) # if they dont have tmdb id then what
+            existing_people.setdefault(c.person.full_name, c.person)
             seen.add(c.person.pk) # Keep people unique in existing_people
 
     print(
         f"{len(existing_people)} "
         f"People found/fetched by field name from already existing credits."
         )
-    
     return existing_people
-    # check = [
-    #     {"name": s.person.full_name, "tmdb_id": s.person.tmdb_id, "obj": s.person}
-    #     for s in known_credits
-    # ]
-
-    # this should be a set to ensure uniqueness
-    # return check
-
-
-    # legacy: dict[str, Person] = {}
-    # for credit in known_credits:
-        # if credit.person.tmdb_id is None:
-            # legacy.setdefault(credit.person.full_name, credit.person)
-    # return legacy
-
 
 
 def get_people_by_tmdb_id(candidates_tmdb: dict[int, Any]):
@@ -222,16 +171,17 @@ def get_people_by_tmdb_id(candidates_tmdb: dict[int, Any]):
 
     # Here will be better to append all episode together so it loads all at once
     people_tmdb: dict[int, int] = dict(
-        Person.objects.filter(tmdb_id__in=list(candidates_tmdb)).values_list("tmdb_id", "pk")
+        Person.objects.filter(tmdb_id__in=list(candidates_tmdb)).values_list(
+            "tmdb_id", "pk"
+        )
     )
 
     print(
         f"{len(people_tmdb)} "
         f"People in DB found from the candidates list with Tmdb_id."
         )
-    
-    return people_tmdb
 
+    return people_tmdb
 
 
 def get_people_by_name(candidates_tmdb: list):
@@ -245,21 +195,16 @@ def get_people_by_name(candidates_tmdb: list):
     # remove the one who already have tmdb_ids
     people_name_pk: dict[str, Person] = {}
     name_candidates = [j.name for j in candidates_tmdb]
-    # the one with tmdb_id already fetched before. Avoid reinserting possibly same person.
-    pers = Person.objects.filter(
-        tmdb_id__isnull=True, full_name__in=name_candidates
-    )
+    # candidates already found were by tmdb_id. Exclude to prevent reinserting same person.
+    pers = Person.objects.filter(tmdb_id__isnull=True, full_name__in=name_candidates)
 
     for p in pers:
         people_name_pk.setdefault(p.full_name, p)
-        
 
     print(
-        f"- {len(people_name_pk)} "
-        f"People in DB found from the candidates list with name."
+        f"- {len(people_name_pk)} People in DB found from the candidates list by name."
         )
     return people_name_pk
-
 
 
 # Main runner function
@@ -268,7 +213,8 @@ def process_candidates_to_people(pending_candidates: Iterable, existing_credit: 
     Solve the candidates to Person's instance <br>
     - pending_candidates: all the potential candidates (people)
 
-                    HOW TO PROCEED:
+                HOW TO PROCEED:
+
     - 1. create a dict of candidate_tmdb, candidate for tmbd_id lookup
     <br>
     - 2. find all people existing from the candidates:
@@ -280,38 +226,27 @@ def process_candidates_to_people(pending_candidates: Iterable, existing_credit: 
         - -> Bulk_create
     <br>
     - 4. left over people: <br> 
-    (found in existing credits but not in new imported one, 
-    will be dealt only in removing their credits after)
+        (found in existing credits but not in new imported one, 
+        will be dealt only in removing their credits after)
     <br>
     - 5 send back the dict of {tmdb_id, person.pk} 
 
-    Two candidates with the same name (two different "John Smith" in one cast) are
-    AMBIGUOUS: a name cannot tell us which one a legacy person is. We never claim
-    response: assuming their tmdb_id is different therefore diff people
-    if not find by tmdb_id, but 1 found by name, set the first one to this person 
-    (it does not have a tmdb that seals it).
-    then the 2nd person gets created.
-
     <hr>
-    
-    loop over the pending_credits with .name and .tmdb_id to check if candidate in existing_credit.people
-    Keep only one a person with their_tmdb_id and name, in  a set to ensure uniqueness, set of tuple
-    for the person found based on their attribue
-    if found with tmdb_id. Then person correctly set. append for Bulkupdate with extra value
-    create a Set (ensure uniqueness) for the person in there (add their, pk and all attributes) -> Bulk_update on Person
+
+    loop over the pending_credits and check first 
+    against exsiting credits with 'tmdb_id'. <br>
+    if candidates matches in existing_credit.people, keep them <br>
+    if found with tmdb_id. Then person correctly set. Do nothing. 
+    If 'remaining' then same operation with name excluding tmdb_id. <br>
+    Then if still any remaining, look through whole DB. <br>
+    if any remaining at this stage, created the new people.
+    append for Bulkupdate with extra value <br>
+    Add the found one into a set for uniqueness <br>
+    (add their, pk and all attributes) -> Bulk_update on Person
         For the one not in existing_credit_people in a separate list. 
-    check again against all people to see if they exist, if so Bulk_update if not bulk_create
-    
-    --------------------------------------------------------
-    At some point there will be an existing movie with existing Actors, candidates <br>
-    set in the credits. with tmdb_id set. this can be another person with the same name, <br>
-    that was given a tmdbid earlier from another import. <br>
-    It was set at first, because of keeping the names unique. <br>
-    if finding a candidate with name = to one in the existing credit we set tmdb_id
-    but if already set, we create a new person <br>
-    (Otherwise it will not solve the pb, only transfer the whole identity to the new person with same name)
-    once tmbd_id is set problem shouldn't occur further
+    check again against all people to see if they exist, if so Bulk_update if not bulk_create <br>
     '''
+    fields_to_update = ["tmdb_id", "profile_images", "gender", "popularity", 'slug']
     result = {
         'tmdb_imported': 0,
         'db_existing': 0,
@@ -320,6 +255,7 @@ def process_candidates_to_people(pending_candidates: Iterable, existing_credit: 
         'created': 0,
         'extra/notincredit': 0
     }
+
     # claimed: Person.pk -> Person INSTANCE. bulk_update needs real instances loaded
     # from the DB, because it uses each instance's pk to know which row to update.
     claimed: dict[int, Person] = {}
@@ -334,11 +270,10 @@ def process_candidates_to_people(pending_candidates: Iterable, existing_credit: 
         print(f"No candidates at all! No credits? Return")
         return {}, result # empty no candidates, nothing to fetch
 
-
     result['tmdb_imported'] = len(candidate_tmdb_ids)
 
     # 2- look up for any existing person from the pending candidates list with tmdb_id
-    # They need no updates.     1 query
+    # They need no updates.  1 query
     print(
         f" -- 1st Option. Look up any existing people with the tmdb_id field"
         f" from the data candidates."
@@ -352,17 +287,13 @@ def process_candidates_to_people(pending_candidates: Iterable, existing_credit: 
 
     def candidates_remaining():
         """
-        candidates that have no person yet and whose name is not ambiguous <br>
-        Return the list of full candidate instance remaning. <br>
+        Loop through candidate_tmdb_ids <br>
+        return all candidates where their tmdb_id isn't found in list people_with_tmdb <br>
         """
-        # Check for every tmdb keys in candidate_tmdb_ids if found in list people_with_tmdb
-        # if not: keeps the instance.
         remaining =  [
             c for tmdb, c in candidate_tmdb_ids.items()
             if tmdb not in people_with_tmdb_id # and name_count[_name_key(c.name)] == 1
         ]
-
-        # print(f"*{len(remaining)} remaining candidates without people.*")
         return remaining
 
     # 3- Find / Link Candidates and People
@@ -370,10 +301,9 @@ def process_candidates_to_people(pending_candidates: Iterable, existing_credit: 
     remaining = candidates_remaining()
     print(f"{len(remaining)} remaining candidate to people not linked with tmdb_id ")
 
-    # 2nd look up: By name if existing credits
+    # 2nd look up: By name if any existing credits
     if existing_credit and remaining:
-        # ONLY WORKS IF MEDIA exist and credits are with it
-        # no query as already prefetched before
+        # no extra query as already prefetched before
         print(" -- 2nd option. Some Credits exist in DB. ")
         print(f"We check the people from DB through the existing credits.")
         existing_credit_people = get_exist_credit_people(existing_credit)
@@ -426,7 +356,8 @@ def process_candidates_to_people(pending_candidates: Iterable, existing_credit: 
     # Update all claimed people (by existcredit and in DB name lookup)
     if claimed:
         print(f"{len(claimed)} claimed Person to update.")
-        updated_people = update_existing_people(claimed.values())
+        people_list_updt = [i for i in claimed.values()]
+        updated_people = bulk_update_people(people_list_updt, fields_to_update)
         result['updated'] = updated_people
         if updated_people:
             print(f"updated people count: {updated_people}")
@@ -492,14 +423,3 @@ def process_candidates_to_people(pending_candidates: Iterable, existing_credit: 
     # Must return all Pk, at least. // Best the list of credit added with their pk.
     # set a variable with the list of people/tmdb/pk or so for the credits
     return people_with_tmdb_id, result
-
-
-
-
-# def purge_orphan_people() -> int:
-#     """
-#     Delete name-only people left without any credit (unmatched legacy rows).
-#     Delete only name in credits of the movie that were not present in  pending_credits//CreateCandidate
-#     """
-#     deleted, _ = Person.objects.filter(tmdb_id__isnull=True, credits__isnull=True).delete()
-#     return deleted

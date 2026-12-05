@@ -1,3 +1,6 @@
+'''
+import_data/services/create_series.py
+'''
 import time
 import datetime
 import traceback
@@ -31,7 +34,7 @@ def save_or_update_series(tmdb_id, job_names=None):
     try:
         # search for the serie
         serie_data = get_api_data(
-            t_type = media_type,
+            query_type = media_type,
             tmdb_id=tmdb_id
         )
 
@@ -145,26 +148,30 @@ def save_or_update_series(tmdb_id, job_names=None):
         return None, False
 
     defaults={  # Fields to update if the object exists
-        "imdb_id": imdb_id,
         "original_title": serie_data.get('original_name'), 
         "title": serie_data.get('name'),
         "overview": serie_data.get('overview'),
         "origin_country": serie_data.get('origin_country'),
         "original_language": serie_data.get('original_language'),
-        "spoken_languages": spoken_languages,
         "tagline": serie_data['tagline'],
-        "production": production,
-        "created_by": created_by, # to remove when credits fully set.
-        "first_air_date": first_air_date,
         "last_air_date": serie_data.get('last_air_date') or None,
         "vote_average": serie_data.get('vote_average'),
         "vote_count": serie_data.get('vote_count'),
         "popularity" : serie_data.get("popularity"),
-        "poster_images": poster_images,
-        "banner_images": banner_images,
         "status": serie_data.get('status'),
         "updated_at": timezone.now(),
+        # update with process_data instead
+        # "spoken_languages": spoken_languages,
+        # "production": production,
+        # "created_by": created_by, # to remove when credits fully set.
+        # "first_air_date": first_air_date,
+        # "poster_images": poster_images,
+        # "banner_images": banner_images,
+        # "imdb_id": imdb_id,
+        
     }
+    defaults.update(processed_data)
+    print(f"default fields; {defaults}")
 
     try:
         # If something goes wrong cancel everything. Does not save half parts. eg. Serie without credits
@@ -191,12 +198,10 @@ def save_or_update_series(tmdb_id, job_names=None):
             number_of_seasons = [season["season_number"] for season in seasons]
             print(f"contains: {len(number_of_seasons)} seasons.")
 
-
             # -----------  CREDITS AND PEOPLE feature ----------------
             # Process the credits and create/update Person and different Credits models
             result_creds = set_credits_and_people(serie, 'serie', serie_data, is_created, job_names=job_names)
             print(f'Result for setting credit and people on Serie: {result_creds}')
-
 
             #   ------    call api and record seasons data    -----------
             seasons_results = get_seasons(serie, number_of_seasons, tmdb_id, job_names=job_names)
@@ -223,7 +228,6 @@ def save_or_update_series(tmdb_id, job_names=None):
 
 def get_seasons(serie: object, number_of_seasons: list[int], tmdb_id: int, job_names=None):
     """
-
     Loop through number of seasons, <br>
     save an instance for each season with the data stored in their fields. <br>
     """
@@ -239,19 +243,13 @@ def get_seasons(serie: object, number_of_seasons: list[int], tmdb_id: int, job_n
         season_data = get_api_data(
             tmdb_id=tmdb_id,
             season_number=season_number,
-            t_type = 'season'
+            query_type = 'season'
             )
 
         # Need to look over this part below, if logic is correct.
-        # continue may just go over the next iteration
         if not season_data:
             print(f"Failed fetching season {season_number} for {serie} due to api misscall.")
             print(f"recalling the url endpoint for: {serie} season: {season_number}.")
-            # season_data = get_api_data(
-            #     tmdb_id=tmdb_id,
-            #     season_number=season_number,
-            #     t_type = 'season'
-            #     )
             datas_season.append(
                 f"No season received..-- either not existing, or Network error - Bug."
             )
@@ -321,8 +319,8 @@ def get_seasons(serie: object, number_of_seasons: list[int], tmdb_id: int, job_n
             "season_number" : season_number,
             "name" : season_data.get("name"),
             # ---- ** Here will have to update to go fetch new model MediaCredit /episodeCredit ** -----
-            "producer" : producers[:6],
-            "casting" :  cast[:18],
+            "producer" : producers[:6], # to remove
+            "casting" :  cast[:18], # to remove
             "overview" : season_data.get('overview'),
             "poster_images": posters,
             "trailers" : yt_trailer,
@@ -332,7 +330,6 @@ def get_seasons(serie: object, number_of_seasons: list[int], tmdb_id: int, job_n
         try:
             # probably need to change the key with tmdb_id check for serie/season_number unique constraint
             # as tmdb_id may change
-            # Create or update the season iterated
             season, created = Season.objects.update_or_create(
                 tmdb_id = season_data.get('id'), defaults=defaults
                 )
@@ -340,7 +337,6 @@ def get_seasons(serie: object, number_of_seasons: list[int], tmdb_id: int, job_n
             print(f"new season pk: {season.pk}")
             # ----------- New path and structure for the new model credits feature ----------------
             set_credits_and_people(season, 'season', season_data, created, job_names=job_names)
-
 
         except Exception as e:
             print(traceback.format_exc())
@@ -622,14 +618,6 @@ def generate_episode_slug(season):
     # eps_no_slug = Episode.objects.filter(season=season, slug__isnull=True).select_related('season')
     eps_no_slug = season.episodes.filter(slug__isnull=True)
     update_eps_slug = []
-    # total = episodes.count()
-
-    # if total == 0: # no episodes recorded in the season, stops here.
-    #     end_time = time.time()
-    #     elapsed_time = end_time - start_time
-    #     print("✅ All episodes already have slugs. No action needed.")
-    #     # print(f"time: {elapsed_time:.2f} seconds.")
-    #     return
 
     # print(f"Found {total} Episodes without slugs. Processing...")
     existing_slugs = set(Episode.objects.filter(season=season).values_list('slug', flat=True))
@@ -663,18 +651,3 @@ def generate_episode_slug(season):
     end_time = time.time()
     elapsed_time = end_time - start_time
     print(f"time: {elapsed_time:.2f} seconds.\n")
-
-
-
-
-
-
-# media = (
-#     Media.objects.select_related("movie", "serie")
-#     .prefetch_related("serie__seasons", )  # Prefetch seasons for series
-#     .prefetch_related("comments")  # Prefetch comments for media
-#     .prefetch_related("genres")
-#     .prefetch_related("people")
-
-#     .get(slug=slug)
-# )

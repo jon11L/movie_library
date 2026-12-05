@@ -104,7 +104,7 @@ def task_import_person_details(self):
     """
     try:
         logger.info('Invoking command Task: Import person details.')        
-        call_command('import_person_data')
+        call_command('import_people_data')
         logger.info('Management command to import person details completed successfully')
         return True
     

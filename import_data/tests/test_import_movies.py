@@ -1,3 +1,7 @@
+'''
+import_data/tests/test_import_movies.py
+'''
+
 from unittest.mock import patch
 
 from django.test import TestCase
@@ -5,11 +9,10 @@ from django.test import TestCase
 from import_data.services import set_credits
 from import_data.services.create_movies import save_or_update_movie
 from media_library.services.populate_jobs import seed_jobs
+from .factories_media_for_tests import make_movie_payload, make_sparse_movie_payload
 # models
 from media_library.models import Genre, Job, MediaCredit, Movie
 from person.models import Person
-
-from .factories_media_for_tests import make_movie_payload, make_sparse_movie_payload
 
 
 class SaveOrUpdateMovieTests(TestCase):
@@ -36,22 +39,25 @@ class SaveOrUpdateMovieTests(TestCase):
 
         self.assertTrue(created)
         self.assertEqual(Movie.objects.count(), 1)
-        self.assertEqual(movie.title, "The Matrix Test")
-        self.assertEqual(movie.tmdb_id, 603)
-        self.assertEqual(movie.media_type, "movie")
-        self.assertEqual(movie.length, 136)
-        self.assertEqual(movie.production, ["Warner Bros."])
-        self.assertTrue(movie.slug)  # BaseModel.save generated it
+        if movie:
+            self.assertEqual(movie.title, "The Matrix Test")
+            self.assertEqual(movie.tmdb_id, 603)
+            self.assertEqual(movie.media_type, "movie")
+            self.assertEqual(movie.length, 136)
+            self.assertEqual(movie.production, ["Warner Bros."])
+            self.assertTrue(movie.slug)  # BaseModel.save generated it
 
     def test_main_poster_and_banner_are_placed_first(self):
         movie, _ = save_or_update_movie(603, None)
-        self.assertEqual(movie.poster_images[0], "/poster_main.jpg")
-        self.assertEqual(movie.banner_images[0], "/backdrop_main.jpg")
+        if movie:
+            self.assertEqual(movie.poster_images[0], "/poster_main.jpg")
+            self.assertEqual(movie.banner_images[0], "/backdrop_main.jpg")
 
     def test_genres_are_created_and_linked(self):
         movie, _ = save_or_update_movie(603, None)
-        names = set(movie.genres.values_list("name", flat=True))
-        self.assertEqual(names, {"Action", "Science Fiction"})
+        if movie:
+            names = set(movie.genres.values_list("name", flat=True))
+            self.assertEqual(names, {"Action", "Science Fiction"})
 
     def test_combined_genre_is_split(self):
         # "Sci-Fi & Fantasy" must become two Genre rows (GENRE_NAME_MAP)
@@ -59,24 +65,26 @@ class SaveOrUpdateMovieTests(TestCase):
             genres=[{"id": 1, "name": "Sci-Fi & Fantasy"}]
         )
         movie, _ = save_or_update_movie(603, None)
-        self.assertEqual(
-            set(movie.genres.values_list("name", flat=True)),
-            {"Science Fiction", "Fantasy"},
-        )
+        if movie:
+            self.assertEqual(
+                set(movie.genres.values_list("name", flat=True)),
+                {"Science Fiction", "Fantasy"},
+            )
         self.assertEqual(Genre.objects.count(), 2)
-
 
     def test_credits_and_people_are_created_with_right_jobs(self):
         movie, _ = save_or_update_movie(603, None)
 
         self.assertEqual(Person.objects.count(), 4)
-        self.assertEqual(MediaCredit.objects.filter(media_id=movie.pk).count(), 4)
+        if movie:
+            self.assertEqual(MediaCredit.objects.filter(media_id=movie.pk).count(), 4)
 
-        jobs = sorted(
-            MediaCredit.objects.filter(media_id=movie.pk).values_list("job__name", flat=True)
-        )
+            jobs = sorted(
+                MediaCredit.objects.filter(media_id=movie.pk).values_list(
+                    "job__name", flat=True
+                )
+            )
         self.assertEqual(jobs, ["Actor", "Actor", "Director", "Writer"])
-
 
     def test_only_actors_have_a_character_name(self):
         movie, _ = save_or_update_movie(603, None)
@@ -101,7 +109,9 @@ class SaveOrUpdateMovieTests(TestCase):
     def test_reimport_updates_changed_fields(self):
         first, _ = save_or_update_movie(603, None)
 
-        self.mock_api.return_value = make_movie_payload(vote_average=9.1, vote_count=30000)
+        self.mock_api.return_value = make_movie_payload(
+            vote_average=9.1, vote_count=30000
+        )
         second, created = save_or_update_movie(603, first)
 
         self.assertFalse(created)

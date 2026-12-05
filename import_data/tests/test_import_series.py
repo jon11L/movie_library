@@ -1,3 +1,6 @@
+'''
+import_data/tests/test_import_series.py
+'''
 from unittest.mock import patch
 
 from django.test import TestCase
@@ -32,8 +35,8 @@ def episode_with_credits(tmdb_id, number):
 class SaveOrUpdateSeriesTests(TestCase):
     """
     Full import, mocked API. The fake API answers:
-      t_type='serie'  -> self.serie_payload
-      t_type='season' -> self.season_payloads[season_number]
+        query_type='serie'  -> self.serie_payload
+        query_type='season' -> self.season_payloads[season_number]
     Tests may modify those attributes between two imports to simulate TMDB changing.
     """
 
@@ -64,9 +67,9 @@ class SaveOrUpdateSeriesTests(TestCase):
         self.addCleanup(sleep.stop)
 
     def _fake_api(self, **kwargs):
-        if kwargs["t_type"] == "serie":
+        if kwargs["query_type"] == "serie":
             return self.serie_payload
-        if kwargs["t_type"] == "season":
+        if kwargs["query_type"] == "season":
             return self.season_payloads.get(kwargs["season_number"])
 
     def _episode_numbers(self, season_tmdb_id):

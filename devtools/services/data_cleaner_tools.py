@@ -1,6 +1,10 @@
-# This file will serve to store generic cleaning function 
-# such as stripping extra-spaces
-# limitation char on given string
+'''
+devtools/services/data_cleaner_tools.py
+
+This file will serve to store generic cleaning function  such as:
+- stripping extra-spaces
+- limitation char on given string
+'''
 
 def clean_str(text: str) -> str:
     """
@@ -10,8 +14,6 @@ def clean_str(text: str) -> str:
     text = text.strip()
     return " ".join(text.split()) if isinstance(text, str) else ""
 
-
-
 def check_character(character: str) -> str:
     """ 
     Ensure that character's name doesn't have more than 255 characters
@@ -19,15 +21,12 @@ def check_character(character: str) -> str:
     character = str(character)
     if len((character)) >= 255:
         character = character[0:254]
-    
     return character
-
-
 
 def to_int(value) -> int | None:
     """
-        value passed should be int. <br>
-        Return None for anything unusable (incl. bool).
+    value passed should be int. <br>
+    Return None for anything unusable (incl. bool).
     """
     if isinstance(value, bool):
         return None

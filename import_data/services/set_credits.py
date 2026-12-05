@@ -1,4 +1,6 @@
 """
+import_data/services/set_credits.py
+
 WHAT HAPPENS TO EACH CREDIT
     in TMDB, not in DB                       -> created   (1 bulk_create)
     in both, job or character differ         -> updated   (1 bulk_update)
@@ -23,11 +25,10 @@ THE METHOD: "peel off" what is already settled, until only the real work is left
 
 from media_library.models import Job
 
-from devtools.services.extract_populate_media import unique_slug, check_character
+from devtools.services.extract_populate_media import check_character
 from media_library.models import MediaCredit, SeasonCredit, EpisodeCredit
 from media_library.tools.get_jobs import get_jobs_name_pk_dict
 
-# JobType = Job.JobType
 
 credit_model_map = {
     'movie': (MediaCredit, 'media_id'),
@@ -35,25 +36,6 @@ credit_model_map = {
     'season': (SeasonCredit, 'season_id'),
     'episode': (EpisodeCredit, 'episode_id'),
 }
-
-# job_names_cached: dict[str, int] = {}
-
-# def get_jobs_name_pk()  -> dict[str, int]:
-#     """ 
-#     create a dict of all job names with their Pks. <br>
-#     - Cache it with a dict for the whole import.
-#     - update 'job_names_cached' if empty. 
-#     - would be only 1 query total, instead of 1 per media obj.
-#     """
-#     # Does jobs exist?
-#     jobs = dict(Job.objects.all().values_list('name', 'pk'))
-#     if not job_names_cached:
-#         job_names_cached.update(dict(Job.objects.all().values_list('name', 'pk')))
-#         print(f"job names not cached. Caching them\n")
-#     else:
-#         print(f"job names cached.\n")
-#     # return dict(Job.objects.all().values_list('name', 'pk'))
-#     return job_names_cached
 
 
 def _wanted_character(job_name: str, character: str) -> str:
@@ -230,15 +212,16 @@ def swipe_update(new_credits: list, obsolete: list):
     return whatever is still wanted and the updated ones.
     - new_credits: list of newly built credit not set. (not created)
     - obsolete: list of old credits not present in the new selected import
+    
+    if a job change, does not matter, if the person existed in a credit as a different job before. <br>
+    the new one will come and the existing become obsolete, they will then update themselves. <br>
+    There maybe give a priority with certain shared attribute. 1st: person, 2nd:job <br>
     """
     swap_update = [] # use obsolete credit to update new one it instead of delete/create
     old_credits_i = {}
     new_credits_i = {}
     count_match_key = 0 # to print in the end the result, how many were actually update
     count_match_index = 0
-    # if a job change, does not matter, if the person existed as a different job before
-    # the new one will come and the existing become obsolete, they will then update themselve
-    # There maybe give a priority with certain shared attribute. 1st: person, 2nd:job 3:character
     # If charater name changes?
     # check by key {(person, job=actor): credit}
     new_by_pers_job_key = {}
@@ -330,7 +313,6 @@ def swipe_update(new_credits: list, obsolete: list):
     # print(f"-- to create:{new_credits}\n-- delete:{obsolete} ")
     # remaining to create, to delete, and the one to update
     return new_credits, obsolete, swap_update
-
 
 
 def sync_credits(

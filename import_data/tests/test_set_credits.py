@@ -1,6 +1,8 @@
+'''
+import_data/tests/test_set_credits.py
+'''
 from django.test import SimpleTestCase, TestCase
 
-from import_data.services import set_credits
 from import_data.services.set_credits import check_credits, swipe_update, sync_credits
 from import_data.tools.tmdb_data_extract_credits import CreditCandidate
 from media_library.models import Job, MediaCredit, Movie, Season, SeasonCredit, Serie
@@ -152,7 +154,8 @@ class SyncCreditsTests(TestCase):
 
     def test_extra_obsolete_credit_is_deleted(self):
         self._sync([cand(1, "Actor", "A"), cand(3, "Actor", "C")])
-        first_pk = MediaCredit.objects.order_by("pk").first().pk
+        obj = MediaCredit.objects.order_by("pk").first()
+        first_pk = obj.pk
 
         result = self._sync([cand(2, "Actor", "B")])     # one new, two obsolete
 

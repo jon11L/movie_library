@@ -1,13 +1,14 @@
+'''
+import_data/management/commands/search_tmdb_media.py
+'''
 import logging
-import datetime
 import time
-import random
 import os
 
 from django.db import transaction
 from django.core.management.base import BaseCommand
 
-from core.tools.wrappers import timer, num_queries
+from core.tools.wrappers import timer
 
 from import_data.api_clients.TMDB.fetch_data import get_api_data
 from import_data.services.process_list_media import process_movie_list, process_serie_list 
@@ -50,7 +51,6 @@ class Command(BaseCommand):
         Then uses: process_movie_list Or process_serie_list <br>
         depending on media_type listed.
         '''
-        
         try:
             query = input("Movie or TV show name: ").strip()
         except (EOFError, KeyboardInterrupt):
@@ -63,7 +63,7 @@ class Command(BaseCommand):
             return
 
         # ---- 2. one search call ----
-        data = get_api_data(t_type="multi_search", query=query)
+        data = get_api_data(query_type="multi_search", query=query)
         if not data:
             self.stdout.write(self.style.ERROR(
                 "TMDB search failed (network or API error). Try again later."
@@ -95,29 +95,27 @@ class Command(BaseCommand):
         imported = {"count": 0, "created": 0, "skipped": 0, "updated": 0, "runtime": 0.0}
         start = time.time()
 
-        with transaction.atomic():
+        # with transaction.atomic():
 
-            # ---- 4. hand each group to its shared processor ----
-            if movies:
-                process_movie_list(self, movies, imported)
+        # ---- 4. hand each group to its shared processor ----
+        if movies:
+            process_movie_list(self, movies, imported)
+        if series:
+            if process_serie_list:
+                process_serie_list(self, series, imported, start)
+            else:
+                self.stdout.write(self.style.WARNING(
+                    f"{len(series)} TV result(s) skipped: process_serie_list "
+                    "is not extracted yet."
+                ))
 
-            if series:
-                if process_serie_list:
-                    process_serie_list(self, series, imported, start)
-                else:
-                    self.stdout.write(self.style.WARNING(
-                        f"{len(series)} TV result(s) skipped: process_serie_list "
-                        "is not extracted yet."
-                    ))
-
-            imported["runtime"] = round(time.time() - start, 2)
-            self.stdout.write(self.style.SUCCESS(
-                f"\nDONE: {imported['created']} created - {imported['updated']} updated - "
-                f"{imported['skipped']} skipped/failed - {imported['runtime']}s"
-            ))
+        imported["runtime"] = round(time.time() - start, 2)
+        self.stdout.write(self.style.SUCCESS(
+            f"\nDONE: {imported['created']} created - {imported['updated']} updated - "
+            f"{imported['skipped']} skipped/failed - {imported['runtime']}s"
+        ))
 
             # transaction.set_rollback(True) # Cancel all DB performed operation  // To remove when all set.
-
         log_import = (
             f"SUMMARY: Multi-search (import)"
             f" -- {imported['created']} Created"
