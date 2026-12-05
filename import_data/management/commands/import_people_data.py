@@ -113,7 +113,7 @@ class Command(BaseCommand):
 
             if not data: # data will be a single person as search by tmdb
                 stats["skipped"] += 1
-                pass
+                continue
 
             # data = enrich_person(person)
             pers_to_update.append(set_data_to_person(person, data))
@@ -123,4 +123,19 @@ class Command(BaseCommand):
         stats["updated"] = people_updated
 
         print(f"final result:\n{stats}")
-        # transaction.set_rollback(True) # Cancel all DB performed operation  // To remove when all set.
+        # transaction.set_rollback(True) # Cancel all DB performed operation 
+        # To remove when all set.
+
+        stats["runtime"] = round(time.time() - start_time, 2)
+
+        log_import = (
+            f"SUMMARY: Peple details (import)"
+            f" -- {stats['count']} Count"
+            f" -- {stats['updated']} updated"
+            f" -- {stats['skipped']} Skipped/Failed"
+            f" -- runtime: {stats['runtime']} seconds"
+        )
+
+        # saved log in file report import.
+        logger.info(log_import)
+        self.stdout.write(self.style.SUCCESS(log_import))

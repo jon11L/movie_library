@@ -100,7 +100,8 @@ def task_create_slug_for_episode(self):
 @shared_task(bind=True, max_retries=3)
 def task_import_person_details(self):
     """
-    Periodic Celery task to generate slugs for new episodes imported.
+    Periodic Celery task to fetch people details from TMDB
+    from the batch of people selected.
     """
     try:
         logger.info('Invoking command Task: Import person details.')        
