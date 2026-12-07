@@ -335,117 +335,153 @@ def media_detail(request, slug):
     - add the comment form and list entries with reference to that Media. 
     '''
     print(f"\n-- media_detail view called with slug: {slug} --\n")
+    # Organise credits by job
+    credit_roles = {
+        "movie": {
+            "Director": "Director",
+            "Co-Director": "Co-Director",
+            "First Assistant Director": "First Assistant Director",
+            "Producer": "Producer",
+            "Co-Producer": "Co-Producer",
+            "Writer": "Writer",
+        },
+        "serie": {
+            "Creator": "Created by",
+            "Producer": "Producer",
+        }
+    }
+    # Fetch the media and it's related model for extra fields
     try:
-        if Media:
-            # Fetch the media and it's related model for extra fields
-            media = (
-                Media.objects.select_related("movie", "serie")
-                .prefetch_related("serie__seasons", )  # Prefetch seasons for series
-                .prefetch_related("comments")  # Prefetch comments for media
-                .prefetch_related("genres")
-                .prefetch_related("people")
-                
-                .get(slug=slug)
-            )
-            # Extra credits from the media // Need to reattach to first query But will it optimize?
-            credits = media.credits.select_related("person", "job")
-            # use Prefetch() instead ?
+        media = (
+            Media.objects.select_related("movie", "serie")
+            .prefetch_related("serie__seasons", )  # Prefetch seasons for series
+            .prefetch_related("comments")  # Prefetch comments for media
+            .prefetch_related("genres")
+            .prefetch_related("people")
+            
+            .get(slug=slug)
+        )
 
-            # get the comments related to the media
-            # comments = media.comments.all().order_by('-created_at')
-            comments = media.comments.all()
-            print(f"\nNumber of comments: {(comments.count())}")
-
-            watchlist_form = WatchListForm() # open modal form When user click icon btn
-            review_form = ReviewForm() # same as above
-            comment_form = CommentForm() # present the Comment block form
-
-            context = {
-                'media': media,
-                'genres': media.render_genres(),
-                'comments': comments,
-                'form': comment_form,
-                'watchlist_form': watchlist_form,
-                'review_form': review_form,
-                }
-
-            # Prepare part if the media requested is a serie or movie
-            # load different content
-            if media.media_type == 'movie':
-                print("Media type: Movie\n\n")
-
-                # Select the cast & crew 
-                directors = [str(d.person) for d in credits if d.job.name == "Director"]
-                writers = [str(w.person) for w in credits if w.job.name == "Writer"]
-                casting = [(c.person, c.character_name) for c in credits if c.job.name == "Actor"]
-                # print("\n\n", casting, "\n")
-
-                context['director'] = ", ".join(directors)
-                context['writer'] = ", ".join(writers)
-                context['casting'] = casting
-                context['length'] = media.movie.render_length()
-
-            # if it is a serie - preload the season data and episode
-            elif media.media_type == 'serie':
-                print("Media type: Serie")
-                main_cast = None
-                avg_episode_length = 'N/a'
-
-                context['serie'] = media.serie
-
-                # ---- ** Here will have to update to go fetch new model MediaCast ** -----
-                context['created_by'] = media.serie.render_created_by()
-
-                # load the seasons also all credits related
-                seasons = media.serie.seasons.all() # .prefetch_related("person", "job")
-                # Show the cast of season 1 as main casting of the serie to display
-
-                for season in seasons:
-                    if season.season_number == 1:
-                        # fetch only the credit of season 1 at the moment.
-                        # ---- **  fetch with prefetch the new related SeasonCredit model ** -----
-                        season_credits = season.credits.prefetch_related('person', 'job')
-                        print(season_credits)
-
-                        avg_episode_length = season.render_avg_episode_length()
-                        main_cast = [(c.person, c.character_name) for c in season_credits if c.job.name == "Actor"]
-
-                        # avg length create a new query, maybe can optimize
-                        break
-                context['casting'] = main_cast
-                context['seasons'] = seasons
-                context['length'] = avg_episode_length
-
-            # display the Comment form if user is connected
-            if request.user.is_authenticated:
-                # Get the user's watchlist content (media)
-                # add in a Set() even if a single Id is passed, to avoid query error
-                media_id = set()
-                media_id.add(media.pk)
-
-                # -------- Check if the user media exist in the watchlist/review of current user --------
-                user_watchlist = get_user_watchlist(request.user, media_ids=media_id)
-                user_reviews = get_user_review(request.user, media_ids=media_id)
-
-                # here allow to post a comment for logged users.
-                comment_form = CommentForm(request.POST or None) 
-
-                print(f"\nMedia In watchlist :{len(user_watchlist)}") # debug print
-
-                context.update(
-                    {
-                        'form': comment_form,
-                        'user_watchlist': user_watchlist,
-                        'user_reviews': user_reviews,
-                    }
-                )
-
-            return render(request,'media_library/detail_media.html', context=context)
-
-        else:
+        if not media:
             messages.error(request, "No Media found in the database with this title")
-            print(f"Media model not found in the database.")
-            return redirect('movie:list_movie')
+            print(f"Media model not found in the database. Should not happen..")
+            return redirect('main:home')
+
+        # Extra credits from the media // Need to reattach to first query But will it optimize?
+        credits = media.credits.select_related("person", "job")
+        # use Prefetch() instead ?
+
+        # get the comments related to the media
+        # comments = media.comments.all().order_by('-created_at')
+        comments = media.comments.all()
+        print(f"\nNumber of comments: {(comments.count())}")
+
+        watchlist_form = WatchListForm() # open modal form When user click icon btn
+        review_form = ReviewForm() # same as above
+        comment_form = CommentForm() # present the Comment block form
+
+        context = {
+            'media': media,
+            'genres': media.render_genres(),
+            'comments': comments,
+            'form': comment_form,
+            'watchlist_form': watchlist_form,
+            'review_form': review_form,
+            }
+
+        # get the existing role for the media_type (Movie or serie)
+        roles = credit_roles.get(media.media_type, {})
+
+        credit_groups = []
+        # credit_groups_dict = {}
+        for job_name, label in roles.items():
+            # Retrieve all people associated with the current job
+            people = [
+                # credit.person
+                {'full_name': credit.person.full_name, 'slug': credit.person.slug}
+                for credit in credits
+                if credit.job.name == job_name
+            ]
+            # credit_groups_dict[label] = people
+
+            credit_groups.append({
+                    "label": label,
+                    "people": people,
+                })
+
+        context["credit_groups"] = credit_groups
+        print(f"the credits group:\n{[i for i in context['credit_groups']]}")
+
+        # Prepare part if the media requested is a serie or movie
+        # load different content
+        if media.media_type == 'movie':
+            print("Media type: Movie\n\n")
+
+            # Select the cast
+            casting = [
+                (c.person.full_name, c.character_name, c.person.slug)
+                for c in credits
+                if c.job.name == "Actor"
+            ]
+            context["casting"] = casting
+            context['length'] = media.movie.render_length()
+
+        # if it is a serie - preload the season data and episode
+        elif media.media_type == 'serie':
+            print("Media type: Serie")
+            main_cast = None
+            avg_episode_length = 'N/a'
+
+            context['serie'] = media.serie
+
+            # load the seasons also all credits related
+            seasons = media.serie.seasons.all() # .prefetch_related("person", "job")
+            # Show the cast of season 1 as main casting of the serie to display
+            for season in seasons:
+                if season.season_number == 1:
+                    # fetch only the credit of season 1 at the moment.
+                    # ---- **  fetch with prefetch the new related SeasonCredit model ** -----
+                    season_credits = season.credits.prefetch_related('person', 'job')
+                    print(season_credits)
+
+                    avg_episode_length = season.render_avg_episode_length()
+                    main_cast = [
+                        (c.person, c.character_name)
+                        for c in season_credits
+                        if c.job.name == "Actor"
+                    ]
+                    # avg length create a new query, maybe can optimize
+                    break
+
+            context['casting'] = main_cast
+            context['seasons'] = seasons
+            context['length'] = avg_episode_length
+
+        # display the Comment form if user is connected
+        if request.user.is_authenticated:
+            # Get the user's watchlist content (media)
+            # add in a Set() even if a single Id is passed, to avoid query error
+            media_id = set()
+            media_id.add(media.pk)
+
+            # -------- Check if the user media exist in the watchlist/review of current user --------
+            user_watchlist = get_user_watchlist(request.user, media_ids=media_id)
+            user_reviews = get_user_review(request.user, media_ids=media_id)
+
+            # here allow to post a comment for logged users.
+            comment_form = CommentForm(request.POST or None) 
+
+            print(f"\nMedia In watchlist :{len(user_watchlist)}") # debug print
+
+            context.update(
+                {
+                    'form': comment_form,
+                    'user_watchlist': user_watchlist,
+                    'user_reviews': user_reviews,
+                }
+            )
+
+        return render(request,'media_library/detail_media.html', context=context)
 
     except Exception as e:
         print('\n', traceback.format_exc() ,'\n')
