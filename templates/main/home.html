@@ -1,9 +1,9 @@
 {% extends 'base.html' %}
 {% load static %}
 
-<!-- {% block extrahead %}
+{% block extra_css %}
     <link rel="stylesheet" href="{% static 'css/home.css' %}">
-{% endblock %} -->
+{% endblock %}
 
 
 {% block content %}
@@ -44,11 +44,12 @@
             <div>
 
                 <div class="inner-wrapper-home">
+
                     <section class="intro-home">
 
                         <div class="mx-auto mb-4 mt-1" style="text-align: center; color: antiquewhite;">
                             <div>
-                                <h1 class="mt-1 mb-3" style="font-size: clamp(2rem, calc(5.5vw + 1rem), 4rem);">Cine7ibrary</h1>
+                                <h1 class="mt-1 mb-3" style="font-size: clamp(2rem, calc(5.5vw + 1rem), 3.5rem);font-weight: bold; color: rgba(224, 185, 57, 0.901);">Cine7ibrary</h1>
                                 <!-- Reference the amount of content in the Database -->
                                 <div style="padding: 0.5rem 3% 0 3%;">
                                     <strong>
@@ -60,8 +61,9 @@
 
                                 <div class="total-available d-block d-lg-none">
                                     <h5 style="color: rgb(146, 19, 19); margin: auto; width: 75%;">
-                                            {% if movies_count %} {{ movies_count }} movies - {% else %}No movies - {% endif %}
-                                            {% if series_count %} {{ series_count }} series  {% else %} No series  {% endif %}
+                                            {% if movies_count %} {{ movies_count }} movies {% endif %}
+                                            {% if movies_count and series_count %} - {% endif %}
+                                            {% if series_count %} {{ series_count }} series  {% endif %}
                                             available in library
                                     </h5>
                                 </div>
@@ -70,11 +72,12 @@
                         </div>
                     </section>
 
+                    <div class="my-0 my-lg-5"></div>
                     <section class="media-display">
 
                         <!------ Displaying the movies recently released ------->
                         {% if recent_movies %}
-                        <section class="carousel-media-sample" style="position: relative;" aria-label="recent movies">
+                        <div class="media-sample-row" style="position: relative;" aria-label="recent movies">
                             <!-- <section class="carousel-section" id="carousel-trending">
                                 <h2 class="carousel-section__title">Trending Now</h2> -->
 
@@ -110,13 +113,13 @@
 
 
                             <!-- </div> -->
-                        </section>
+                        </div>
                         {% endif %}
 
 
                         <!------ Displaying the new series coming up here -------->
                         {% if returning_series %}
-                        <section class="media-sample-row" aria-label="returning TV-show">
+                        <div class="media-sample-row" aria-label="returning TV-show">
 
                             <div class="banderol">
                                 <h3>Ongoing TV Shows:</h3>
@@ -140,38 +143,40 @@
                                 </div>
 
                             <!-- </div> -->
-                        </section>
+                        </div>
                         {% endif %}
 
 
                         <!----- Displaying Some content from the user's watchlist ------->
-                            {% if discover_media %}
-                            <div class="d-block d-lg-none">
-                                <div class="banderol">
-                                    <h3>
-                                        Others wants to watch.
-                                    </h3>
-                                </div>
-                                <div class="carousel-scroll-wrapper">
-                                    <button class="carousel-arrow carousel-arrow--left" onclick="previousItems(this.nextElementSibling, 383)" aria-label="Scroll left">
-                                        <span>&#8249;</span>
-                                    </button>
-                                    <div class="carousel-card">
-                                        {% for item in discover_media %}
-                                            {% include "partials/card_item.html" %}
-                                        {% endfor %}
-                                    </div>
-                                    <button class="carousel-arrow carousel-arrow--right" onclick="nextItems(this.previousElementSibling, 383)" aria-label="Scroll right">
-                                        <span>&#8250;</span>
-                                    </button>
-                                </div>
+                        {% if discover_media %}
+                        <div class="media-sample-row d-block d-lg-none">
+                            <div class="banderol">
+                                <h3>
+                                    Others wants to watch.
+                                </h3>
                             </div>
-                            {% endif %}
+
+                            <div class="carousel-scroll-wrapper">
+                                <button class="carousel-arrow carousel-arrow--left" onclick="previousItems(this.nextElementSibling, 383)" aria-label="Scroll left">
+                                    <span>&#8249;</span>
+                                </button>
+                                <div class="carousel-card">
+                                    {% for item in discover_media %}
+                                        {% include "partials/card_item.html" %}
+                                    {% endfor %}
+                                </div>
+                                <button class="carousel-arrow carousel-arrow--right" onclick="nextItems(this.previousElementSibling, 383)" aria-label="Scroll right">
+                                    <span>&#8250;</span>
+                                </button>
+                            </div>
+
+                        </div>
+                        {% endif %}
 
 
                         <!----- Displaying Some content from the user's watchlist ------->
                         {% if watchlist_media %}
-                        <section class="media-sample-row" aria-label="My watchlist sample">
+                        <div class="media-sample-row" aria-label="My watchlist sample">
 
                             <div class="banderol">
                                 <h3>
@@ -202,12 +207,12 @@
                                 </div>
 
                             <!-- </div> -->
-                        </section>
+                        </div>
                         {% endif %}
 
                         <!--------- Displaying the Media coming soon ------------>
                         {% if movies_coming_soon or new_series %}
-                        <section class="media-sample-row" aria-label="Coming soon">
+                        <div class="media-sample-row" aria-label="Coming soon">
 
                             <div class="banderol">
                                 <h3>Upcoming</h3>
@@ -269,12 +274,12 @@
                             <!-- </div> -->
                             {% endif %}
 
-                        </section>
+                        </div>
                         {% endif %}
 
                         <!------ Displaying Randmom pick  --------->
                         {% if random_movies or random_series %}
-                        <section class="media-sample-row" aria-label="Random picks">
+                        <div class="media-sample-row" aria-label="Random picks">
 
                             <div class="banderol">
                                 <h3>Random Pick</h3>
@@ -333,7 +338,7 @@
 
                             {% endif %}
 
-                        </section>
+                        </div>
                         {% endif %}
 
 
@@ -447,8 +452,6 @@
     }
     // END TEST  
 
-    
-
     document.addEventListener('DOMContentLoaded', () => {
         const wrapper = document.querySelector('.carousel-scroll-wrapper');
         if (!wrapper) return;
@@ -461,7 +464,6 @@
         // if (!carouselTrack || dots) return;
 
         //==== END TEST NEW IMPLEMENTATION DOT tracking + AUTOPLAY ========
-
 
 
         const scroller = wrapper.querySelector('.carousel-card');
