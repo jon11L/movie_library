@@ -274,12 +274,9 @@
                             <h5 style="color: inherit; border-bottom: solid 1px black; margin-left: auto;">Trailers:</h5>
                         </div>
                         
-
                         <div class="outer-trailer">
 
                             <div class="display-trailer">
-
-    
                                 {% for trailer in media.movie.trailers|slice:"0:4" %}
                                 
                                 <div class="trailer-wrapper">
@@ -362,11 +359,9 @@
                 <!--------- Comment Objects Section here -------->
                 <section class="comment-list-section">
                     {% if comments %}
-
                     {% for comment in comments %}
                     {% include "comment/block_comment.html" %}
                     {% endfor %}
-
                     {% else %}
                     <h4 style="text-align: center; color: antiquewhite;">No comment posted yet...</h4>
                     {% endif %}

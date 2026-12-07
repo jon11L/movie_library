@@ -34,9 +34,9 @@
         </div>
 
         <div class="list-media-title">
-            <a href="{% url 'media_library:detail' slug=item.slug %}" style="text-decoration: none;">
+            <a href="{% url 'media_library:detail' slug=item.slug %}" style="text-decoration: none;" title="{{ item.title }}">
                 <!-- How to fix title to one line only. and use 3dots if title longer? -->
-                <h6>{{item.title|slice:"0:28" }}</h6>
+                <h6>{{item.title|truncatechars:29 }}</h6>
             </a>
         </div>
 

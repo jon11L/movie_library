@@ -76,6 +76,7 @@ def home(request):
         fortnight_ago = today - datetime.timedelta(days=14)  # 2 weeks ago
         bi_week_later = today + datetime.timedelta(days=14)  # 2 weeks later
         month_ago = today - datetime.timedelta(days=30)  # 30 days ago
+        month_later = today + datetime.timedelta(days=30)  # 30 days ago
         week_start = today - datetime.timedelta(
             days=today.weekday()
         )  # Monday of the current week
@@ -134,7 +135,7 @@ def home(request):
             new_series = (
                 Media.objects.filter(
                     media_type='serie',
-                    release_date__range=(fortnight_ago, bi_week_later)
+                    release_date__range=(fortnight_ago, month_later)
                 )
                 .only(*MEDIA_FIELDS)
                 .order_by("?")[:12]
