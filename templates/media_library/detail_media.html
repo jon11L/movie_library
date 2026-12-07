@@ -202,16 +202,16 @@
                                                 <p style="margin: auto;">{{ genres }}</p>
                                             </li>
 
-                                            <li class="list-group-item casting">
+                                            <li class="list-group-item" style="padding: 0;">
+                                                <div class="casting">
                                                 <p><strong>Casting:</strong></p>
                                                 {% if casting %}
-                                                <div class="casting" style="max-height: 200px; overflow-y: auto;">
                                                     {% for p, role, slug in casting %}
                                                     {% if not role %}
-                                                    <p style="margin: auto;"><a href="{% url 'person:details' slug %}">- {{ p }}</a></p>
+                                                    <p style="margin: auto;"><a href="{% url 'person:details' slug %}">{{ p }}</a></p>
                                                     {% else  %}
-                                                    <p style="margin: auto;"><a href="{% url 'person:details' slug %}">- {{ p }}</a>
-                                                         as <i style="font-weight:600;">{{ role }}</i>
+                                                    <p style="margin: auto;">
+                                                        <a href="{% url 'person:details' slug %}">{{ p }}</a> as <i style="font-weight:600;">{{ role }}</i>
                                                     </p>
                                                     {% endif %}
                                                     {% endfor %}
@@ -228,24 +228,9 @@
 
                                 <!-- ROW 3 = Production/director/writer/country/language -->
                                 <div class="media-info-row-2 col-10 col-sm-6 col-md-12 col-xl-4">
-
                                     <div>
                                         <ul class="list-group list-group-flush d-block d-md-flex d-lg-block">
                                             <li class="list-group-item" style="padding: 0">
-
-                                            <!-- <li class="list-group-item" style="padding: 0.5rem 0.5rem 0 0.5rem; margin: 0;">
-                                                <div class="d-flex" style="justify-content: space-around; flex-wrap: nowrap;">
-                                                    <div style="width: 50%;">
-                                                        <strong>Origin country:</strong>
-                                                        <p>{{ media.render_origin_country }}</p>
-                                                    </div>
-                                                    <div style="width: 50%;">
-                                                        <strong>Language:</strong>
-                                                        <p>{{ media.render_spoken_languages }}</p>
-                                                    </div>
-                                                </div>
-                                            </li> -->
-
 
                                             <!-- if Media is a Movie -->
                                             {% for group in credit_groups %}
@@ -269,168 +254,11 @@
                                             </li>
                                             {% endfor %}
 
-                                            <!-- <li class="list-group-item" style="padding: 0.5em 0.5em 0 0.5em; margin: 0;">
-                                                <p style="margin: 0;"><strong>Co-Director:</strong></p>
-                                                {% for group in credit_groups %}
-                                                {% if group.label == 'Co-Director' %}
-                                                
-                                                <div class="credits-people" style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; padding-bottom: 0.5rem;">
-                                                    {% if not group.people %}
-                                                    <p  style="margin: 0rem;">N/a</p>
-                                                    {% else %}
-                                                    {% for person in group.people %}
-                                                    <ul style="list-style-type: disc;">
-                                                        <li style="text-indent: -0.4rem; margin: 0; padding: 0;">
-                                                            <a href="{% url 'person:details' person.slug %}" style="margin: 0; padding: 0; word-break: keep-all;">{{ person }}</a>
-                                                        </li>
-                                                    </ul>
-                                                    {% endfor %}
-                                                    {% endif %}
-                                                </div>
-                                                
-                                                {% endif %}
-                                                {% endfor %}
-                                            </li>
-
-                                            <li class="list-group-item" style="padding: 0.5em 0.5em 0 0.5em; margin: 0;">
-                                                <p style="margin: 0;"><strong>First Assistant Director:</strong></p>
-                                                {% for group in credit_groups %}
-                                                {% if group.label == 'First Assistant Director' %}
-                                                
-                                                <div class="credits-people" style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; padding-bottom: 0.5rem;">
-                                                    {% if not group.people %}
-                                                    <p  style="margin: 0rem;">N/a</p>
-                                                    {% else %}
-                                                    {% for person in group.people %}
-                                                    <ul style="list-style-type: disc;">
-                                                        <li style="text-indent: -0.4rem; margin: 0; padding: 0;">
-                                                            <a href="{% url 'person:details' person.slug %}" style="margin: 0; padding: 0; word-break: keep-all;">{{ person }}</a>
-                                                        </li>
-                                                    </ul>
-                                                    {% endfor %}
-                                                    {% endif %}
-                                                </div>
-                                                
-                                                {% endif %}
-                                                {% endfor %}
-                                            </li>
-
-                                            <li class="list-group-item" style="padding: 0.5em 0.5em 0 0.5em; margin: 0;">
-                                                <p style="margin: 0;"><strong>Writer:</strong></p>
-                                                {% for group in credit_groups %}
-                                                {% if group.label == 'Writer' %}
-                                                
-                                                <div class="credits-people" style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; padding-bottom: 0.5rem;">
-                                                    {% if not group.people %}
-                                                    <p  style="margin: 0rem;">N/a</p>
-                                                    {% else %}
-                                                    {% for person in group.people %}
-                                                    <ul style="list-style-type: disc;">
-                                                        <li style="text-indent: -0.4rem; margin: 0; padding: 0;">
-                                                            <a href="{% url 'person:details' person.slug %}" style="margin: 0; padding: 0; word-break: keep-all;">{{ person }}</a>
-                                                        </li>
-                                                    </ul>
-                                                    {% endfor %}
-                                                    {% endif %}
-                                                </div>
-                                                
-                                                {% endif %}
-                                                {% endfor %}
-                                            </li> -->
-
-
-
-                                                    
-                                                <!-- {% if director != writer %}
-                                                <li class="list-group-item" style="padding: 0.5em 0.5em 0 0.5em; margin: 0;">
-                                                    <p style="margin: 0;"><strong>director:</strong></p>
-                                                        {% if director %}
-                                                        <div style="max-height: 200px; overflow-y: auto;">
-                                                            <p style="margin: auto;"><a href="{% url 'person:details' directors.slug %}">{{ directors }}</a></p>
-                                                        </div>
-                                                        {% else %}
-                                                        <p  style="margin: 0rem;">N/a</p>
-                                                        {% endif %}
-                                                </li>
-
-                                                <li class="list-group-item" style="padding: 0.5em 0.5em 0 0.5em; margin: 0;">
-                                                    <p style="margin: 0;"><strong>Writer:</strong></p>
-                                                    <p>{{ writer }}</p>
-                                                </li>
-                                                {% elif director == writer %}
-                                                <li class="list-group-item" style="padding: 0.5em 0.5em 0 0.5em; margin: 0;">
-                                                    <p style="margin: 0;"><strong>Director & Writer:</strong></p>
-                                                    <p>{{ writer }}</p>
-                                                </li>
-                                                {% endif %} -->
-                                            
-
-                                            <!-- if Media is a Serie -->
-
-
-                                            <!-- <li class="list-group-item" style="padding: 0.5em 0.5em 0 0.5em; margin: 0;">
-                                                <p style="margin: 0;"><strong>Created by:</strong></p>
-                                                {% for group in credit_groups %}
-                                                {% if group.label == 'Creator' %}
-                                                
-                                                <div class="credits-people" style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; padding-bottom: 0.5rem;">
-                                                    {% if not group.people %}
-                                                    <p  style="margin: 0rem;">N/a</p>
-                                                    {% else %}
-                                                    {% for person in group.people %}
-                                                    <ul style="list-style-type: disc;">
-                                                        <li style="text-indent: -0.4rem; margin: 0; padding: 0;">
-                                                            <a href="{% url 'person:details' person.slug %}" style="margin: 0; padding: 0; word-break: keep-all;">{{ person }}</a>
-                                                        </li>
-                                                    </ul>
-                                                    {% endfor %}
-                                                    {% endif %}
-                                                </div>
-                                                
-                                                {% endif %}
-                                                {% endfor %}
-                                            </li> -->
-
-                                            <!-- {% for group in credit_groups %}
-                                            <li class="list-group-item" style="padding: 0.5em 0.5em 0 0.5em; margin: 0;">
-                                                <p style="margin: 0;"><strong>{{ group.label }}:</strong></p>
-                                                
-                                                <div class="credits-people" style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; padding-bottom: 0.5rem;">
-                                                    {% if not group.people %}
-                                                    <p style="margin: 0rem auto;">N/a</p>
-                                                    {% else %}
-                                                    {% for person in group.people %}
-                                                    <ul style="list-style-type: disc;">
-                                                        <li style="text-indent: -0.4rem; margin: 0; padding: 0;">
-                                                            <a href="{% url 'person:details' person.slug %}" style="margin: 0; padding: 0; word-break: keep-all;">{{ person }}</a>
-                                                        </li>
-                                                    </ul>
-                                                    {% endfor %}
-                                                    {% endif %}
-                                                </div>
-                                                
-                                            </li>
-                                            {% endfor %} -->
-
-                                            <!-- <li class="list-group-item" style="padding: 0.5em 0.5em 0 0.5em; margin: 0;">
-                                                <p style="margin: 0;"><strong>Created by:</strong></p>
-                                                {% for c in creators %}
-                                                <div class="d-flex" style="gap: 1rem;">
-                                                    <p><a href="{% url 'person:details' c.slug %}">{{ c }}</a></p>
-                                                </div>
-                                                {% endfor %}
-                                            </li>
-
-                                            <li class="list-group-item" style="padding: 0.5em 0.5em 0 0.5em; margin: 0;">
-                                                <p style="margin: 0;"><strong>Producer:</strong></p>
-                                                <p>{{ producer }}</p>
-                                            </li> -->
-
                                         </ul>
                                     </div>
-
                                 </div>
                                 <!-- End Row 3 -->
+
                             </div>
                             <!-- End of rows -->
                             

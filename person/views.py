@@ -20,42 +20,42 @@ def details_person(request, slug):
             # Fetch the media and it's related model for extra fields
             person = (
                 Person.objects.prefetch_related("mediacredits")
-                # .prefetch_related("comments")  # Prefetch comments for media
-                # .prefetch_related("genres")
                 # .select_related('media')
                 .get(slug=slug)
             )
 
             # There must add Season and episode and collect it togethet / get the serie from it.
-            appears_on = (
+            qs = (
                 person.mediacredits.all()
                 .select_related("media", "job")
-                .order_by("-media__popularity")
+                .order_by("-media__vote_count")
             )
 
             # should get and add Tv shows they appear on
             # need to keep distinct series to list  
-            appears_on_show = (
-                person.seasoncredits.all()
-                .select_related("season__serie", "job")
-                .order_by("-season__serie__popularity")
-            )
+            # appears_on_show = (
+            #     person.seasoncredits.all()
+            #     .select_related("season__serie", "job")
+            #     .order_by("-season__serie__popularity")
+            # )
 
-            count = appears_on.count()
-            count_show = appears_on_show.count()
-            top_10 = appears_on.order_by("-media__release_date")[:10]
-            top_10_show = appears_on_show.order_by("-season__serie__first_air_date")[:10]
+
+            top_10 = sorted(qs[:10], key=lambda x: x.media.release_date.year, reverse=True)
+
+            count = qs.count()
+            # count_show = appears_on_show.count()
+            # top_10_show = appears_on_show.order_by("-season__serie__first_air_date")[:10]
             print(f"Person: {person.full_name} appears on {count} media entries.")
             print(f"Media entries: {[entry.media.title for entry in top_10[:2]]} ...")
 
             context = {
                 'person': person,
-                'appears_on': appears_on,
-                'appears_on_show': appears_on_show,
+                'appears_on': qs,
+                # 'appears_on_show': appears_on_show,
                 'top_10': top_10,
-                'top_10_show': top_10_show,
+                # 'top_10_show': top_10_show,
                 'count': count,
-                'count_show': count_show,
+                # 'count_show': count_show,
                 }
 
             return render(request,'person/detail_person.html', context=context)

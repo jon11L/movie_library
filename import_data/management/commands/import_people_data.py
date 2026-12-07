@@ -49,7 +49,7 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--limit", type=int, default=50, help="Max API calls this run.")
-        parser.add_argument("--throttle", type=float, default=0.05, help="Seconds between calls.")
+        parser.add_argument("--throttle", type=float, default=0.2, help="Seconds between calls.")
         # parser.add_argument(
         #     "--purge-orphans", action="store_true",
         #     help="Delete name-only people that no longer have any credit.",
@@ -101,7 +101,7 @@ class Command(BaseCommand):
 
         # with transaction.atomic():
         for person in list_p:
-            print(f" Updating: {person}")
+            print(f" Updating: {person} -- popularity: {person.popularity}")
             time.sleep(kwargs["throttle"])
             try:
                 # get the data of the person
