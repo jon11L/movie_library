@@ -346,7 +346,7 @@ def media_detail(request, slug):
             "Writer": "Writer",
         },
         "serie": {
-            "Creator": "Created by",
+            "Creator": "Creator",
             "Producer": "Producer",
         }
     }
@@ -446,7 +446,7 @@ def media_detail(request, slug):
 
                     avg_episode_length = season.render_avg_episode_length()
                     main_cast = [
-                        (c.person, c.character_name)
+                        (c.person, c.character_name, c.person.slug)
                         for c in season_credits
                         if c.job.name == "Actor"
                     ]
