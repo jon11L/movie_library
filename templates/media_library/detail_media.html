@@ -76,12 +76,10 @@
                                         {% endfor %}
                                     </div>
     
-    
                                     <button class="banner-arrow banner-arrow--right" aria-label="Next banner">
                                         <span>&#8250;</span> 
                                     </button>
-    
-    
+
                                     {% else %}
                                     <img src="{% static 'images/default_banner_photo.jpg' %}" class="img-fluid rounded detail-banner-img" alt="Default banner">
                                     
@@ -96,7 +94,7 @@
                                         {{ media.render_vote_average }}/10 ({{media.vote_count}} votes)
                                     </p>
                                 
-                                    <di0v class="detail-media-user-btns">
+                                    <div class="detail-media-user-btns">
                                         <!-- watchlist button feature -->
                                         <button class="watchlist-button" 
                                             data-type="{% if media.media_type == 'movies' %}movie{% else %}serie{% endif %}" 
@@ -106,7 +104,6 @@
                                             <i class="{% if media.id in user_watchlist %}fa fa-bookmark {% else %}far fa-bookmark {% endif %}"></i>
                                         </button>
                                     
-
                                         <!-- reviews button feature -->
                                         <button class="review-button" style="border: none; background-color: inherit; padding: 0.15rem 0.25rem 0 0"
                                             data-id="{{ media.id }}"
@@ -117,13 +114,10 @@
                                                 style="color: rgb(51, 98, 99);">
                                             </i>
                                         </button>
-                                    </di0v>
+                                    </div>
                             
                                 </div>
                             </div>
-
-                            <!-- To give space between the background image and the next parts -->
-                            <!-- <div class="banner-space"></div> -->
 
                             <div class="row">
                                 <!-- ROW 1 = Poster/title/tagline/overview -->
@@ -184,20 +178,41 @@
                                                 </div>
                                             </li>
 
+                                            <li class="list-group-item" style="padding: 0.5rem 0.5rem 0 0.5rem; margin: 0;">
+                                                <div class="d-flex" style="justify-content: space-around; flex-wrap: nowrap;">
+                                                    <div style="width: 50%;">
+                                                        <strong>Origin country:</strong>
+                                                        <p>{{ media.render_origin_country }}</p>
+                                                    </div>
+                                                    <div style="width: 50%;">
+                                                        <strong>Language:</strong>
+                                                        <p>{{ media.render_spoken_languages }}</p>
+                                                    </div>
+                                                </div>
+                                            </li>
+
+                                            <li class="list-group-item" style="padding: 0.5rem 0.5rem 0 0.5rem; margin: 0;">
+                                                <p style="margin: 0 1rem;"><strong>Production:</strong></p>
+                                                <p>{{ media.render_production }}</p>
+                                            </li>
+                                            
+
                                             <li class="list-group-item" style="padding: 0.5rem 0.25rem;">
                                                 <p style="margin-bottom: 0.5rem;"><strong>Genre:</strong></p>
                                                 <p style="margin: auto;">{{ genres }}</p>
                                             </li>
 
-                                            <li class="list-group-item casting">
+                                            <li class="list-group-item" style="padding: 0;">
+                                                <div class="casting">
                                                 <p><strong>Casting:</strong></p>
                                                 {% if casting %}
-                                                <div class="casting-people" style="max-height: 200px; overflow-y: auto;">
-                                                    {% for p, role in casting %}
+                                                    {% for p, role, slug in casting %}
                                                     {% if not role %}
-                                                    <p style="margin: auto;"><a href="{% url 'person:details' p.slug %}">{{ p.full_name }}</a></p>
+                                                    <p style="margin: auto;"><a href="{% url 'person:details' slug %}">{{ p }}</a></p>
                                                     {% else  %}
-                                                    <p style="margin: auto;"><a href="{% url 'person:details' p.slug %}">{{ p.full_name }}</a> as <i style="font-weight:600;">{{ role }}</i></p>
+                                                    <p style="margin: auto;">
+                                                        <a href="{% url 'person:details' slug %}">{{ p }}</a> as <i style="font-weight:600;">{{ role }}</i>
+                                                    </p>
                                                     {% endif %}
                                                     {% endfor %}
                                                 </div>
@@ -213,68 +228,37 @@
 
                                 <!-- ROW 3 = Production/director/writer/country/language -->
                                 <div class="media-info-row-2 col-10 col-sm-6 col-md-12 col-xl-4">
-
                                     <div>
                                         <ul class="list-group list-group-flush d-block d-md-flex d-lg-block">
                                             <li class="list-group-item" style="padding: 0">
 
-                                            <li class="list-group-item" style="padding: 0.5em 0.5em 0 0.5em; margin: 0;">
-                                                <div class="d-flex" style="justify-content: space-around;">
-
-                                                    <div>
-                                                        <strong>Origin country:</strong>
-                                                        <p>{{ media.render_origin_country }}</p>
-                                                    </div>
-                                                    <div >
-                                                        <strong>Language:</strong>
-                                                        <p>{{ media.render_spoken_languages }}</p>
-                                                    </div>
-                                                </div>
-                                            </li>
-
-                                            <li class="list-group-item" style="padding: 0.5em 0.5em 0 0.5em; margin: 0;">
-                                                <p style="margin: 0;"><strong>Production:</strong></p>
-                                                <p>{{ media.render_production }}</p>
-                                            </li>
-                                            
                                             <!-- if Media is a Movie -->
-                                            {% if media.media_type == 'movie' %}
-                                                {% if director != writer %}
-                                                <li class="list-group-item" style="padding: 0.5em 0.5em 0 0.5em; margin: 0;">
-                                                    <p style="margin: 0;"><strong>director:</strong></p>
-                                                        {% if director %}
-                                                        <div style="max-height: 200px; overflow-y: auto;">
-                                                            <p style="margin: auto;">{{ director }}</p>
-                                                        </div>
-                                                        {% else %}
-                                                        <p  style="margin: 0rem;">N/a</p>
-                                                        {% endif %}
-                                                </li>
-
-                                                <li class="list-group-item" style="padding: 0.5em 0.5em 0 0.5em; margin: 0;">
-                                                    <p style="margin: 0;"><strong>Writer:</strong></p>
-                                                    <p>{{ writer }}</p>
-                                                </li>
-                                                {% elif director == writer %}
-                                                <li class="list-group-item" style="padding: 0.5em 0.5em 0 0.5em; margin: 0;">
-                                                    <p style="margin: 0;"><strong>Director & Writer:</strong></p>
-                                                    <p>{{ writer }}</p>
-                                                </li>
-                                                {% endif %}
-                                            
-                                            <!-- if Media is a Serie -->
-                                            {% elif media.media_type == 'serie' %}
-                                            <li class="list-group-item" style="padding: 0.5em 0.5em 0 0.5em; margin: 0;">
-                                                <p style="margin: 0;"><strong>Created by:</strong></p>
-                                                <p>{{ created_by }}</p>
+                                            {% for group in credit_groups %}
+                                            <li class="list-group-item" style="padding: 0.6rem 0.5rem; margin: 0rem 0 0 0;">
+                                                <p class="job-label"><strong>{{ group.label }}{% if group.people|length > 1 %}s{% endif %}:</strong></p>
+                                                
+                                                <div class="credits-people">
+                                                    {% if not group.people %}
+                                                    <p style="margin: 0rem 0rem 0.25rem 3rem;">N/a</p>
+                                                    {% else %}
+                                                    {% for person in group.people %}
+                                                    <ul>
+                                                        <li style="text-indent: -0.3rem; margin: 0; padding: 0;">
+                                                            <a href="{% url 'person:details' person.slug %}" style="margin: 0; padding: 0; word-break: keep-all;">{{ person.full_name }}</a>
+                                                        </li>
+                                                    </ul>
+                                                    {% endfor %}
+                                                    {% endif %}
+                                                </div>
+                                                
                                             </li>
-                                            {% endif %}
+                                            {% endfor %}
 
                                         </ul>
                                     </div>
-
                                 </div>
                                 <!-- End Row 3 -->
+
                             </div>
                             <!-- End of rows -->
                             

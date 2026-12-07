@@ -408,8 +408,41 @@ class Serie(Media):
             return created_by
         return "N/a"
 
+    # def fetch_first_season():
+    #     ''' '''
+    #     seasons = self.seasons.filter(season_number=1)
 
-# Maybe point Season to Media instead of serie
+
+    def render_avg_episode_length(self):
+        """return the average episode length of the season with a formatted string
+        (e.g., 1h 30m)
+        """
+        first_season = self.seasons.filter(season_number=1).values_list("pk", flat=True)
+        # ongoing
+        episodes = self.episodes.all().exclude(release_date__isnull=True).values_list("length", flat=True)
+        if episodes and episodes.count() > 0:
+            total_length = sum(ep for ep in episodes if ep is not None)
+            avg_length = total_length // episodes.count()
+            minutes = avg_length % 60
+            hours = avg_length // 60
+            if total_length == 0:
+                return "N/a"
+
+            if hours == 0:
+                return f"{minutes}min"
+
+            elif hours > 0 and minutes <= 9:
+                return f"{hours}h0{minutes}"
+            else:
+                return f"{hours}h{minutes}"
+        return "N/a"
+
+
+    # def fetch_last_episode():
+        # '''Retrieve the latest episode of the latest season'''
+
+
+
 class Season(BaseModel):
 
     serie = models.ForeignKey(Serie, on_delete=models.CASCADE, related_name="seasons")
@@ -473,7 +506,7 @@ class Season(BaseModel):
         """return the average episode length of the season with a formatted string
         (e.g., 1h 30m)
         """
-        episodes = self.episodes.all().values_list("length", flat=True)
+        episodes = self.episodes.all().exclude(length__isnull=True).values_list("length", flat=True)
         if episodes and episodes.count() > 0:
             total_length = sum(ep for ep in episodes if ep is not None)
             avg_length = total_length // episodes.count()
