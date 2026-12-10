@@ -192,22 +192,17 @@ def list_view(request, user_pk: int):
 
             print(f"selected order: {select_order}")
             query_sort_url = query_params.urlencode()
-
-
             query_search_url = query_params.urlencode()
-
 
             # filter through all media as usual
             #  Then below refilter over only entries in watchlist.
             media_filter = MediaFilter(request.GET)
-
 
             watchlist = (
                 WatchList.objects.filter(user=user_pk)
                 .select_related("media")
                 .prefetch_related("media__genres")
             )
-
 
             IGNORED_KEYS = {"page", "order_by", "csrfmiddlewaretoken", "content_type"}
             has_filters = (
@@ -217,13 +212,11 @@ def list_view(request, user_pk: int):
 
             total_count = watchlist.count()
 
-
             if has_filters:
                 # Keep only watchlist rows whose media matches the filter
                 watchlist = watchlist.filter(media__in=media_filter.qs.values("pk"))
 
                 filtered_count = watchlist.count()
-
 
             list_watchlist = []
 
@@ -260,6 +253,7 @@ def list_view(request, user_pk: int):
                     "render_poster": item.media.render_poster(),
                     "slug": item.media.slug,
                     "type": item.media.media_type,
+                    "is_released": item.media.is_released
                     })
 
                 list_media_ids.add(item.media.pk)

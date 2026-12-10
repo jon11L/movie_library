@@ -116,11 +116,17 @@ def home(request):
             )
 
             random_movies = (
-                Media.objects.filter(media_type="movie", movie__length__gte=45)
+                Media.objects.filter(
+                    media_type="movie",
+                    movie__length__gte=45,
+                    release_date__lte=tomorrow,
+                )
                 .only(*MEDIA_FIELDS)
                 .exclude(is_active=False)
                 .order_by("?")[:12]
-                .prefetch_related("genres",)
+                .prefetch_related(
+                    "genres",
+                )
             )
 
             ongoing_series = (
@@ -144,7 +150,7 @@ def home(request):
 
             # Perhaps remove later and create a one Random pick media sample
             random_series = (
-                Media.objects.filter(media_type="serie")
+                Media.objects.filter(media_type="serie", release_date__lte=tomorrow)
                 .only(*MEDIA_FIELDS)
                 .order_by("?")[:12]
                 .prefetch_related("genres",)
@@ -201,6 +207,7 @@ def home(request):
                     "render_poster": media_obj.render_poster(),
                     "slug": media_obj.slug,
                     "type": media_obj.media_type,
+                    "is_released": media_obj.is_released,
                     })
                 # list_media_ids.add(media_obj.pk)
 
@@ -243,6 +250,7 @@ def home(request):
                         "render_poster": media_obj.render_poster(),
                         "slug": media_obj.slug,
                         "type": media_obj.media_type,
+                        "is_released": media_obj.is_released,
                         })
 
             # Collect the media ids to check if user has watchlist or reviews

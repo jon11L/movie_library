@@ -32,7 +32,6 @@
     position: absolute;
 }
 
-
 /* =========== Media links on Navbar =========== */
 .nav-link{
     height: fit-content;
@@ -40,7 +39,7 @@
 
 .link-btn {
     color: rgb(224, 185, 57);
-    transition: font-weight 0.5s ease-in;
+    transition: text-shadow 0.5s ease-in;
     padding-bottom: 0.3rem;
     padding-top: 0.25rem;
 }

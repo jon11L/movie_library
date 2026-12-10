@@ -317,6 +317,7 @@ def list_view(request, user_pk: int):
                     "render_poster": item.media.render_poster(),
                     "slug": item.media.slug,
                     "type": item.media.media_type,
+                    "is_released": item.media.is_released
                     })
 
                 list_media_ids.add(item.media.pk)

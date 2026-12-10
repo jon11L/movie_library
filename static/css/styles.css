@@ -312,6 +312,12 @@ Need to reorganize the name or call a parent custom class
     margin: 0rem 0 0 0.5rem;
 }
 
+.vote-average-inactive{
+    /* color: rgb(192, 190, 99); */
+    color: gray;
+    /* margin: 0rem 0 0 0.5rem; */
+}
+
 
 /* ============ Watchlist button ======================== */
 /*  Before hovering over the watch button make it appear slightly below and hidden  */
