@@ -194,7 +194,7 @@ def search(request):
                 "render_poster": item.render_poster(),
                 "slug": item.slug,
                 "type": item.media_type,
-                "is_released": item.media.is_released
+                "is_released": item.is_released
                 })
 
         # Display watchlist form in the modal When user click
