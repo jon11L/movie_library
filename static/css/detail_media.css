@@ -99,17 +99,8 @@
     display: flex; 
     gap: 4px; 
     justify-content: right; 
-    /* margin-right: 2rem; */
     padding: 0;
-    /* margin-left: auto; */
-    /* flex-wrap: wrap; */
-    /* overflow: scroll; */
-    /* position: absolute; */
-    /* top: 45%; */
-    /* right: 0%; */
-    
 }
-
 
 .banner-thumb {
     cursor: pointer;
@@ -185,7 +176,6 @@
     position: absolute;
     top: 0;
     left: 0;
-    /* right: 0; */
 }
 
 /* ------ Media detail page ---- */
@@ -204,9 +194,9 @@
     text-align: center;
 
 }
-.media-info-row-2 {
-    /* text-align: center; */
-}
+/* .media-info-row-2 {
+    text-align: center;
+} */
 
 .casting {
     margin: 0.5rem 0rem 0.5rem 0 ;
@@ -225,9 +215,8 @@
     text-decoration: underline;
     color: cornflowerblue;
     text-shadow: 0.5px 0 0 currentColor, -0.5px 0 0 currentColor;
-    transition: text-shadow 0.4s ease-in;    
+    transition: text-shadow 0.2s ease-in;    
 }
-
 
 .job-label {
     margin: 0 1rem 0.25rem 1rem;
@@ -247,14 +236,12 @@
     /* text-align: left; */
 }
 
-
 .credits-people a:hover {
     border-bottom: solid 1px cornflowerblue;
     color: cornflowerblue;
     text-shadow: 0.5px 0 0 currentColor, -0.5px 0 0 currentColor;
     transition: text-shadow 0.4s ease-in;       
 }
-
 
 .credits-people ul {
     list-style-type: disc;
@@ -263,9 +250,6 @@
     /* min-width: 25%; */
 
 }
-
-
-
 
 @media (max-width: 767px) {
     .job-label {
@@ -276,11 +260,6 @@
     }
 
 }
-
-/* Space left for the background image and poster/content below */
-/* .banner-space {
-    height: 1rem;
-} */
 
 .detail-title-poster {
     text-align: center;
@@ -302,13 +281,21 @@
     overflow-y: auto;
     padding: 0 0.5rem 0 0.5rem;
     pointer-events:all; 
+    /* border: ridge 1px darkgray;
+    border-top: none; */
+}
 
+.media-overview-detail--top p {
+    border-bottom: ridge 1px darkgray;
+}
+.media-overview-detail--bottom p {
+    border-top: ridge 1px darkgray;
 }
 
 /* Hide scrollbar for WebKit browsers */
-/* .media-overview-detail p::-webkit-scrollbar {
+.media-overview-detail p::-webkit-scrollbar {
     display: none; 
-} */
+}
 
 .release-length {
     flex-wrap: nowrap;
@@ -362,108 +349,158 @@
 }
 
 
-/* ----- Specific to serie detail page ------ */
+/* --------- Specific to serie detail page ---------- */
 .season-container {
-    padding: 0 2%;
+    /* padding: 0 2%; */
+    width: fit-content;
 }
 
 .season-scroll-wrapper {
-    display: flex; 
-    align-items: center;
-    gap: 0.25rem;
-    padding: 0rem 0;
-    /* justify-content: space-between; */
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    /* gap: 0.2rem; */
+    /* padding: 0.25rem 0; */
 }
 
+
+/* Gradient indicators */
+/* .season-scroll-wrapper::before,
+.season-scroll-wrapper::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 25px;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.season-scroll-wrapper::before {
+    top: 2.9rem;
+
+    background: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.25),
+        transparent
+    );
+}
+
+.season-scroll-wrapper::after {
+    bottom: 2.9rem;
+
+    background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.25),
+        transparent
+    );
+} */
+
 .season-arrow {
-    flex-shrink: 0;
-    background-color: rgb(89, 85, 85);
-    color: bisque;
-    border: none;
-    border-radius: 50%;
-    width: 2rem;
-    height: 2rem;
-    font-size: xx-large;
-    line-height: 1;
-    cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding-bottom: 0.35rem;
-    margin-bottom: 0.75rem;
-    /* position: relative;
-    z-index: 2; */
-    transition: background-color 0.2s ease;
-    opacity: 75%;
+    flex-shrink: 0;
+    background-color: rgb(45, 44, 44);
+    color: rgb(224, 185, 57);
+    border: solid 1px rgb(45, 44, 44);
 
+    /* border-radius: 10%; */
+    width: 100%;
+    height: 1rem;
+    font-size: xx-large;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;;
+    opacity: 75%;
 }
 
 .season-arrow:hover  {
-    background-color: rgb(48, 46, 46);
+    background-color: rgb(32, 31, 31);
     color: rgb(224, 185, 57);
-    border: solid 1px rgb(224, 185, 57);
+    /* border-color: rgb(224, 185, 57); */
     transition: background-color 0.2s ease-in;
-    transform: scale(1.25);
-    opacity: 95%;
+    opacity: 1;
+}
+
+.season-arrow--top {
+    padding-top: 1.2rem;
+    z-index: 5;
+    border-top-left-radius: 1em;
+    border-top-right-radius: 1em;
+}
+
+.season-arrow--bottom {
+    padding-bottom: 1.2rem;
+    z-index: 5;
+    border-bottom-left-radius: 1em;
+    border-bottom-right-radius: 1em;
 }
 
 .season-arrow--hidden {
-    opacity: 0%;
+    opacity: 50%;
+    color: gray;
+
     pointer-events: none; /* prevents clicking through an invisible button */
+    /* visibility: hidden; */
+    pointer-events: none;
 }
 
-.season-arrow--left {
-    padding-right: 2px;
-    position: relative;
-    z-index: 5;
-    left: 20px;
-    /* opacity: 75%; */
-}
-.season-arrow--right {
-    padding-left: 2px;
-    position: relative;
-    z-index: 5;
-    right: 20px;
-    /* opacity: 75%; */
-}
-
-.season-btns {
-    display: flex; 
-    flex-wrap: nowrap; 
-    /* width: 97%; */
-    max-width: 600px;
-    padding: 0.5rem 0 1.5rem 0;
-    overflow-x: auto;
+.list-seasons {
+    display: flex;
+    flex-direction: column;
+    /* align-items: flex-start;  */
+    min-width: 150px;
+    max-width: 200px;
+    min-height: 80px;
+    max-height: 305px;
+    padding: 0rem 0 ;
+    margin: 0;
+    overflow-y: auto;
     overflow-wrap: normal;
-    gap: 0.25rem;
-    scroll-snap-type: x mandatory;
+    gap: 0.1rem;
+    scroll-snap-type: y mandatory;
     /* scrollbar-width: none; */
     z-index: 1;
     position: relative;
-    /* border: saddlebrown solid 1px; */
+    /* background-color: rgb(48, 46, 46); */
+    background-color: rgb(45, 44, 44, 0.75);
+
 }
 
-.season-btns::-webkit-scrollbar {
+.list-seasons::-webkit-scrollbar {
     display: none; /* Hide scrollbar for WebKit browsers */
 }
 
-.season-toggle {
-    background-color: rgb(61, 8, 20);
+.season-button {
+    background-color: rgb(67, 6, 14);
+    /* background-color: rgb(61, 8, 20); */
     color: bisque;
+    margin: 0 0.2rem 0 0rem;
     padding: 0.5rem 1rem;
     flex-shrink: 0;
     cursor: pointer;
     margin-top: 5px;
-    text-align: left;
+    /* text-align: left; */
     font-weight: 550;
     border-radius: 0.75em;
     scroll-snap-align: start;
     /* make a 3d depth effect when clicked */
 }
 
-.season-toggle.active {
-    background-color: rgb(252, 246, 217);
-    color: black;
+/* Hover effect */
+.season-button:hover {
+    background-color: rgb(121, 12, 26);
+    /* background-color: rgb(105, 24, 43); */
+    border-color: rgb(224, 185, 57);
+    transform: translateX(2px);
+}
+
+.season-button.active {
+    background-color: rgb(227, 216, 190);
+    color: rgb(40, 30, 30);
+    border-color: rgb(224, 185, 57);
+    font-weight: 650;
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 

@@ -256,9 +256,55 @@
 
                                         </ul>
                                     </div>
-                                </div>
-                                <!-- End Row 3 -->
+                                    
+                                    
+                                    {% if media.media_type == 'serie' %}
+                                    <!-- ============ SERIE: Display the seasons here and episodes =============== -->
+                                    <section class="season-episode-content" style="width: 100%; height: 100%;">
+                                        
+                                        <div class="season-container">
+                                            <div style="padding: 2rem 0 0.5rem 1rem;">
+                                                <h5 style="color: inherit; font-weight: 600; margin: 0;">Seasons:</h5>
+                                            </div>
+                                    
+                                            <div class="season-scroll-wrapper">
+                                                <button type="button" class="season-arrow season-arrow--top" onclick="previousSeasons(this.nextElementSibling, 100)" aria-label="Scroll top">
+                                                    &#8963;
+                                                </button>
+                                            
+                                                <div class="list-seasons">
+                                                    <!-- try to not display season if no episode are present -->
+                                                    <!-- Button trigger htmx to get the season&episode's data. Render then in #season-content -->
+                                                    {% for season in seasons %}
+                                                    {% if season.episodes != None %}
+                                                    <!-- <div style="margin-left: 0rem; min-width: fit-content;"> -->
 
+                                                    <button class="season-button" 
+                                                    data-season-id="{{ season.id }}" 
+                                                    hx-get="{% url 'media_library:season_data' season.id %}"
+                                                    hx-swap="innerHTML"
+                                                    hx-target="#season-content">
+                                                        {{ season }}
+                                                    </button>
+                                                    <!-- </div> -->
+
+                                                    {% endif %}
+                                                    {% endfor %}
+                                                </div>
+
+                                                <button type="button" class="season-arrow season-arrow--bottom" onclick="nextSeasons(this.previousElementSibling, 100)" aria-label="Scroll bottom">
+                                                    &#8964;
+                                                </button>
+                                            </div>
+
+                                        </div>
+
+                                    </section>
+                                    {% endif %}
+
+
+                            </div>
+                            <!-- End Row 3 -->
                             </div>
                             <!-- End of rows -->
                             
@@ -297,55 +343,13 @@
 
                     </section>
 
-
                     {% if media.media_type == 'serie' %}
-                    <!-- ============ SERIE: Display the seasons here and episodes =============== -->
-                    <section class="season-episode-content" style="width: 100%;">
-
-                        <div class="season-container">
-                            <div style="padding: 1rem 0 0 3%;">
-                                <h5 style="color: inherit; font-weight: 600; margin: 0;">Seasons:</h5>
-                            </div>
-                        
-                            <div class="season-scroll-wrapper d-flex">
-                                <button class="season-arrow season-arrow--left" onclick="previousSeasons(this.nextElementSibling, 200)" aria-label="Scroll left">
-                                    &#8249;
-                                </button>
-
-                                <div class="season-btns">
-                                    <!-- try to not display season if no episode are present -->
-                                    <!-- Button trigger htmx to get the season&episode's data. Render then in #season-content -->
-                                    {% for season in seasons %}
-                                    {% if season.episodes != None %}
-                                    <!-- <div style="margin-left: 0rem; min-width: fit-content;"> -->
-                                        
-                                    <button class="season-toggle" 
-                                    data-season-id="{{ season.id }}" 
-                                    hx-get="{% url 'media_library:season_data' season.id %}"
-                                    hx-swap="innerHTML"
-                                    hx-target="#season-content">
-                                        {{ season }}
-                                    </button>
-                                    <!-- </div> -->
-                                    
-                                    {% endif %}
-                                    {% endfor %}
-                                </div>
-            
-                                <button class="season-arrow season-arrow--right" onclick="nextSeasons(this.previousElementSibling, 200)" aria-label="Scroll right">
-                                    &#8250;
-                                </button>
-                            </div>
-
-                        </div>
-                        
-                        <!-- Empty container for htmx -->
-                        <div id="season-content">
-                            <!-- display the Trailer and episodes through htmx when user click on the season button -->
-                        </div>
-                    
-                    </section>
+                    <!-- Empty container for htmx -->
+                    <div id="season-content">
+                        <!-- display the Trailer and episodes through htmx when user click on the season button -->
+                    </div>
                     {% endif %}
+                
 
                 </div>
                 <br>
@@ -439,75 +443,8 @@
 
 
 {% if media.media_type == 'serie' %}
-<script>
-    // Create arrow button to scroll for the overflow on seasons buttons.
-
-    // const seasonButtonsList = document.querySelectorAll('.season-btns');
-    function nextSeasons(container, scrollDistance){
-        container.scrollBy({ left: scrollDistance, behavior: "smooth"})
-    }
-
-    function previousSeasons(container, scrollDistance){
-        container.scrollBy({ left: -scrollDistance, behavior: "smooth"})
-    }
-
-    function updateSeasonArrows(wrapper) {
-        const scroller = wrapper.querySelector('.season-btns');
-        const leftBtn  = wrapper.querySelector('.season-arrow--left');
-        const rightBtn = wrapper.querySelector('.season-arrow--right');
-
-        // explaination of the logic: if there is no overflow, hide both arrows.
-        //  If there is overflow, hide left arrow if at start, hide right arrow if at end, show both otherwise.
-
-        const hasOverflow = scroller.scrollWidth > scroller.clientWidth;
-
-        if (!hasOverflow) {
-            leftBtn.classList.add('season-arrow--hidden');
-            rightBtn.classList.add('season-arrow--hidden');
-            return;
-        }
-
-        // +/- 1px tolerance for subpixel rounding
-        const atStart = scroller.scrollLeft <= 1;
-        const atEnd   = scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 1;
-
-        leftBtn.classList.toggle('season-arrow--hidden', atStart);
-        rightBtn.classList.toggle('season-arrow--hidden', atEnd);
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-        const wrapper = document.querySelector('.season-scroll-wrapper');
-        if (!wrapper) return;
-    
-        const scroller = wrapper.querySelector('.season-btns');
-    
-        // Initial state
-        updateSeasonArrows(wrapper);
-    
-        // Update on scroll
-        scroller.addEventListener('scroll', () => updateSeasonArrows(wrapper));
-    
-        // Update on resize (e.g. screen resize, responsive breakpoint changes)
-        const ro = new ResizeObserver(() => updateSeasonArrows(wrapper));
-        ro.observe(scroller);
-    });
-
-
-    // ------------- Display the seasons Trailers and episodes when clicked --------------
-    document.addEventListener("click", function (event) {
-        if (event.target.classList.contains('season-toggle')) {
-
-            const seasonButtons = document.querySelectorAll('.season-toggle');
-                // Remove 'active' class from all buttons, set to original color
-                seasonButtons.forEach(btn => {
-                    btn.classList.remove('active');
-                    console.log(`unactive seasons gets original btn color`);
-                    event.target.classList.add('active')
-                });
-        }
-    });
-
-</script>
-
+<script src="{% static 'js/detail_media.js' %}"></script>
 {% endif %}
+
+
 {% endblock %}
