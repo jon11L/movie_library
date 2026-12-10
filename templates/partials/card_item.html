@@ -3,7 +3,10 @@
     <div class="media-card">
 
         <div class="vote-button-list">
-            <small class="vote-average" title="{{ item.vote_count }} votes">{{ item.render_vote_average }}/10</small>
+            <small class="vote-average {% if not item.is_released %}vote-average-inactive{% endif %}" 
+                title="{{ item.vote_count }} votes">
+                {{ item.render_vote_average }}/10
+            </small>
 
             <div>
                 <!-- Watchlist button feature -->

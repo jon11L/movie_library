@@ -222,6 +222,7 @@ def media_list(request, media_type):
                 print(f"\nNo cache set up for {media_type} p.{page_num}")
 
                 for item in page_obj:
+                    print(f"is_released:{item.is_released}")
                     list_media_cards.append({
                         "id": item.pk, 
                         "title": item.title,
@@ -233,6 +234,7 @@ def media_list(request, media_type):
                         "render_poster": item.render_poster(),
                         "slug": item.slug,
                         "type": item.media_type,
+                        "is_released": item.is_released
                         })
 
                 if page_num <= 15:
@@ -272,6 +274,7 @@ def media_list(request, media_type):
                 'base_url': base_url,
                 'list_media': list_media,
                 "media_type": media_type.capitalize(),
+
                 # the forms
                 'watchlist_form': watchlist_form,
                 'review_form': review_form,

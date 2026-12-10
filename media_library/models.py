@@ -1,4 +1,6 @@
 import random
+from datetime import date
+
 
 from django.db import models
 from django.contrib.postgres.fields import ArrayField
@@ -6,7 +8,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.templatetags.static import static
 from django.utils.text import slugify
-
+#models
 from core.models import BaseModel
 from  person.models import Person
 
@@ -153,7 +155,6 @@ class Media(BaseModel):
     vote_count = models.IntegerField(blank=True, null=True)
     # imdb_rating = models.FloatField(blank=True, null=True)  # to fetch externally their rating
     popularity = models.FloatField(blank=True, null=True)
-
     # images & trailers
     banner_images = ArrayField(
         models.CharField(max_length=255), default=list, blank=True
@@ -177,6 +178,12 @@ class Media(BaseModel):
 
     def __str__(self):
         return self.title
+
+    @property
+    def is_released(self):
+        if self.release_date:
+            return date.today() >= self.release_date
+        return None
 
     # The below functions are to format the fields for a better human readable display.
     def render_genres(self):
