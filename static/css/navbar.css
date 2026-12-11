@@ -33,27 +33,31 @@
 }
 
 /* =========== Media links on Navbar =========== */
-.nav-link{
-    height: fit-content;
+#mainNavDropMenu .nav-link{
+    max-height: min-content;
 }
 
-.link-btn {
+#mainNavDropMenu .link-btn {
+    max-height: min-content;
     color: rgb(224, 185, 57);
     transition: text-shadow 0.5s ease-in;
-    padding-bottom: 0.3rem;
-    padding-top: 0.25rem;
 }
 
-.nav-link:hover .link-btn, .nav-link:active .link-btn {
+#mainNavDropMenu .nav-item h5, #mainNavDropMenu .nav-item a {
+    width: fit-content;
+    padding: 0rem;
+    margin: 0rem;
+}
+
+#mainNavDropMenu .nav-link:hover .link-btn, #mainNavDropMenu .nav-link:active .link-btn {
     color: white;
 }
 
-.nav-link:active .link-btn {
-    color: white;
+#mainNavDropMenu .nav-link:active .link-btn {
     border-bottom: 1px solid rgba(230, 230, 230, 0.792);
 }
 
-.nav-link[aria-current="page"] .link-btn {
+#mainNavDropMenu .nav-link[aria-current="page"] .link-btn {
     color: white;
     border-bottom: 1px solid rgba(230, 230, 230, 0.792);
 }
@@ -70,7 +74,12 @@
 
 .home-btn h4:hover {
     color: white;
-    font-size:x-large;
+    /* font-size:x-large; */
+}
+
+/* watchlist button */
+.watchlist-link--not-logged {
+    color: gray;
 }
 
 /* ========== Search Navbar ====================== */
@@ -110,7 +119,7 @@
     min-height: 3rem;   
 }
 
-.profile-img-link{
+.profile-img-menu{
     width: 2.5rem; 
     height: 2.5rem;
     aspect-ratio: 1/1;
@@ -128,12 +137,32 @@
     font-weight:550;
 }
 
-.menu-profile li {
-    background-color: rgba(67, 62, 94, 0.342);
-
+.register-signup-link ul {
+    background-color: rgba(128, 128, 128);
+    margin: 0;
+    padding: 0;
+    border:  ridge 2px rgb(243, 191, 94, 0.7);
 }
-.menu-profile a, .menu-profile-name {
-    /* background-color: rgba(67, 62, 94, 0.342); */
+
+.register-signup-link li {
+    background-color: rgba(128, 121, 166, 0.5);
+    margin: 0rem 0;
+    padding: 0.rem 0;
+}
+
+.register-signup-link ul a {
+    /* background-color: rgba(128, 121, 166, 0.342); */
+    padding: 0.75rem 0;
+    font-weight: 550;
+}
+
+.menu-profile li{
+    background-color: rgba(128, 121, 166, 0.342);
+    margin: 0;
+    padding: 0;
+}
+
+.menu-profile a, .menu-profile-name, .register-signup-link a{
     padding: 0.5rem;
     margin: 0;
 }
@@ -142,7 +171,9 @@
     background-color: rgba(67, 62, 94, 0.447);
 }
 
-.profile-login a:hover {
+
+
+.profile-menu-links a:hover, .register-signup-link ul    a:hover{
     background-color: rgba(34, 29, 66, 0.492);
     color: rgb(221, 210, 196);
     text-shadow: 0.25px 0 0 currentColor, -0.25px 0 0 currentColor;
@@ -158,10 +189,6 @@
 @media (max-width: 767px) {
     .navbar-search {
         max-width: 180px;
-    }
-    .link-btn {
-        padding-bottom: 0.25rem;
-        padding: 0rem;
     }
 }
 
@@ -186,30 +213,31 @@
         border: solid 2px rgb(64, 62, 62);
         border-radius: 0.5em;
     }
-
-    .nav-item {
-        /* margin-left: 0.75rem; */
-        padding: 0.5rem 0;
-    }
-    .nav-item .nav-link {
-        padding: 0rem 0.5rem;
-        width: fit-content;
-    }
-
-    .nav-item .nav-link h5, .nav-link a {
-        padding: 0rem;
-        margin: 0rem;
-    }
+    
     #mainNavDropMenu {
         position:absolute;
         margin-top: 3.25rem;
         top: 0;
         min-width: 220px;
     }
+
+    #mainNavDropMenu .nav-item {
+        padding: 0.5rem 0.75rem;
+    }
+    /* .nav-link, .watchlist-link--not-logged {
+        width: fit-content;
+        padding: 0rem 0.5rem;
+    } */
+    .navbar-search {
+        min-width: 160px;
+        width: 200px;
+        margin: auto;
+    }
+
     .profile-img-link {
         width: 2.25rem; 
         height: 2.25rem;
-        transform: translatey(0.4rem);
+        transform: translatex(0.4rem);
     }
 
 }
@@ -228,24 +256,50 @@
     }
 
     .navbar-search {
+        min-width: 180px;
         width: 200px;
         margin-right: 0;
     }
 
-    .link-btn:hover, .home-btn:hover {
+    #mainNavDropMenu .nav-item {
+        padding: 0rem 0.5rem 0.5rem 0.25rem;
+    }
+    #mainNavDropMenu .link-btn:hover, #mainNavDropMenu .home-btn:hover {
         /* font-weight: 550;  */
         text-shadow: 0.5px 0 0 currentColor, -0.5px 0 0 currentColor;
         transition: text-shadow 0.5s ease-in;       
+    }
+    #mainNavDropMenu .nav-item .watchlist-link, #mainNavDropMenu .nav-item .watchlist-link--not-logged {
+        padding: 0rem 0.5rem 0 0.25rem;
+        /* will widen once a nested dropdown for the media link exist */
     }
 }
 
 
 @media (min-width: 1200px) {
     .navbar-layout {
-        gap: 2rem;
+        gap: 1rem;
     }
     .navbar-search {
-        max-width: 220px;
+        min-width: 200px;
+        /* width: 240px; */
+        max-width: 280px;
+        margin-left: 1.5rem;
+        
+    }
+    #mainNavDropMenu .nav-item .watchlist-link, #mainNavDropMenu .nav-item .watchlist-link--not-logged {
+        padding: 0rem 1.5rem 0 0.5rem;
+        
+    }
+}
+
+@media (min-width: 1440px) {
+    .navbar-layout {
+        gap: 3rem;
+    }
+    .navbar-search {
+        min-width: 250px;
+        max-width: 280px;
         margin-left: 1.5rem;
         
     }
