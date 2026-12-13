@@ -42,6 +42,7 @@ function initRegisterForm() {
         const errorContainer = document.getElementById('loginError');
         const modalDialog = document.querySelector('#loginModal .modal-dialog');
 
+
         // Reset form fields
         if (loginForm) {
             loginForm.reset();
@@ -97,6 +98,22 @@ function initRegisterForm() {
     
     // User click on the login button / open the modal,
     $(document).on('click', '.login-button', function(e) {
+
+        // close any other modal open
+        // Find any currently open modal
+        const activeModal = document.querySelector('.modal.show');
+        // Wait until the current modal has completely closed
+        if (activeModal && activeModal !== loginModal) {
+            const activeModalInstance = bootstrap.Modal.getInstance(activeModal);
+
+            // Wait until the current modal has completely closed
+            activeModal.addEventListener('hidden.bs.modal', function handler() {
+                activeModal.removeEventListener('hidden.bs.modal', handler);
+            });
+
+            activeModalInstance.hide();
+        }
+
 
         resetLoginModal();
         console.log('login button clicked!');
