@@ -78,6 +78,7 @@ def login_user(request):
 
             user = authenticate(request, username=username, password=password)
             print(f"authenticating the user...")
+            # check the request comes from Js Ajax or plain template form page.
             is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
             if user is not None: # sucessful 
                 login(request, user)
@@ -107,7 +108,6 @@ def login_user(request):
             return render(
                 request,
                 'user/login.html',
-                # {'error': error_message},
                 status=401
             )
             

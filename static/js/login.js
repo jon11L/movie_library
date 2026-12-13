@@ -1,4 +1,4 @@
-function initLoginForm() {
+function initRegisterForm() {
     console.log(`Initializing login modal feature...`);
     if (USER_IS_AUTHENTICATED) {
         console.log(`Return directly, user is already authenticated, modal should not open.`);
@@ -97,7 +97,7 @@ function initLoginForm() {
     
     // User click on the login button / open the modal,
     $(document).on('click', '.login-button', function(e) {
-        
+
         resetLoginModal();
         console.log('login button clicked!');
         e.preventDefault(); // preventDefault allow to not recharge the page
@@ -110,7 +110,6 @@ function initLoginForm() {
         document.getElementById('loginModalFormPanel').style.display  = 'block';
         loginModal.show();
     });
-
 
     // Step 2: tracks confirm button and grab the form.
     // Track clicks on all conffirm buttons
@@ -207,4 +206,4 @@ function initLoginForm() {
 
 }
 
-document.addEventListener('DOMContentLoaded', initLoginForm);   
+document.addEventListener('DOMContentLoaded', initRegisterForm);   
