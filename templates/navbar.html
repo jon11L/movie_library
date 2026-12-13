@@ -148,7 +148,7 @@
 			
 			{% else %}
 			<li class="nav-item dropdown register-signup-link">
-				<a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+				<a class="nav-link dropdown" href="#" role="button" data-bs-toggle="dropdown"
 					aria-expanded="false">
 					<span class="d-none d-xl-inline-block" style="font-weight: 550;">Sign up / Login</span> 
 					<!-- <i class="fa-solid fa-user d-inline-block d-md-none"></i>  -->
@@ -157,7 +157,13 @@
 				</a>
 
 				<ul class="dropdown-menu dropdown-menu-end" style="text-align: center;">
-					<li><a class="dropdown-item login-button" href="{% url 'user:login' %}">Login</a></li>
+					<li>
+						<a class="dropdown-item login-button" 
+							href="{% url 'user:login' %}">
+							<!-- intercepted by Js -->
+							Login
+						</a>
+					</li>
 					<li><hr class="dropdown-divider my-0 p-0" ></li>
 					<li><a class="dropdown-item register-button" href="{% url 'user:register' %}">Register</a></li>
 				</ul>

@@ -26,7 +26,8 @@ urlpatterns = [
     path('login', views.login_user, name='login'),
     path('logout', views.logout_user, name='logout'),
     
-    path('profile/<int:pk>', views.profile_page, name='profile_page'),
+    path('profile/<str:pk>', views.profile_page, name='profile_page'),
+    # path('profile/<str:slug>', views.profile_page, name='profile_page'),
     path('profile/<int:pk>/update_profile', views.update_profile, name='update_profile'),
     
     path('settings', views.account_setting_page, name='setting_account_page'),

@@ -5,12 +5,12 @@
 <div class="custom-wide">
     <div class="row">
 
-
         <!-- Left section of the screen -->
         <aside class="custom-col-1-5 side-wrapper">
             <div></div>
         </aside>
 
+        
         <main class="custom-col-9 main-wrapper">
 
             {% if user.is_authenticated %}
@@ -25,23 +25,17 @@
 
                 <h3 style="text-align: center;">Login</h3>
                 <br>
-
-                <form method="POST" action="{% url 'user:login' %}">
-                    {% csrf_token %}
-                    <div class="mb-4">
-                        <input type="text" class="form-control" placeholder="Enter Your Username" name="username">
-                    </div>
-                    <div class="mb-4">
-                        <input type="password" class="form-control" placeholder="Enter Your Password" name="password">
-                    </div>
-
+                
+                <form method="POST" action="{% url 'user:login' %}" id="loginForm">
+                {% include "user/partials/login_form.html" %}
+                
                     <div class="login-form-btn">
                         <div>
                             <a href="{% url 'main:home' %}" class="btn btn-secondary">Go Back</a>
                         </div>
-
+                    
                         <div>
-                            <button type="submit" class="btn btn-secondary">
+                            <button type="submit" class="btn btn-info">
                                 Log In
                             </button>
                         </div>
@@ -53,15 +47,10 @@
                             Register here
                         </a>
                     </div>
-
                 </form>
 
             </div>
-
             {% endif %}
-
-            <!-- Provide some extra space below the form & before the footer / avoiding weird end of page -->
-            <div class="under-login-form"></div>
 
         </main>
 

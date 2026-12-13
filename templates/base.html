@@ -48,7 +48,11 @@
 		{% endblock %}
 
 
-		<!-- Modal box form for watchlist-->
+		<!-- Modal box form for login/Watchlist/Review-->
+		{% if not request.user.is_authenticated %}
+			{% include "user/partials/login_modal.html" %}
+		{% endif %}
+
 		{% if watchlist_form %}
 			{% include "watchlist/watchlist_form.html" %}
 		{% endif %}
@@ -72,6 +76,7 @@
 
 	<!-- custom js script -->
 	<!-- <script src="{% static 'js/main.js' %}"></script> -->
+	<script src="{% static 'js/login.js' %}"></script>
 	<script src="{% static 'js/watchlist_modal_form.js' %}"></script>
 	<script src="{% static 'js/review_modal_form.js' %}"></script>
 
@@ -89,11 +94,10 @@
 		document.addEventListener('DOMContentLoaded', function() {
 			// Auto dismiss alerts after a few seconds
 			setTimeout(function() {
-				let alerts = document.querySelectorAll('.alert');
+				let alerts = document.querySelectorAll('#global-popup-message .alert');
+				// Create a Bootstrap alert instance for the current message alert and close it
 				alerts.forEach(function(alert) {
-					// Create a Bootstrap alert instance
 					let bsAlert = new bootstrap.Alert(alert);
-					// Close it
 					bsAlert.close();
 				});
 			}, 4000); // in milliseconds
