@@ -4,7 +4,9 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.models import User
 from django.shortcuts import render, redirect
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse
+from django.urls import reverse
+
 
 # tooling
 from core.tools.wrappers import timer, num_queries
@@ -18,7 +20,9 @@ from .forms import RegisterForm, EditProfileForm, UpdateUserForm
 
 def register_user(request):
     '''User registration page'''
+    print(f"in register page.")
     if request.method == 'GET':
+        print(f"with GET method")
         if request.user.is_authenticated:
             messages.info(request, "You are already logged in.")
             return redirect(to='main:home')
@@ -27,6 +31,8 @@ def register_user(request):
         return render(request, 'user/register.html', {'form': form})  # Render the form to the user.
 
     if request.method == 'POST':
+        print(f"with POST method")
+
         form = RegisterForm(request.POST)
         if form.is_valid():
             user = form.save()
@@ -37,7 +43,7 @@ def register_user(request):
             try:
                 login(request, user)
                 messages.success(request,
-                                f"Account successfully created!    Hello, {username}! You are now logged in."
+                                f"Account successfully created! Hello, {username}! You are now logged in."
                                 f"Click here to complete your profile"
                                 )
 
@@ -60,32 +66,59 @@ def login_user(request):
         if request.user.is_authenticated:
             messages.info(request, "You are already logged in.")
             return redirect(to='main:home')
-        
+
+        print(f"in the login page")
         return render(request, 'user/login.html', {})
 
     elif request.method == "POST":
         try:
-            username = request.POST['username']
+
+            username = request.POST['username'].strip()
             password = request.POST['password']
 
             user = authenticate(request, username=username, password=password)
-
-            if user is not None:
+            print(f"authenticating the user...")
+            # check the request comes from Js Ajax or plain template form page.
+            is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+            if user is not None: # sucessful 
                 login(request, user)
                 print(f"\n- User '{user.username}' logged in. \n")
                 messages.success(request, (f"logged in! Hello {user.username}."))
+
+                if is_ajax:
+                    return JsonResponse({
+                        'success': True,
+                        'message': f"logged in! Hello {user.username}."
+                        }, status=200)
+                
                 return redirect(to='main:home')
 
-            else:
+            # if Here, error in credentials
+            error_message = 'Invalid username or password.'
+            if is_ajax:
                 print("\n - User not found OR credentials don't match. \n")
-                messages.error(request, ("User and password don't match. Please try again"))
-                return redirect(to='user:login')
+                # messages.error(request, ("User and password don't match. Please try again"))
+                return JsonResponse({
+                    'success': False,
+                    'message': "Invalid username or password."
+                }, status=401)
+        
+                # return redirect(to='user:login')
+            messages.error(request, error_message)
+            return render(
+                request,
+                'user/login.html',
+                status=401
+            )
             
         except Exception as e:
             print(f"An error occurred:\n\n {e}")
             # raise HttpResponse("An error occurred while trying to log in the user.\nPlease refresh the page and try again")
-            return redirect(to='user:login')
-
+            # return redirect(to='user:login')
+            return JsonResponse({
+                'success': False,
+                'message': 'An unexpected error occurred. Please try again.'
+            }, status=500)
 
 # log out function
 @login_required
@@ -99,27 +132,23 @@ def logout_user(request):
 @num_queries
 @login_required(login_url= "user:login")
 def profile_page(request, pk):
-    ''' Returns the profile page of the user_id/pk requested
-        At the moment users can visit other user's profile, but this may be changed
+    ''' Returns the profile page of the user requested, found by slug <br>
+        At the moment users can visit other user's profile, but this may be changed <br>
     '''
     if request.user.is_authenticated:
         # fetch the profile being requested
         # retrieve the user and its related Profile in one query
-        user = User.objects.filter(pk=pk).select_related("profile").first()
+        user = User.objects.select_related("profile").get(pk=pk)
+        print(f"\nQueried user: {user}\n") # debug print
 
-        print(f"\nUser query: {user}\n") # debug print
-
-        # like = Like.objects.filter(user=pk)
         # Displaying the comment posted by the user
-        comments = Comment.objects.filter(user=pk).select_related("media")[0:3]
+        comments = Comment.objects.filter(user=user.pk).select_related("media")[0:3]
         # load the last 3 Watchlist added by the user
         watchlist_items = (
-            WatchList.objects.filter(user=pk)
+            WatchList.objects.filter(user=user.pk)
             .select_related("media")
             .prefetch_related("media__genres")[0:3]
         )
-
-        print(f"\nwatchlist_items: {watchlist_items}\n\n") # debug print
 
         # get the content (movie/serie) related to each comment.
         #  Only poster_image, title and genre needed
@@ -155,7 +184,7 @@ def profile_page(request, pk):
         print(f"comment_list: {comment_list[0:2]}\n") # debug print
 
         profile_card = {
-            'user_id': user.profile.user,
+            'user_id': user,
             'age': user.profile.render_age(),
             'name': user.profile.user.username.capitalize(),
             'bio': user.profile.bio,

@@ -740,6 +740,61 @@ Need to reorganize the name or call a parent custom class
 
 
 /* ================= REGISTER // LOGIN PAGES =============== */
+
+/* Modal Login */
+#cancelLoginModalBtn {
+    margin-right: 1rem; 
+    background-color: inherit; 
+    border: none;
+    border-radius: 0; 
+    color: darkgray;
+    /* margin-bottom: 0; */
+    padding-bottom: 0;
+}
+
+#cancelLoginModalBtn:hover {
+    border-bottom: solid 1px antiquewhite; 
+    color: antiquewhite;
+    transform: translateY(1px);
+}
+
+.login-error {
+    min-height: 2rem;
+    margin: 0rem 0;
+    padding: 0.25rem 0;
+    text-align: center;
+
+    visibility: hidden;
+    opacity: 0;
+
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.login-error.show {
+    visibility: visible;
+    opacity: 1;
+}
+    
+
+
+@keyframes loginShake {
+    0%, 100% {
+        transform: translateX(0);
+    }
+    20%, 60% {
+        transform: translateX(-6px);
+    }
+    40%, 80% {
+        transform: translateX(6px);
+    }
+}
+
+.login-shake {
+    animation: loginShake 0.4s ease-in-out;
+}
+
+
+
 /* ------ register page / form  ------- */
 .register-card {
     background-color: rgb(30, 30, 30);
@@ -792,11 +847,6 @@ Need to reorganize the name or call a parent custom class
     color: rgb(224, 185, 57);
 }
 
-/* Pushes empty space for footer to be at the bottom */
-.under-login-form {
-    margin-bottom: 3rem;
-}
-
 /* ======= Edit user's account info page  ========= */
 /* .edit-user-card {
     margin: auto;
@@ -835,9 +885,9 @@ Need to reorganize the name or call a parent custom class
     min-width: 280px;
 }
 
-.under-login-form {
+/* .under-login-form {
     margin-bottom: 14%;
-}
+} */
 
 
 @media (min-width: 992px) {
@@ -856,9 +906,9 @@ Need to reorganize the name or call a parent custom class
     .login-form-btn {
         width: 85%; 
     }
-    .under-login-form {
+    /* .under-login-form {
         margin-bottom: 21%;
-    }
+    } */
     
     /* Pushes down to fill the page on large screen / for edit_user */
 }

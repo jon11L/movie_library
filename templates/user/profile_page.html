@@ -47,7 +47,7 @@
                                             {% endif %}
 
                                         </div>
-                                        <h4 style="color: rgb(9, 9, 84); font-weight: 600;">{{ profile_card.name }}</h4>
+                                        <h4 style="color: rgb(82, 82, 165); font-weight: 600;">{{ profile_card.name }}</h4>
 
                                     </div>
     
@@ -57,22 +57,17 @@
                                     </div>
 
                                 </div>
-
                             </div>
                                 
+                            <div class="card-footer d-flex profile-library-links">
+                                    <a href="{% url 'watchlist:list_view' request.user.id %}" class="btn btn-primary">
+                                        Watchlist
+                                    </a>
+                                    <a href="{% url 'review:list_view' request.user.id %}" class="btn btn-primary">
+                                        Reviewed
+                                    </a>
 
-                                <div class="card-footer d-flex profile-library-links">
-                                        <a href="{% url 'watchlist:list_view' request.user.id %}" class="btn btn-primary">
-                                            Watchlist
-                                        </a>
-                                        <a href="{% url 'review:list_view' request.user.id %}" class="btn btn-primary">
-                                            Reviewed
-                                        </a>
-                                        <!-- <a href="#" class="btn btn-primary">
-                                            comment
-                                        </a> -->
-                                </div>
-                            <!-- </div> -->
+                            </div>
                         </div>
 
                     </section>
@@ -161,11 +156,10 @@
                                                 <img src="{{ item.poster }}" title="({{ item.type}}) | {{ item.genre}}"
                                                     alt="watchlist media" class="img-fluid rounded" width="300" height="450">
                                             </a>
-                    
                                         </div>
-                    
                                     </div>
                                     {% endfor %}
+                                    
                                 </div>
                                 {% else %}
                                     <h4 style="text-align: center; color: antiquewhite; margin-top: 2rem;">
