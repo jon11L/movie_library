@@ -37,6 +37,28 @@ function initLoginForm() {
         setTimeout(() => messageContainer.fadeOut(), 4000);
     }
 
+    function resetLoginModal() {
+        const loginForm = document.getElementById('loginModalForm');
+        const errorContainer = document.getElementById('loginError');
+        const modalDialog = document.querySelector('#loginModal .modal-dialog');
+
+        // Reset form fields
+        if (loginForm) {
+            loginForm.reset();
+        }
+
+        // Clear login error
+        if (errorContainer) {
+            errorContainer.classList.remove('show');
+            // errorContainer.querySelector('p').textContent = '';
+        }
+
+        // Remove shake animation
+        if (modalDialog) {
+            modalDialog.classList.remove('login-shake');
+        }
+    }
+
 
     function showLoginError(message) {
         const errorContainer = document.getElementById('loginError');
@@ -51,14 +73,32 @@ function initLoginForm() {
     }
 
 
+    function shakeLoginModal() {
+        const modalElement = document.getElementById('loginModal');
+        const modalDialog = modalElement.querySelector('.modal-dialog');
+
+        // Force browser to restart the animation
+        modalDialog.classList.remove('login-shake');
+        void modalDialog.offsetWidth;
+
+        modalDialog.classList.add('login-shake');
+    }
+
+
+
     const loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
     
+    // Remove previous error when reopening the modal
+    const errorContainer = document.getElementById('loginError');
+    errorContainer.classList.remove('show');
+
     const confirmButton = document.getElementById('confirmLoginModalBtn');
     const cancelBtn = document.getElementById('cancelLoginModalBtn');
     
     // User click on the login button / open the modal,
     $(document).on('click', '.login-button', function(e) {
-
+        
+        resetLoginModal();
         console.log('login button clicked!');
         e.preventDefault(); // preventDefault allow to not recharge the page
 
@@ -109,20 +149,21 @@ function initLoginForm() {
             console.log(data);
 
             if (data.success) {
-            console.log('Successfully logged in.');
-            setTimeout(() => {
-                loginModal.hide();
-            }, 250);
-            
-            setTimeout(() => {
-                // Reload the current page after a short delay to allow the modal to close smoothly
-                window.location.reload();
-            }, 750);
+                console.log('Successfully logged in.');
+                setTimeout(() => {
+                    loginModal.hide();
+                }, 250);
+
+                setTimeout(() => {
+                    // Reload the current page after a short delay to allow the modal to close smoothly
+                    window.location.reload();
+                }, 750);
 
             } else {
                 // Invalid credentials, show error in the modal. 
                 console.log('Invalid credentials.');
                 showLoginError(data.message);
+                shakeLoginModal();
                 confirmButton.disabled = false;
                 confirmButton.textContent = 'Connect';
                 // add active class for shaking effect
@@ -152,13 +193,16 @@ function initLoginForm() {
     cancelBtn.addEventListener('click', function(e) {
         e.preventDefault();
         // select the current modal element and closes it.
-        document.getElementById('loginModalForm').reset();
+        resetLoginModal();
+        // errorContainer.classList.remove('show');
+        // document.getElementById('loginModalForm').reset();
         bootstrap.Modal.getInstance(document.getElementById('loginModal')).hide();
     });
 
     // Clear the form and pending data when the modal is closed (either by cancel or close X button)
     document.getElementById('loginModal').addEventListener('hidden.bs.modal', function() {
-        document.getElementById('loginModalForm').reset();
+        // document.getElementById('loginModalForm').reset();
+        resetLoginModal();
     });
 
 }

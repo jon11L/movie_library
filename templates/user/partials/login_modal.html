@@ -33,6 +33,7 @@
                     
                 <div class="modal-body" style="color: rgb(200, 196, 190); max-width: 450px; margin: auto;">
                     <form method="POST" action="{% url 'user:login' %}" id="loginModalForm">
+                        {% csrf_token %}
                         {% include "user/partials/login_form.html" %}
                     </form>
                     

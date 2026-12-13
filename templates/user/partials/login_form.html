@@ -1,34 +1,26 @@
 {% load static %}
 
-<!-- <form method="POST" action="{% url 'user:login' %}" id="loginForm"> -->
-    {% csrf_token %}
-    <div class="mb-4" style="max-width: 300px; margin: auto;">
-        <label for="id_username">
-            <strong>Username:</strong>
-        </label>
-        <input type="text" id="id_username" 
-            class="form-control" 
-            placeholder="Enter Your Username" 
-            name="username" 
-            >
-    </div>
+<div class="mb-4" style="max-width: 300px; margin: auto;">
+    <label for="id_username">
+        <strong>Username:</strong>
+    </label>
+    <input type="text" id="id_username" 
+        class="form-control" 
+        placeholder="Enter Your Username" 
+        name="username" 
+        >
+</div>
 
-    <div class="mb-4" style="max-width: 300px; margin: auto;">
-        <label for="id_password">
-            <strong>password:</strong>
-        </label>
-        <input type="password" 
-            id="id_password" 
-            class="form-control" 
-            placeholder="Enter Your Password" 
-            name="password"
-            style="max-width:  300px; margin: auto;">
-    </div>
+<div class="mb-4" style="max-width: 300px; margin: auto;">
+    <label for="id_password">
+        <strong>password:</strong>
+    </label>
+    <input type="password" 
+        id="id_password" 
+        class="form-control" 
+        placeholder="Enter Your Password" 
+        name="password"
+        style="max-width:  300px; margin: auto;">
+</div>
 
-    {% if error %}
-        <div class="alert alert-danger">
-            {{ error }}
-        </div>
-    {% endif %}
 
-<!-- </form> -->

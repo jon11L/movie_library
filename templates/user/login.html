@@ -27,7 +27,8 @@
                 <br>
                 
                 <form method="POST" action="{% url 'user:login' %}" id="loginForm">
-                {% include "user/partials/login_form.html" %}
+                    {% csrf_token %}
+                    {% include "user/partials/login_form.html" %}
                 
                     <div class="login-form-btn">
                         <div>
@@ -40,7 +41,7 @@
                             </button>
                         </div>
                     </div>
-                    
+
                     <div class="register-btn">
                         <span>Not yet a user? </span>
                         <a href="{% url 'user:register' %}">

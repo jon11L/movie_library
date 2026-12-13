@@ -758,11 +758,10 @@ Need to reorganize the name or call a parent custom class
     transform: translateY(1px);
 }
 
-
 .login-error {
-    min-height: 24px;
-    margin: 0.25rem 0;
-    padding: 0;
+    min-height: 2rem;
+    margin: 0rem 0;
+    padding: 0.25rem 0;
     text-align: center;
 
     visibility: hidden;
@@ -776,6 +775,24 @@ Need to reorganize the name or call a parent custom class
     opacity: 1;
 }
     
+
+
+@keyframes loginShake {
+    0%, 100% {
+        transform: translateX(0);
+    }
+    20%, 60% {
+        transform: translateX(-6px);
+    }
+    40%, 80% {
+        transform: translateX(6px);
+    }
+}
+
+.login-shake {
+    animation: loginShake 0.4s ease-in-out;
+}
+
 
 
 /* ------ register page / form  ------- */
