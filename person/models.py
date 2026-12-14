@@ -63,6 +63,27 @@ class Person(BaseModel):
             return f"https://image.tmdb.org/t/p/w185{self.profile_images[0]}"
         return static("images/default_user_pic.png")
 
+    def render_age(self):
+        """Return the age of the person, or 'N/a' if not available."""
+        from datetime import date
+
+        if self.birth_date:
+            today = date.today()
+            age = today.year - self.birth_date.year - (
+                (today.month, today.day) < (self.birth_date.month, self.birth_date.day)
+            )
+            return age
+        return ""
+
+    def render_country(self):
+        """Return the country of birth, or 'Unknown' if not available."""
+        # birth_place is a string that may contain the city and country, e.g., "Los Angeles, California, USA"
+        # get the last word after the last comma, which is usually the country
+        if self.birth_place:
+            parts = self.birth_place.split(",")
+            country = parts[-1].strip()  # Get the last part and strip whitespace
+            return country if country else ""
+        return ""
 
 # extra images are set as so in TMDB persons' images :
 #   "images": {

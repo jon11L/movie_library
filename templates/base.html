@@ -76,15 +76,19 @@
 
 	<!-- custom js script -->
 	<!-- <script src="{% static 'js/main.js' %}"></script> -->
-	<script src="{% static 'js/login.js' %}"></script>
-	<script src="{% static 'js/watchlist_modal_form.js' %}"></script>
-	<script src="{% static 'js/review_modal_form.js' %}"></script>
-
-
 	<script>
 		// Check if the user is authenticated and pass it to JavaScript
 		const USER_IS_AUTHENTICATED = '{{request.user.is_authenticated}}' === 'True';
 	</script>
+
+	{% if USER_IS_AUTHENTICATED %}
+	<script src="{% static 'js/login.js' %}"></script>
+	{% endif %}
+
+	<script src="{% static 'js/watchlist_modal_form.js' %}"></script>
+	<script src="{% static 'js/review_modal_form.js' %}"></script>
+
+
 	
 	<!-- pop-up message handling / -->
 	<script>
