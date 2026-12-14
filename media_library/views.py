@@ -401,7 +401,7 @@ def media_detail(request, slug):
             # Retrieve all people associated with the current job
             people = [
                 # credit.person
-                {'full_name': credit.person.full_name, 'slug': credit.person.slug}
+                credit.person
                 for credit in credits
                 if credit.job.name == job_name
             ]
@@ -422,7 +422,7 @@ def media_detail(request, slug):
 
             # Select the cast
             casting = [
-                (c.person.full_name, c.character_name, c.person.slug)
+                (c.person, c.character_name)
                 for c in credits
                 if c.job.name == "Actor"
             ]
@@ -449,7 +449,7 @@ def media_detail(request, slug):
 
                     avg_episode_length = season.render_avg_episode_length()
                     main_cast = [
-                        (c.person, c.character_name, c.person.slug)
+                        (c.person, c.character_name)
                         for c in season_credits
                         if c.job.name == "Actor"
                     ]
