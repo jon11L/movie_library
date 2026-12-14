@@ -2,7 +2,8 @@
 
 
 <div class="modal fade login-modal" id="loginModal" data-bs-backdrop="static" tabindex="-1"
-    aria-labelledby="loginButtonModalLabel" aria-hidden="true">
+    aria-labelledby="loginButtonModalLabel" aria-hidden="true"
+        data-redirect-home="{% if request.resolver_match.url_name == 'login' or request.resolver_match.url_name == 'register' %}true{% else %}false{% endif %}">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content"
             style="background-color: rgb(30, 30, 30); color: antiquewhite; border: 1px solid rgba(87, 8, 19, 0.912);">
@@ -17,6 +18,7 @@
 
                             <h6 style="color: rgb(224, 185, 57); margin: 0.25rem 0 0 0; line-height: 1.6;">
                                 Login to your account
+                                {% if request.resolver_match.url_name == 'login' or request.resolver_match.url_name == 'register' %}true{% else %}false{% endif %}
                             </h6>
                         </div>
 

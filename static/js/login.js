@@ -1,4 +1,4 @@
-function initRegisterForm() {
+function initLoginForm() {
     console.log(`Initializing login modal feature...`);
     if (USER_IS_AUTHENTICATED) {
         console.log(`Return directly, user is already authenticated, modal should not open.`);
@@ -88,7 +88,8 @@ function initRegisterForm() {
 
 
     const loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
-    
+    const loginModalElement = document.getElementById('loginModal');
+
     // Remove previous error when reopening the modal
     const errorContainer = document.getElementById('loginError');
     errorContainer.classList.remove('show');
@@ -98,9 +99,7 @@ function initRegisterForm() {
     
     // User click on the login button / open the modal,
     $(document).on('click', '.login-button', function(e) {
-
-        // close any other modal open
-        // Find any currently open modal
+        // Find and close any currently open modal
         const activeModal = document.querySelector('.modal.show');
         // Wait until the current modal has completely closed
         if (activeModal && activeModal !== loginModal) {
@@ -114,16 +113,10 @@ function initRegisterForm() {
             activeModalInstance.hide();
         }
 
-
         resetLoginModal();
         console.log('login button clicked!');
         e.preventDefault(); // preventDefault allow to not recharge the page
 
-        // Check if user is authenticated before doing anything else
-        console.log(`USER_IS_AUTHENTICATED: ${USER_IS_AUTHENTICATED} `)
-        // if (!USER_IS_AUTHENTICATED) {
-        // }
-        
         document.getElementById('loginModalFormPanel').style.display  = 'block';
         loginModal.show();
     });
@@ -137,7 +130,6 @@ function initRegisterForm() {
         let method, body, headers; 
 
         const loginForm = document.getElementById('loginModalForm');    
-
         const formData = new FormData(loginForm);
 
         // Prevent multiple submissions
@@ -170,9 +162,16 @@ function initRegisterForm() {
                     loginModal.hide();
                 }, 250);
 
+                const redirectHome = loginModalElement.dataset.redirectHome === 'true';
+                //  Check if the request was made from specific page (login/register) 
+                // if True redirect to Home'/' else current
                 setTimeout(() => {
                     // Reload the current page after a short delay to allow the modal to close smoothly
-                    window.location.reload();
+                    if (redirectHome) {
+                        window.location.href = '/';
+                    } else {
+                        window.location.reload();
+                    }
                 }, 750);
 
             } else {
@@ -223,4 +222,4 @@ function initRegisterForm() {
 
 }
 
-document.addEventListener('DOMContentLoaded', initRegisterForm);   
+document.addEventListener('DOMContentLoaded', initLoginForm);   
