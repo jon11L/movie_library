@@ -81,7 +81,7 @@
 		const USER_IS_AUTHENTICATED = '{{request.user.is_authenticated}}' === 'True';
 	</script>
 
-	{% if USER_IS_AUTHENTICATED %}
+	{% if not request.user.is_authenticated %}
 	<script src="{% static 'js/login.js' %}"></script>
 	{% endif %}
 
