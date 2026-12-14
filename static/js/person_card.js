@@ -16,6 +16,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function showPreview(trigger) {
 
         clearTimeout(hideTimer);
+        preview.classList.remove('fade-out');
+
 
         previewName.textContent = trigger.dataset.name;
         previewAge.textContent = trigger.dataset.age;
@@ -50,8 +52,12 @@ document.addEventListener('DOMContentLoaded', () => {
         clearTimeout(showTimer);
 
         hideTimer = setTimeout(() => {
+            preview.classList.add('fade-out');
+        }, 500);
+        
+        hideTimer = setTimeout(() => {
             preview.classList.remove('active');
-        }, 200);
+        }, 1000);
     }
 
     triggers.forEach(trigger => {
