@@ -1,14 +1,14 @@
 
-
-
 // Create arrow button to scroll for the overflow on seasons buttons.
 function nextSeasons(container, scrollDistance){
     container.scrollBy({ top: scrollDistance, behavior: "smooth"})
 }
 
+
 function previousSeasons(container, scrollDistance){
     container.scrollBy({ top: -scrollDistance, behavior: "smooth"})
 }
+
 
 function updateSeasonArrows(wrapper) {
     const scroller = wrapper.querySelector('.list-seasons');
@@ -72,7 +72,10 @@ document.addEventListener("click", function (event) {
     if (!button) return;
 
     const seasonButtons = document.querySelectorAll('.season-button');
-    const seasonContent = document.querySelector('#season-content');
+    // const seasonContent = document.querySelector('#season-content');
+    // const seasonContentElement = document.getElementById('season-content');
+    const seasonContent = document.getElementById('season-content');
+
 
     // Check whether the clicked season is already active
     const isActive = button.classList.contains('active');
@@ -82,18 +85,24 @@ document.addEventListener("click", function (event) {
     // Remove active class from all season buttons
     seasonButtons.forEach(btn => {
         btn.classList.remove('active');
+
     });
 
     // If already active, close the season
     if (isActive) {
+        
         button.classList.remove('active');
+        console.log(`current active season unactived.`);
         // Clear displayed season content
-        seasonContent.innerHTML = '';
+        // seasonContent.innerHTML = '';
+
+        seasonContent.style.display = 'None';
         return;
     }
-
+    
     // Otherwise activate the clicked season
     button.classList.add('active');
+    seasonContent.style.display = 'block';
 
 });
 
@@ -110,3 +119,17 @@ document.addEventListener('htmx:beforeRequest', function (event) {
     }
 
 });
+
+
+
+// Issue to fix:
+// If a season is clicked once it load the season date (1query),
+// if closed aswell (it should not).
+// If reopening it does not load (but data appear, good.)
+// if changing to a new season it restart the same process
+// rclicking on the old season, reload the data
+
+// Should the id be dynamic to the season id?
+// Once a season was load it should be present in the DOM,
+// Closing should just hide the value.
+// Then if closing or reoening a season, should solely display the season
