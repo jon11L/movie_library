@@ -203,7 +203,17 @@
     padding: 0;
     max-height: 200px;
     overflow-y: auto;
+    /* background-color: rgb(189, 186, 186); */
+    /* padding: 0.5rem 0rem 0.5rem 0 ; */
+    /* border-radius: 0.5em; */
+    /* border: 1px groove darkgray; */
+    /* margin: 0; */
     /* text-align: left; */
+}
+
+
+.casting::-webkit-scrollbar {
+    display: none; 
 }
 
 .casting a {
@@ -227,7 +237,7 @@
     flex-wrap: wrap; 
     gap: 0.1rem;
     justify-content: left;
-    margin-left: 1.5rem;
+    margin-left: 0.5rem;
 }
 
 .credits-people a {
@@ -306,8 +316,8 @@
 
 /* ============== PERSON ======== */
 .person-preview {
-    position: fixed;
-    z-index: 1100;
+    position: absolute;
+    z-index: 500;
     display: none;
 
     width: 285px;
@@ -320,16 +330,26 @@
 
     padding: 10px;
     opacity: 0;
+    pointer-events: none;
     visibility: hidden;
     transform: translateY(6px);
-    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s linear 0.3s;
 }
 
-.person-preview.active {
+.person-preview.active, .person-preview.is-pinned  {
     display: block;
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
+    pointer-events:auto;
+    transition:
+        opacity 0.25s ease,
+        visibility 0s linear 0s;
+
+}
+
+.person-preview.is-pinned {
+    border: ridge 1px rgba(0, 0, 0, 0.75);
 }
 
 
@@ -337,15 +357,26 @@
     0% {
         opacity: 1;
     }
-
     100% {
         opacity: 0;
     }
 }
 
+@keyframes fadeIn {
+    0% {
+        opacity: 0;
+    }
+    100% {
+        opacity: 1;
+    }
+}
 
 .person-preview.fade-out {
     animation: fadeOut 0.75s ease forwards;
+}
+
+.person-preview.fade-in {
+    animation: fadeIn 0.75s ease forwards;
 }
 
 
@@ -379,12 +410,11 @@
     font-weight: 550;
     text-decoration: none;
     /* text-align: center; */
-    padding: 1rem 0;
+    padding: 0 0 0.25rem 0;
 }
 
 #previewLink:hover {
     border-bottom: solid 1px rgba(30, 30, 30, 0.691);
-
 }
 
 

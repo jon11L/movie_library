@@ -204,41 +204,41 @@
 
                                             <li class="list-group-item" style="padding: 0;">
                                                 <div class="casting">
-                                                <p><strong>Casting:</strong></p>
-                                                {% if casting %}
-                                                    {% for p, role in casting %}
-
-                                                    
-                                                    {% if not role %}
-                                                    <p style="margin: auto;"><a href="{% url 'person:details' p.slug %}">
-                                                        <span
-                                                            class="person-preview-trigger"
-                                                            data-name="{{ p.full_name }}"
-                                                            data-age="{{ p.render_age }}"
-                                                            data-country="{{ p.render_country }}"
-                                                            data-image="{{ p.profile_images }}"
-                                                            data-url="{% url 'person:details' slug=p.slug %}"
-                                                        >{{ p.full_name }}</span>
-                                                    </a></p>
-                                                    {% else  %}
-                                                    <p style="margin: auto;">
-                                                        <a href="{% url 'person:details' p.slug %}">
-                                                        <span
-                                                            class="person-preview-trigger"
-                                                            data-name="{{ p.full_name }}"
-                                                            data-age="{{ p.render_age }}"
-                                                            data-country="{{ p.render_country }}"
-                                                            data-image="{{ p.render_photo }}"
-                                                            data-url="{% url 'person:details' slug=p.slug %}"
-                                                        >{{ p.full_name }}</span>
-                                                        </a> as <i style="font-weight:600;">{{ role }}</i>
-                                                    </p>
+                                                    <p><strong>Casting:</strong></p>
+                                                    {% if casting %}
+                                                        {% for p, role in casting %}
+                                                        {% if not role %}
+                                                        <p style="margin: auto;"><a href="{% url 'person:details' p.slug %}">
+                                                            <span
+                                                                class="person-preview-trigger"
+                                                                data-name="{{ p.full_name }}"
+                                                                data-age="{{ p.render_age }}"
+                                                                data-country="{{ p.render_country }}"
+                                                                data-image="{{ p.profile_images }}"
+                                                                data-url="{% url 'person:details' slug=p.slug %}">
+                                                                {{ p.full_name }}
+                                                            </span>
+                                                        </a></p>
+                                                        {% else  %}
+                                                        <p style="margin: auto;">
+                                                            <a href="{% url 'person:details' p.slug %}">
+                                                            <span
+                                                                class="person-preview-trigger"
+                                                                data-name="{{ p.full_name }}"
+                                                                data-age="{{ p.render_age }}"
+                                                                data-country="{{ p.render_country }}"
+                                                                data-image="{{ p.render_photo }}"
+                                                                data-url="{% url 'person:details' slug=p.slug %}">
+                                                                {{ p.full_name }}
+                                                            </span>
+                                                            </a> as <i style="font-weight:600;">{{ role }}</i>
+                                                        </p>
+                                                        {% endif %}
+                                                        {% endfor %}
+                                                    {% else %}
+                                                    <p style="margin: 0;">N/a</p>
                                                     {% endif %}
-                                                    {% endfor %}
                                                 </div>
-                                                {% else %}
-                                                <p style="margin: 0;">N/a</p>
-                                                {% endif %}
                                             </li>
                                             
                                         </ul>
@@ -263,17 +263,19 @@
                                                     {% else %}
                                                     {% for p in group.people %}
                                                     
-                                                    <span
-                                                        class="person-preview-trigger"
-                                                        data-name="{{ p.full_name }}"
-                                                        data-age="{{ p.render_age }}"
-                                                        data-country="{{ p.render_country }}"
-                                                        data-image="{{ p.render_photo }}"
-                                                        data-url="{% url 'person:details' slug=p.slug %}"
-                                                    >
                                                     <ul>
                                                         <li style="text-indent: -0.3rem; margin: 0; padding: 0;">
-                                                            <a href="{% url 'person:details' p.slug %}" style="margin: 0; padding: 0; word-break: keep-all;">{{ p.full_name }}</a>
+                                                            <a href="{% url 'person:details' p.slug %}" style="margin: 0; padding: 0; word-break: keep-all;">
+                                                                <span
+                                                                    class="person-preview-trigger"
+                                                                    data-name="{{ p.full_name }}"
+                                                                    data-age="{{ p.render_age }}"
+                                                                    data-country="{{ p.render_country }}"
+                                                                    data-image="{{ p.render_photo }}"
+                                                                    data-url="{% url 'person:details' slug=p.slug %}">
+                                                                        {{ p.full_name }}
+                                                                    </span>
+                                                            </a>
                                                         </li>
                                                     </ul>
                                                     {% endfor %}
