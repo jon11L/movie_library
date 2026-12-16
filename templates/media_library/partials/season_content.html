@@ -70,7 +70,7 @@
                 <!-- episode overview -->
                 {% if episode.overview %}
                 <p class="ep-overview col-12 col-md-7 col-lg-7">
-                    {{ episode.overview|slice:":160"}}...</p>
+                    {{ episode.overview|truncatechars:160 }}...</p>
                 {% endif %}
             </div>
 

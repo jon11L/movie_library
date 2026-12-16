@@ -198,7 +198,7 @@
     text-align: center;
 } */
 
-.casting {
+.casting-items {
     margin: 0.5rem 0rem 0.5rem 0 ;
     padding: 0;
     max-height: 200px;
@@ -212,9 +212,51 @@
 }
 
 
-.casting::-webkit-scrollbar {
+.casting-items::-webkit-scrollbar {
     display: none; 
 }
+
+
+.casting::before,
+.casting::after {
+    content: '';
+    position: absolute;
+    border-radius: 0.75em;
+    left: 0;
+    right: 0;
+    height: 45px;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.casting::before {
+    top: 0.25rem;
+
+    background: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.20) 0%,
+        rgba(0, 0, 0, 0.15) 25%,
+        rgba(0, 0, 0, 0.10) 50%,
+        rgba(0, 0, 0, 0.05) 75%,
+        transparent
+    );
+}
+
+.casting::after {
+    bottom: 0.1rem;
+
+    background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.20) 0%,
+        rgba(0, 0, 0, 0.15) 25%,
+        rgba(0, 0, 0, 0.10) 50%,
+        rgba(0, 0, 0, 0.05) 75%,
+        transparent
+    );
+}
+
+
+
 
 .casting a {
     text-decoration: none;
@@ -289,23 +331,64 @@
     min-height: 100px;
     max-height: 200px;
     overflow-y: auto;
-    padding: 0 0.5rem 0 0.5rem;
-    pointer-events:all; 
+    padding: 0.5rem;
     /* border: ridge 1px darkgray;
     border-top: none; */
 }
 
-.media-overview-detail--top p {
+/* .media-overview-detail--top p {
     border-bottom: ridge 1px darkgray;
 }
 .media-overview-detail--bottom p {
     border-top: ridge 1px darkgray;
-}
+} */
 
 /* Hide scrollbar for WebKit browsers */
 .media-overview-detail p::-webkit-scrollbar {
     display: none; 
 }
+
+
+/* .media-overview-detail::before,
+.media-overview-detail::after {
+    content: '';
+    position: absolute;
+    border-radius: 0.75em;
+    left: 0;
+    right: 0;
+    height: 35px;
+    pointer-events: none;
+    z-index: 25;
+}
+
+.media-overview-detail::before {
+    top: 0.25rem;
+
+    background: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.20) 0%,
+        rgba(0, 0, 0, 0.15) 25%,
+        rgba(0, 0, 0, 0.10) 50%,
+        rgba(0, 0, 0, 0.05) 75%,
+        transparent
+    );
+}
+
+.media-overview-detail::after {
+    bottom: 0.1rem;
+
+    background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.20) 0%,
+        rgba(0, 0, 0, 0.15) 25%,
+        rgba(0, 0, 0, 0.10) 50%,
+        rgba(0, 0, 0, 0.05) 75%,
+        transparent
+    );
+} */
+
+
+
 
 .release-length {
     flex-wrap: nowrap;
