@@ -2,9 +2,7 @@
 .navbar {
     width: 100%;
     height: 50px;
-    /* background-color: rgb(56, 9, 16); */
-    /* background-color: rgb(40, 2, 7); */
-    background-color: rgb(16, 15, 21);
+    background-color: var(--page-background-color-dark);
     top:0;
     z-index: 1030; /* to prevent the navbar getting covered up by other content */
     display: flex;
@@ -39,7 +37,7 @@
 
 #mainNavDropMenu .link-btn {
     max-height: min-content;
-    color: rgb(224, 185, 57);
+    color: var(--main-color-gold);
     transition: text-shadow 0.5s ease-in;
 }
 
@@ -51,7 +49,6 @@
 
 #mainNavDropMenu .nav-link:hover .link-btn, #mainNavDropMenu .nav-link:active .link-btn {
     color: white;
-    
 }
 
 #mainNavDropMenu .nav-link:active .link-btn {
@@ -68,7 +65,8 @@
 }
 
 .home-btn h4 {
-    color: rgb(224, 185, 57);
+    /* color: rgb(224, 185, 57); */
+    color: var(--main-color-gold);
     margin-left: 0.5rem;
     font-weight:600 ;
 }
@@ -139,7 +137,7 @@
     text-align: center; 
     padding-bottom: 0;
     padding-top: 0;
-    border:  ridge 2px rgb(243, 191, 94, 0.8);
+    border:  ridge 2px var(--border-color-gold);
 }
 
 .menu-profile-name {
@@ -179,8 +177,6 @@
 .profile-link:hover {
     background-color: rgba(67, 62, 94, 0.447);
 }
-
-
 
 .profile-menu-links a:hover, .register-signup-link ul    a:hover{
     background-color: rgba(34, 29, 66, 0.492);
@@ -228,6 +224,7 @@
         margin-top: 3.25rem;
         top: 0;
         min-width: 220px;
+        border-color: var(--border-color-gold);
     }
 
     #mainNavDropMenu .nav-item {
@@ -298,7 +295,6 @@
     }
     #mainNavDropMenu .nav-item .watchlist-link, #mainNavDropMenu .nav-item .watchlist-link--not-logged {
         margin: 0rem 1.5rem 0 0.5rem;
-
     }
 }
 
