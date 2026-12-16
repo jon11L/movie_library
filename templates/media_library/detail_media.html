@@ -205,39 +205,43 @@
                                             <li class="list-group-item" style="padding: 0;">
                                                 <div class="casting">
                                                     <p><strong>Casting:</strong></p>
-                                                    {% if casting %}
-                                                        {% for p, role in casting %}
-                                                        {% if not role %}
-                                                        <p style="margin: auto;"><a href="{% url 'person:details' p.slug %}">
-                                                            <span
-                                                                class="person-preview-trigger"
-                                                                data-name="{{ p.full_name }}"
-                                                                data-age="{{ p.render_age }}"
-                                                                data-country="{{ p.render_country }}"
-                                                                data-image="{{ p.profile_images }}"
-                                                                data-url="{% url 'person:details' slug=p.slug %}">
-                                                                {{ p.full_name }}
-                                                            </span>
-                                                        </a></p>
-                                                        {% else  %}
-                                                        <p style="margin: auto;">
-                                                            <a href="{% url 'person:details' p.slug %}">
-                                                            <span
-                                                                class="person-preview-trigger"
-                                                                data-name="{{ p.full_name }}"
-                                                                data-age="{{ p.render_age }}"
-                                                                data-country="{{ p.render_country }}"
-                                                                data-image="{{ p.render_photo }}"
-                                                                data-url="{% url 'person:details' slug=p.slug %}">
-                                                                {{ p.full_name }}
-                                                            </span>
-                                                            </a> as <i style="font-weight:600;">{{ role }}</i>
-                                                        </p>
+                                                    <div class="casting-items">
+                                                        {% if casting %}
+                                                            {% for p, role in casting %}
+                                                            {% if not role %}
+    
+                                                            <div style="margin: auto;"><a href="{% url 'person:details' p.slug %}">
+                                                                <span
+                                                                    class="person-preview-trigger"
+                                                                    data-name="{{ p.full_name }}"
+                                                                    data-age="{{ p.render_age }}"
+                                                                    data-country="{{ p.render_country }}"
+                                                                    data-image="{{ p.render_photo }}"
+                                                                    data-url="{% url 'person:details' slug=p.slug %}">
+                                                                    {{ p.full_name }}
+                                                                </span>
+                                                            </a></div>
+                                                            {% else  %}
+                                                            <div style="margin: auto;">
+                                                                <a href="{% url 'person:details' p.slug %}">
+                                                                <span
+                                                                    class="person-preview-trigger"
+                                                                    data-name="{{ p.full_name }}"
+                                                                    data-age="{{ p.render_age }}"
+                                                                    data-country="{{ p.render_country }}"
+                                                                    data-image="{{ p.render_photo }}"
+                                                                    data-url="{% url 'person:details' slug=p.slug %}">
+                                                                    {{ p.full_name }}
+                                                                </span>
+                                                                </a> as <i style="font-weight:600;">{{ role }}</i>
+                                                            </div>
+                                                            {% endif %}
+                                                            {% endfor %}
+                                                        {% else %}
+                                                        <p style="margin: 0;">N/a</p>
                                                         {% endif %}
-                                                        {% endfor %}
-                                                    {% else %}
-                                                    <p style="margin: 0;">N/a</p>
-                                                    {% endif %}
+
+                                                    </div>
                                                 </div>
                                             </li>
                                             
@@ -425,11 +429,6 @@
 {% include "partials/person_card.html"%}
 
 
-<script src="{% static 'js/create_comment.js' %}"></script>
-<script src="{% static 'js/edit_comment.js' %}"></script>
-<script src="{% static 'js/delete_comment.js' %}"></script>
-
-
 
 <script>
     document.addEventListener('DOMContentLoaded', () => {
@@ -479,6 +478,11 @@
 {% if media.media_type == 'serie' %}
 <script src="{% static 'js/detail_media.js' %}"></script>
 {% endif %}
+
+<script src="{% static 'js/create_comment.js' %}"></script>
+<script src="{% static 'js/edit_comment.js' %}"></script>
+<script src="{% static 'js/delete_comment.js' %}"></script>
+
 
 
 {% endblock %}

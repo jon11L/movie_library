@@ -122,9 +122,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     function scheduleHide() {
-        // clearTimeout(hideTimer);
-        // Don't close a pinned card just because the pointer
         // leaves its trigger or the preview itself.
+        // Don't close a pinned card just because the pointer
+        // clearTimeout(hideTimer);
         if (isPinned) return;
         preview.classList.remove('fade-in');
 
@@ -148,7 +148,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Wait 500ms before showing the preview
                 showTimer = setTimeout(() => {
                     showPreview(trigger, 'hover');
-                }, 500);
+                }, 750);
             });
 
             // Mouse leaves a person element
@@ -170,6 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Mouse leaves the floating card
         preview.addEventListener('mouseleave', () => {
+            // clearTimers();
             if (preview.classList.contains('is-pinned')) return;
                 scheduleHide();
         });
@@ -188,6 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (
                 currentTrigger === trigger &&
                 preview.classList.contains('active')
+                // preview.classList.contains('is-pinned')
             ) {
                 // console.log('hiding the person preview.')
                 hidePreview(150);
@@ -217,21 +219,6 @@ document.addEventListener('DOMContentLoaded', () => {
         // hidePreview();
     });
 
-
-    // --------------------------------------------------
-    // KEEP THE CARD ATTACHED TO ITS PERSON WHEN SCROLLING
-    window.addEventListener('scroll', () => {
-        if (activeTrigger) {
-            positionPreview(activeTrigger);
-        }
-    });
-
-    // Also reposition if the browser window changes size.
-    window.addEventListener('resize', () => {
-        if (activeTrigger) {
-            positionPreview(activeTrigger);
-        }
-    });
-
-
+    
 });
+
