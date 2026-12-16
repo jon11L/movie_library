@@ -870,7 +870,7 @@
 /* =================== Comment form / block entries ============================= */
 .comment-post-section, .comment-list-section {
     width: 96%;
-    max-width: 900px;
+    /* max-width: clamp(900px, 100%); */
     margin: auto;
 }
 
@@ -891,10 +891,11 @@
 }
 
 .comment-body {
-    width: 94%; 
+    width: 90%;
     margin: auto;
+    word-break:break-all;
     text-align: left; 
-    padding-left: 0.25rem; 
+    padding-left: 1rem; 
     color: antiquewhite;
 }
 
@@ -902,7 +903,7 @@
     display: flex;
     gap: 0.5rem;
     margin-top: auto; 
-    padding: 0.25rem 0.25rem;
+    padding: 0.25rem;
     margin-left: auto; 
     min-width: 3.25rem;
     justify-content: right;
@@ -927,9 +928,5 @@
     }
 }
 
-@media (min-width:475px) {
-    .comment-body {
-        width: 90%; 
-        padding-left: 1rem; 
-    }
-}
+/* @media (min-width:475px) {
+} */

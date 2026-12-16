@@ -6,16 +6,15 @@
   padding: 0;
 }
 
-
+/* dark-green color (21,49,49) */
 /* To create reusable variables in CSS  */
 :root {
-    /* --page-background-color: white; */
     --page-background-color-light: lightgray;
-    /* --page-background-color-dark: #171623; */
     --page-background-color-dark: rgb(16, 15, 21);
     --text-color-light: black;
     --text-color-dark: white;
-    /* --border-color-gold: rgb(224, 185, 57); */
+    --main-color-gold: rgb(224, 185, 57);
+    --border-color-gold: rgba(212, 161, 66, 0.8);
     /* Set different color for the various text element (p vs H1, h2 etc..) */
 }
 
@@ -760,7 +759,7 @@ Need to reorganize the name or call a parent custom class
 
 .login-error {
     min-height: 2rem;
-    margin: 0rem 0;
+    margin: 0rem 0 0.25rem 0;
     padding: 0.25rem 0;
     text-align: center;
 
