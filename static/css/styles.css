@@ -15,6 +15,8 @@
     --text-color-dark: white;
     --main-color-gold: rgb(224, 185, 57);
     --border-color-gold: rgba(212, 161, 66, 0.8);
+    --border-color-darkred: rgba(121, 12, 27, 0.5);
+    --border-color-red: rgba(121, 12, 27, 0.75);
     /* Set different color for the various text element (p vs H1, h2 etc..) */
 }
 
@@ -255,15 +257,10 @@ Need to reorganize the name or call a parent custom class
 /* ============== media cards for grid list & carousel style ===================  */
 .media-card {
     position: relative;
-    /* overflow: hidden; */
     margin: 0.5rem 0;
     border-radius: 0.25em;
-    /* transition: transform 0.5s ease-out; */
     padding: 0;
     aspect-ratio: 2/3;
-    /* flex: 0 0 calc(17.25% - 0.7rem);  */
-    /* transform: scale(0.95); */
-    /* transition: transform 0.8s ease-in-out; */
 }
 
 /* ==== vote and users buttons on Media list ==== */
@@ -277,21 +274,23 @@ Need to reorganize the name or call a parent custom class
     align-items: center;
     z-index: 0;
     position: absolute;
-    /* transition: background-image 0.8s ease-in; */
+    opacity: 0.15;
+    transition: background-image 0.8s ease-in, opacity 0.8s ease-in;
 }
 
-.media-card:hover .vote-button-list {
+.media-card:hover .vote-button-list, .media-card.is-active .vote-button-list {
     /* background-color:  rgba(10, 10, 20, 0.5); */
+    opacity: 1;
     background-image: linear-gradient(
         to right,
         transparent 0%,
         rgba(10, 10, 10, 0.85) 0%,
-        rgba(10, 10, 10, 0.50) 15%,
-        rgba(10, 10, 10, 0.3) 20%,
-        rgba(10, 10, 10, 0.15) 25%,
-        rgba(10, 10, 10, 0.1) 30%,
-        rgba(10, 10, 10, 0.05) 35%,
-        rgba(10, 10, 10, 0.1) 50%,
+        rgba(10, 10, 10, 0.50) 19%,
+        rgba(10, 10, 10, 0.3) 25%,
+        rgba(10, 10, 10, 0.15) 37%,
+        rgba(10, 10, 10, 0.1) 42%,
+        rgba(10, 10, 10, 0.05) 52%,
+        rgba(10, 10, 10, 0.1) 60%,
         rgba(10, 10, 10, 0.2) 65%,
         rgba(10, 10, 10, 0.3) 75%,
         rgba(10, 10, 10, 0.6) 80%,
@@ -300,60 +299,53 @@ Need to reorganize the name or call a parent custom class
         rgba(10, 10, 10, 0.9) 95%,
         rgba(10, 10, 10, 0.95) 100%
     );
-    /* transition: background-image 0.8s ease-in; */
-
+    transition: background-image 0.8s ease-in, opacity 0.8s ease-in;
 }
+
+
 
 /* Vote average/vote count on list media cards */
 .vote-average{
+    font-weight: bold;
     /* color: rgb(192, 190, 99); */
-    color: rgb(224, 185, 57);
-    margin: 0rem 0 0 0.5rem;
+    color: var(--main-color-gold);
+    margin: 0rem 0 0rem 0rem;
+    padding: 0 0 0.5rem 0;
 }
 
 .vote-average-inactive{
-    /* color: rgb(192, 190, 99); */
-    color: gray;
-    /* margin: 0rem 0 0 0.5rem; */
+    color: rgba(132, 128, 128, 0.946);
 }
 
 
 /* ============ Watchlist button ======================== */
-/*  Before hovering over the watch button make it appear slightly below and hidden  */
-/* behind the poster image */
 .watchlist-button {
-    anchor-name: --my-watchlist-btn;
+    /* anchor-name: --my-watchlist-btn; */
     padding: 0.15rem 0.35rem 0.05rem 0.35rem;
     cursor: pointer;
-    transition: transform 0.5s, background-color 1s;
     border-radius: 0.25em;
+    background-color: rgba(239, 233, 233, 0.1);
+    transition: transform 0.5s ease-in, background-color 1s ease-in;
     /* transform:translateY(25%) */
 }
 
-.media-card .watchlist-button {
-    /* z-index: -5; */
-    /* position: relative; */
-    background-color: rgba(239, 233, 233, 0.1);
-}
+/* .media-card .watchlist-button {
+} */
 
 .watchlist-button:hover {
     transform: scale(1.15);   
 }
 
-.media-card:hover .watchlist-button {
+.media-card:hover .watchlist-button, .media-card.is-active .watchlist-button {
     opacity: 1;
-    /* z-index: 5; */
     background-color: whitesmoke;
-
 }
-
 
 @media (max-width: 767px) {
 .watchlist-button {
     padding: 0.2rem 0.35rem 0rem 0.35rem;
 }
 }
-
 
 .review-button {
     padding: 0.15rem 0.35rem 0.05rem 0.35rem;
@@ -366,15 +358,6 @@ Need to reorganize the name or call a parent custom class
 .review-button:hover {
     transform: scale(1.15);   
 }
-
-/* Prepare the Watchlist form as a popover/modal */
-/* #watchlist-form {
-    position: absolute;
-    position-anchor: --my-watchlist-btn;
-    position-area: bottom right;
-    background-color: lightgray;
-    border-radius: 0.75em;
-} */
 
 /* design the input form for Review and pers_note on Watchlist */
 .watchlist-note-form, .review-input-form {
@@ -410,23 +393,42 @@ Need to reorganize the name or call a parent custom class
     position: relative;
 }
 
-.media-card:hover .poster-wrapper{
+.media-card.is-hovered .poster-wrapper{
     box-shadow: 0.3rem 0.3rem 0.4rem rgba(4, 100, 100, 0.75), -0.3rem -0.3rem 0.3rem wheat;
-    transition: box-shadow 0.6s ease-in-out;
+    transition: box-shadow 0.75s ease-in-out;
     /* transition-delay: 0.1s; */
+}
+
+.poster-wrapper {
+    /* width: 200px;
+    max-width: 200px; */
+    width: fit-content;
+    max-width: fit-content;
+    height: fit-content;
+    max-height: fit-content;
+    overflow: hidden;
+}
+
+.media-card img {
+    transition: transform 0.3s ease-in-out;
+}
+
+.media-card:hover img {
+    transform: scale(1.04);
+    /* transition: transform 0.3s ease-in-out; */
 }
 
 /* Title on media grid card /list */
 .list-media-title {
     width: 100%;
-    height: 22%;
+    height: 15%;
     bottom: 0;
     padding: 0;
     position: absolute;
     /* z-index: 0; */
     border-radius: 0.25em;
     transition: transform 0.40s ease-out;
-    transition: background-image 0.9s ease-in;
+    /* transition: background-image 0.9s ease-in; */
 }
 
 /* Move the title up into the bottom of the poster when hovering over */
