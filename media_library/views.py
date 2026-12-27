@@ -102,6 +102,10 @@ def media_list(request, media_type):
         "poster_images",
         "slug",
         "media_type",
+        # for the media popup card
+        "production",
+        "origin_country",
+        "status"
     ]
 
     # setting values for the sorting-by feature
@@ -222,19 +226,23 @@ def media_list(request, media_type):
                 print(f"\nNo cache set up for {media_type} p.{page_num}")
 
                 for item in page_obj:
-                    print(f"is_released:{item.is_released}")
+                    # print(f"is_released:{item.is_released}")
                     list_media_cards.append({
                         "id": item.pk, 
                         "title": item.title,
                         # below will be use to display the year on the media_card
-                        "release_date": item.release_date.year if item.release_date else None, 
-                        "render_genre": item.render_genres(), 
-                        "render_vote_average": item.render_vote_average(), 
+                        "render_genres": item.render_genres(), 
+                        "render_vote_average": item.render_vote_average(),
                         "vote_count": item.vote_count, 
                         "render_poster": item.render_poster(),
                         "slug": item.slug,
                         "type": item.media_type,
-                        "is_released": item.is_released
+                        "is_released": item.is_released,
+                        # for media popup/modal card
+                        "release_date": item.release_date,
+                        "render_production": item.render_production(),
+                        "render_origin_country": item.render_origin_country(),
+                        "status": item.status,
                         })
 
                 if page_num <= 15:

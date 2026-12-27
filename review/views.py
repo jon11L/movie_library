@@ -198,6 +198,22 @@ def list_view(request, user_pk: int):
     '''
         retrieve the user's reviewed items from the database and display them in the template
     '''
+    MEDIA_FIELDS = [
+        "id",
+        "title",
+        # "genre",
+        "release_date",
+        "popularity",
+        "vote_average",
+        "vote_count",
+        "poster_images",
+        "slug",
+        "media_type",
+        # for the media popup card
+        "production",
+        "origin_country",
+        "status"
+    ]
 
     base_url = f"/review/list/{user_pk}"
     sort_by = None
@@ -309,15 +325,20 @@ def list_view(request, user_pk: int):
                 list_media.append({
                     "id": item.media.pk, 
                     "title": item.media.title, 
-                    "render_genre": item.media.render_genres(), 
+                    "render_genres": item.media.render_genres(), 
                     "release_date": item.media.release_date,
                     "render_vote_average": item.media.render_vote_average(), 
                     "vote_count": item.media.vote_count, 
                     "popularity": item.media.popularity,
                     "render_poster": item.media.render_poster(),
                     "slug": item.media.slug,
-                    "type": item.media.media_type,
-                    "is_released": item.media.is_released
+                    "media_type": item.media.media_type,
+                    "is_released": item.media.is_released,
+                    # for media popup/modal card
+                    "release_date": item.media.release_date,
+                    "render_production": item.media.render_production(),
+                    "render_origin_country": item.media.render_origin_country(),
+                    "status": item.media.status,
                     })
 
                 list_media_ids.add(item.media.pk)

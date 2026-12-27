@@ -222,7 +222,7 @@ class Media(BaseModel):
         return the Media.origin_country with a comma-separated string
         """
         if self.origin_country:
-            origin_country = ", ".join(self.origin_country)
+            origin_country = " - ".join(self.origin_country)
             return origin_country
         return "N/a"
 

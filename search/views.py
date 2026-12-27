@@ -40,6 +40,23 @@ def search(request):
     or from search bar (title filter only)
     - rquest.GET being the parameters being passed on for the filtering.
     """
+
+    MEDIA_FIELDS = [
+        "id",
+        "title",
+        "release_date",
+        "popularity",
+        "vote_average",
+        "vote_count",
+        "poster_images",
+        "slug",
+        "media_type",
+        # for the media popup card
+        "production",
+        "origin_country",
+        "status"
+    ]
+
     # Initialize variables with empty values
     total_found = 0
     sort_by = None
@@ -47,9 +64,9 @@ def search(request):
     media_filter = None
     list_media = [] # list to hold the medias content (movies, series)
 
+    results = None # Will hold the final query mixed media list (Movie+Serie)
     user_watchlist = set() # initialize an empty set for user watchlist media IDs
     user_reviews = set() # initialize an empty set for user reviewed media IDs
-    results = None # Will hold the final query mixed media list (Movie+Serie)
     list_media_ids = set()
 
     print(f"\n** search view called **\n")
@@ -77,11 +94,15 @@ def search(request):
 
     # --- Initial search page load, no filter applied / returns only the filter form ---
     if request.method == 'GET' and has_filter_values == False:
-        
+
         print(
             "\n--clicked on navbar search btn  // going to search page // no filters values given"
             f"// -- Returns only the filter form.")
-        context = {'filter': media_filter}
+        context = {
+            'filter': media_filter,
+            'watchlist_form': WatchListForm(), # empty to allow modals forms to exist
+            'review_form': ReviewForm(),
+            }
 
         return render(request, 'search/search.html', context=context)
 
@@ -108,23 +129,15 @@ def search(request):
         )
 
         filtered_media = None
-        title_value = str(request.GET.get("title", "").strip())
+        title_value = str(request.GET.get("title", "")).strip()
 
         # Apply the filters to the Movie and Serie models if 'all' selected or specific content type
         # if content_type in ['movie', 'all']:
         filter = MediaFilter(
             request.GET,
-            queryset=Media.objects.only(
-                "id",
-                "media_type",
-                "title",
-                'release_date',
-                'popularity',
-                "poster_images",
-                "vote_average",
-                "vote_count",
-                "slug",
-            ).prefetch_related("genres",),
+            queryset=Media.objects.only(*MEDIA_FIELDS).prefetch_related(
+                "genres",
+            ),
         )
         filtered_media = filter.qs
         # better way to calculate reducing a query?
@@ -163,6 +176,14 @@ def search(request):
         # Remove the 'page' parameter to avoid pagination issues
         if 'page' in query_params:
             query_params.pop('page')
+
+        empty_parameters = [k for k, v in query_params.items() if not v.strip()]
+        for i in empty_parameters:
+            # print(f"-- Removing empty query parameter: {i}\n")  # Debug print
+            query_params.pop(i)
+
+        print(f"-- Cleaned query params: {query_params}\n")  # Debug print
+
         # Allow to keep the query parameter in the url for pagination
         query_pagin_url = query_params.urlencode()
 
@@ -171,11 +192,10 @@ def search(request):
             sel_order = query_params.get('order_by')
             print(f"selected order: {sel_order}")
             query_params.pop('order_by')
+
             results = filtered_media.order_by(sel_order)
 
         query_sort_url = query_params.urlencode()
-
-        # print(f"\n--Results: {results[0:3]}...\n")
 
         # -- paginate over the results --
         paginator = Paginator(results, 24)
@@ -188,13 +208,18 @@ def search(request):
                 # Try to add release_date even if different fields from Movie & serie
                 "title": item.title, 
                 "id": item.pk, 
-                "render_genre": item.render_genres(), 
+                "render_genres": item.render_genres(), 
                 "render_vote_average": item.render_vote_average(), 
                 "vote_count": item.vote_count, 
                 "render_poster": item.render_poster(),
                 "slug": item.slug,
-                "type": item.media_type,
-                "is_released": item.is_released
+                "media_type": item.media_type,
+                "is_released": item.is_released,
+                # for media popup/modal card
+                "release_date": item.release_date,
+                "render_production": item.render_production(),
+                "render_origin_country": item.render_origin_country(),
+                "status": item.status,
                 })
 
         # Display watchlist form in the modal When user click
@@ -220,7 +245,7 @@ def search(request):
             'review_form': review_form,
         }
 
-        #  ========== Temporary placement for paginator design ==============
+        #  ========== Temporary placement for paginator size design ==============
         context["desktop_pages"] = page_window(
             page_obj.number, # current page number
             page_obj.paginator.num_pages, # total amount of pages
