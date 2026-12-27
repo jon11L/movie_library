@@ -41,14 +41,18 @@ def home(request):
 
     MEDIA_FIELDS = [
         "id",
+        "media_type",
         "title",
         "release_date",
         "popularity",
+        "poster_images",
         "vote_average",
         "vote_count",
-        "poster_images",
         "slug",
-        "media_type",
+        # for the media popup card
+        "production",
+        "origin_country",
+        "status"
     ]
 
     # initialize variables
@@ -58,10 +62,10 @@ def home(request):
     # list of the sample media being displayed
     recent_movies = None
     upcoming_movies = None
-    random_movies = None
+    random_pick = None
     ongoing_series = None
     new_series = None
-    random_series = None
+    # random_series = None
     # movies_count = None
     # series_count = None
     discover_media = []  # list to hold the media saved in watchlist from other users
@@ -199,15 +203,20 @@ def home(request):
             media_obj = item.media
             if media_obj:
                 discover_media.append({
-                    "title": media_obj.title, 
                     "id": media_obj.pk, 
-                    "render_genre": media_obj.render_genres(), 
+                    "title": media_obj.title, 
+                    "render_genres": media_obj.render_genres(), 
                     "render_vote_average": media_obj.render_vote_average(), 
                     "vote_count": media_obj.vote_count, 
                     "render_poster": media_obj.render_poster(),
                     "slug": media_obj.slug,
-                    "type": media_obj.media_type,
+                    "media_type": media_obj.media_type,
                     "is_released": media_obj.is_released,
+                    # for media popup/modal card
+                    "release_date": media_obj.release_date,
+                    "render_production": media_obj.render_production(),
+                    "render_origin_country": media_obj.render_origin_country(),
+                    "status": media_obj.status,
                     })
                 # list_media_ids.add(media_obj.pk)
 
@@ -244,13 +253,18 @@ def home(request):
                     watchlist_media.append({
                         "title": media_obj.title, 
                         "id": media_obj.pk, 
-                        "render_genre": media_obj.render_genres(), 
+                        "render_genres": media_obj.render_genres(), 
                         "render_vote_average": media_obj.render_vote_average(), 
                         "vote_count": media_obj.vote_count, 
                         "render_poster": media_obj.render_poster(),
                         "slug": media_obj.slug,
-                        "type": media_obj.media_type,
+                        "media_type": media_obj.media_type,
                         "is_released": media_obj.is_released,
+                        # for media popup/modal card
+                        "release_date": media_obj.release_date,
+                        "render_production": media_obj.render_production(),
+                        "render_origin_country": media_obj.render_origin_country(),
+                        "status": media_obj.status,
                         })
 
             # Collect the media ids to check if user has watchlist or reviews
