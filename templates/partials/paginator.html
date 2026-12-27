@@ -28,7 +28,9 @@
                                 hx-get="{{ base_url }}?{{ query_pagin_url }}&page=1"
                                 hx-swap="innerHTML"
                                 hx-target="#media-list" 
-                                hx-push-url="true" 
+                                hx-indicator="#media-list"
+                                hx-push-url="true"
+                                hx-on::after-request="console.log('Pagination by Htmx Request completed')"
                                 class="btn btn-outline-info">
                                 1
                             </a>
@@ -42,7 +44,9 @@
                                 hx-get="{{ base_url }}?{{ query_pagin_url }}&page={% if page_obj.number|add:-3 < 1 %}1{% else %}{{ page_obj.number|add:-3 }}{% endif %}" 
                                 hx-swap="innerHTML" 
                                 hx-target="#media-list" 
-                                hx-push-url="true">
+                                hx-indicator="#media-list"
+                                hx-push-url="true"
+                                hx-on::after-request="console.log('Pagination by Htmx Request completed')">
                                 <p class="page-icon">&lsaquo;</p>
                             </a>
                         </li>
@@ -77,7 +81,9 @@
                                 hx-get="{{ base_url }}?{{ query_pagin_url }}&page={% if page_obj.number|add:-6 < 1 %}1{% else %}{{ page_obj.number|add:-6 }}{% endif %}" 
                                 hx-swap="innerHTML" 
                                 hx-target="#media-list" 
-                                hx-push-url="true">
+                                hx-indicator="#media-list"
+                                hx-push-url="true"
+                                hx-on::after-request="console.log('Pagination by Htmx Request completed')">
                                 <p class="page-icon">&lsaquo;</p>
                             </a>
                         </li>
@@ -100,7 +106,9 @@
                             hx-get="{{ base_url }}?{{ query_pagin_url }}&page={{ num }}" 
                             hx-swap="innerHTML"
                             hx-target="#media-list" 
-                            hx-push-url="true" 
+                            hx-push-url="true"
+                            hx-indicator="#media-list"
+                            hx-on::after-request="console.log('Pagination by Htmx Request completed')"
                             class="btn btn-outline-info page-surround">
                             {{ num }}
                         </a>
@@ -114,8 +122,14 @@
                         {% if num == page_obj.number %}
                         <a href="#" class="btn btn-info page-current">{{ num }}</a>
                         {% else %}
-                        <a href="?{{ query_pagin_url }}&page={{ num }}" hx-get="{{ base_url }}?{{ query_pagin_url }}&page={{ num }}" hx-swap="innerHTML"
-                            hx-target="#media-list" hx-push-url="true" class="btn btn-outline-info page-surround">
+                        <a href="?{{ query_pagin_url }}&page={{ num }}" 
+                            hx-get="{{ base_url }}?{{ query_pagin_url }}&page={{ num }}" 
+                            hx-swap="innerHTML"
+                            hx-target="#media-list" 
+                            hx-push-url="true"
+                            hx-indicator="#media-list"
+                            hx-on::after-request="console.log('Pagination by Htmx Request completed')"
+                            class="btn btn-outline-info page-surround">
                             {{ num }}
                         </a>
                         {% endif %}
@@ -137,7 +151,9 @@
                             hx-get="{{ base_url }}?{{ query_pagin_url }}&page={{ page_obj.number|add:3 }}"
                             hx-swap="innerHTML" 
                             hx-target="#media-list" 
+                            hx-indicator="#media-list"
                             hx-push-url="true" 
+                            hx-on::after-request="console.log('Pagination by Htmx Request completed')"
                             class="btn btn-outline-info">
                             <div class="page-icon">&rsaquo;</div>
 
@@ -153,7 +169,9 @@
                                 hx-get="{{ base_url }}?{{ query_pagin_url }}&page={{ page_obj.paginator.num_pages}}"
                                 hx-swap="innerHTML"
                                 hx-target="#media-list"
+                                hx-indicator="#media-list"
                                 hx-push-url="true"
+                                hx-on::after-request="console.log('Pagination by Htmx Request completed')"
                                 class="btn btn-outline-info page-surround">
                                 {{ page_obj.paginator.num_pages }}
                             </a>
@@ -175,7 +193,9 @@
                                 hx-get="{{ base_url }}?{{ query_pagin_url }}&page={{ page_obj.number|add:6 }}"
                                 hx-swap="innerHTML" 
                                 hx-target="#media-list" 
+                                hx-indicator="#media-list"
                                 hx-push-url="true" 
+                                hx-on::after-request="console.log('Pagination by Htmx Request completed')"
                                 class="btn btn-outline-info">
                                 <div class="page-icon">&rsaquo;</div>
                             </a>
@@ -190,7 +210,9 @@
                                 hx-get="{{ base_url }}?{{ query_pagin_url }}&page={{ page_obj.paginator.num_pages}}"
                                 hx-swap="innerHTML"
                                 hx-target="#media-list"
+                                hx-indicator="#media-list"
                                 hx-push-url="true"
+                                hx-on::after-request="console.log('Pagination by Htmx Request completed')"
                                 class="btn btn-outline-info page-surround">
                                 {{ page_obj.paginator.num_pages }}
                             </a>
@@ -216,7 +238,9 @@
                             hx-trigger="change"
                             hx-swap="innerHTML"
                             hx-target="#media-list"
-                            hx-push-url="true">
+                            hx-indicator="#media-list"
+                            hx-push-url="true"
+                            hx-on::after-request="console.log('Pagination by Htmx Request completed')">
                             <option value="">page..</option>
                     
                             {% for num in page_obj.paginator.page_range %}

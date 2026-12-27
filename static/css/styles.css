@@ -254,6 +254,25 @@ Need to reorganize the name or call a parent custom class
 }
 
 
+/* ===== HTmx request result transition  ====== */
+#results, #media-list {
+    transition: opacity 0.75s ease-in, filter 0.75s ease; 
+}
+
+#results.htmx-request {
+    opacity: 0.05 ease; 
+    filter: grayscale(1);
+    pointer-events: none;
+    transition: opacity 0.75s ease-in filter 0.75s ease;
+}
+
+#media-list.htmx-request {
+    opacity: 0.05 ease; 
+    filter: grayscale(1);
+    pointer-events: none;
+    transition: opacity 0.75s ease-in filter 0.75s ease;
+}
+
 /* ============== media cards for grid list & carousel style ===================  */
 .media-card {
     position: relative;

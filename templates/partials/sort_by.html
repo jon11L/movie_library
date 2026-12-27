@@ -11,8 +11,11 @@
         hx-get="{{ base_url}}?{{ query_sort_url }}" 
         hx-trigger="change"
         hx-swap="innerHTML" 
-        hx-target="#media-list" 
-        hx-push-url="true">
+        hx-target="#media-list"
+        hx-indicator="#media-list"
+        hx-push-url="true"
+        hx-on::after-request="console.log('Order-by Htmx Request completed')">
+
 
         {% if sort_by %}
         {% for item, key in sort_by %}
