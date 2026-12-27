@@ -303,6 +303,22 @@ Need to reorganize the name or call a parent custom class
 }
 
 
+.media-info-logo i {
+    margin: 0.25rem 0rem auto 0.45rem; 
+    font-size:medium; 
+    color: antiquewhite;
+    transition: transform 0.1s ease-in;
+    border: 1px ridge rgba(245, 245, 245, 0);
+}
+
+.media-info-logo:hover i{
+    border: 1px ridge rgba(245, 245, 245, 0.736);
+    border-radius: 2em;
+    /* margin-left: 0.3rem; */
+    /* margin-top: 0.3rem; */
+    transform: scale(1.15);
+}
+
 
 /* Vote average/vote count on list media cards */
 .vote-average{
@@ -315,6 +331,43 @@ Need to reorganize the name or call a parent custom class
 
 .vote-average-inactive{
     color: rgba(132, 128, 128, 0.946);
+}
+
+.media-card .media-info {
+    position: absolute;
+    /* display: none; */
+    width: 100%;
+    top: 20%;
+    left: 0;
+    z-index: 50;
+    margin: auto;
+    opacity: 0;
+    visibility: hidden;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.5em;
+    /* background-color: rgba(10, 10, 10, 0); */
+    background-color: rgba(10, 10, 10, 0.94);
+    border: 1px solid black;
+    transition: opacity 0.35s ease-in 1.25s, visibility 0.35s linear 1.25s;
+}
+
+
+.media-info-content {
+    display: block;
+    text-align: left;
+    gap: 1rem;
+}
+
+.media-info p {
+    margin: 0;
+}
+
+.media-card:has(.media-info-logo:hover) .media-info {
+    /* display: block; */
+    visibility: visible;
+    opacity: 1;
+    /* background-color: rgba(10, 10, 10, 0.85); */
+    /* transition: opacity 0.5s ease-in 1s, visibility 1s; */
 }
 
 

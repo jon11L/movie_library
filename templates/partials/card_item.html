@@ -1,12 +1,17 @@
 {% load static %}
 
-    <div class="media-card">
+    <div class="media-card" aria-label="{{ item.media_type }} card">
 
         <div class="vote-button-list">
-            <small class="vote-average {% if not item.is_released %}vote-average-inactive{% endif %}" 
-                title="{{ item.vote_count }} votes">
-                {{ item.render_vote_average }}/10
-            </small>
+            
+            <div>
+                <span class="media-info-logo"><i class="fa fa-info-circle"></i></span>
+
+                <small class="vote-average {% if not item.is_released %}vote-average-inactive{% endif %}" 
+                    title="{{ item.vote_count }} votes">
+                    {{ item.render_vote_average }}/10
+                </small>
+            </div>
 
             <div>
                 <!-- Watchlist button feature -->
@@ -22,11 +27,44 @@
                     data-id="{{ item.id }}" data-title="{{ item.title|slice:':45'}}"
                     data-reviewed="{% if item.id in user_reviews %}true{% else %}false{% endif %}">
                     <i class="{% if item.id in user_reviews %}fas fa-star fa-lg{% else %}far fa-star fa-lg{% endif %}"
-                        aria-hidden="true" style="color: rgb(67, 156, 157);">
+                        aria-hidden="true" style="color: var(--border-color-gold);">
                     </i>
                 </button>
             </div>
         </div>
+
+
+        <!-- create a media info card section // display when hovering/clicking info-logo -->
+        <div class="media-info">
+            <div style="display: flex; gap: 0.5rem;">
+
+                <p style="font-size: 0.9rem; font-weight: bold; color: #54afe8b8; border: 1px solid #54afe8b8; border-radius: 100%; line-height: 1; padding: 0.25rem; max-height: fit-content;">
+                    {% if item.media_type == 'movie' %}M{% else %}Tv{% endif %}
+                </p>
+                <h6 style="text-align: center; margin-top: 0.25rem; color: rgb(232, 208, 153);">
+                    {{ item.title|truncatechars:50 }}
+                    <span style="margin-left: 4px; color: rgb(232, 208, 153); white-space: nowrap;">
+                        <small>({{ item.render_origin_country|truncatechars:8 }})</small>
+                        </span>
+                </h6>
+                <!-- <span style="color: aliceblue;">{{ item.media_type}}</span> -->
+            </div>
+
+            <div class="media-info-content card-content" aria-label="{{ item.title }} info">
+                <!-- <p>length: {{ item.render_length }}</p> -->
+                <p style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: rgba(209, 91, 91, 0.904);">{{ item.render_genres }}</p>
+
+                <div class="media-info-left">
+                    <p style="color: rgba(228, 125, 125, 0.904);"> release: {{ item.release_date }}</p>
+                </div>
+                <div class="media-info-right">
+                    <p style="color: rgba(224, 157, 157, 0.904);">status: {{ item.status }}</p>
+                    
+                    <p><small>{{ item.render_production|truncatechars:53 }}</small></p>
+                </div>
+            </div>
+        </div>
+
 
         <div class="poster-wrapper" title="{{ item.render_genre }}">
             {% if item.render_poster %}
@@ -36,7 +74,7 @@
             {% endif %}
         </div>
 
-        <div class="list-media-title">
+        <div class="list-media-title" aria-label="{{ item.title }} title">
             <a href="{% url 'media_library:detail' slug=item.slug %}" style="text-decoration: none;" title="{{ item.title }}">
                 <!-- How to fix title to one line only. and use 3dots if title longer? -->
                 <h6>{{item.title|truncatechars:29 }}</h6>
