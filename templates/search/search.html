@@ -17,12 +17,12 @@
             <main class="custom-col-9 main-wrapper">
 
                 <!------------------ Search Filter  form  ----------------->
-                {% include "search/filters_form.html" %}
+                {% include "search/filters_form.html" with results_id="results" %}
 
                 <br>
                 
                 <!------------- Result Query Result Found or no items found -------------->
-                <section id="search-results-section">
+                <section id="results">
 
                     <div style="text-align: center; align-items: center;">
                         <!-- click on search button in Navbar without search given // same with search filter button without any filter applied-->
@@ -50,15 +50,13 @@
                         <!-- ---- Sort-by selector ---- -->
                         {% include "partials/sort_by.html" %}
 
+                        <!-- filter form button clicked with filters no result -->
                         <!-- New combined results for Movies and Series. -->
                         <!-- that will handle from Navbar search and filtered queries -->
-                        {% if list_media %}
                         <div id="media-list">
                             {% include "partials/media_grid.html" %}
                         </div>
-                        {% endif %}
                         
-                        <!-- filter form button clicked with filters no result -->
                         {% elif query_params and not total_fount %}
                         <h3 style="color: red;">No result could be found based on your query</h3>        
                         <h6 style="color: darkred;"> please refine your filtering options</h6>
@@ -82,5 +80,6 @@
 
 <script src="{% static 'js/media_filter.js' %}"></script>
 <script src="{% static 'js/media_card_animation.js' %}"></script>
+
 
 {% endblock %}
