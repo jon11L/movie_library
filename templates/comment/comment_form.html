@@ -6,7 +6,7 @@
 
 <!---- Comment Form section ----->
 {% if form %}
-<form action="" id="comment-form" method="POST" style="margin-top: 10px;" label="">
+<form action="" id="comment-form" method="POST" aria-label="comment-form">
     {% csrf_token %}
     
     <div class="row" style="margin: auto; ">
@@ -20,4 +20,9 @@
         </button>
     </div>
 </form>
+{% else %}
+<div>
+    <h5>It looks like the comment form is missing.</h5>
+    <p>Please, try again later.</p>
+</div>
 {% endif %}

@@ -5,25 +5,22 @@
     
     <form action=""  method="PUT" id="edit-comment-form" style="margin-top: 10px;" label="">
         {% csrf_token %}
-        
-        <textarea name="body" style="background-color: black; color: whitesmoke; width: 100%; padding-left: 1rem; resize: none; padding-bottom: 1rem;">
+        <textarea name="body" style="background-color: black; color: whitesmoke; width: 100%; min-height: 100%; padding: 0.2rem 0.75rem; margin: auto; border-radius: 0.5em;">
             {{ comment.body|escapejs }}
         </textarea>
         
-        <div>
-            <div style="text-align: center;">
-                <button type="button" class="cancel-btn btn btn-sm btn-secondary" style="margin-top: 10px;">
-                    Cancel
-                </button>
-            
-                <button type="submit" 
-                    data-content-type = '{% if serie %}serie{% else %}movie{% endif %}'
-                    data-object-id = '{% if serie %}{{ serie.id }}{% elif movie %}{{ movie.id }}{% endif %}'
-                    class="btn btn-sm btn-secondary" 
-                    style="margin-top: 10px;">
-                    Confirm
-                </button>
-            </div>
+        <div style="text-align: center;">
+            <button type="button" class="cancel-btn btn btn-sm btn-secondary" style="margin: 10px;">
+                Cancel
+            </button>
+        
+            <button type="submit" 
+                data-content-type = '{% if serie %}serie{% else %}movie{% endif %}'
+                data-object-id = '{% if serie %}{{ serie.id }}{% elif movie %}{{ movie.id }}{% endif %}'
+                class="btn btn-sm btn-secondary" 
+                style="margin: 10px;">
+                Confirm
+            </button>
         </div>
     </form>
     

@@ -2,10 +2,11 @@
 <!-- Display the content of a comment. -->
 <!-- Use to list existing ones and to place a new one -->
 <div id="comment-{{ comment.pk }}" class="comment-block">
-    <div style="display: flex; justify-content: space-between; padding: 0.4rem 0 0.6rem 0; flex-wrap: wrap; background-color: #171623;; border-top-left-radius: 0.2em; border-top-right-radius: 0.2em;">
+
+    <div class="comment-block-header">
         <!-- Show user who posted the comment -->
         <div style="flex:0 0 42%;">
-            <div class="d-flex" style="margin-left: 1%;">
+            <div class="d-flex" style="margin-left: 1%; padding-left: 0.25rem;">
                 {% if comment.user.profile.profile_picture %}
                 <img src="{{ comment.user.profile.profile_picture.url }}" class="img-fluid rounded-circle" style="width: 2.5rem; height: 2.5rem;" alt="Profile photo">
                 {% else %}
@@ -34,7 +35,7 @@
     </div>
 
 
-    <div  class="comment-text" style="display: flex; flex-wrap: wrap; justify-content:space-between; padding: 0.4rem 0 1rem 0; background-color: #171623; border-bottom-left-radius: 0.2em; border-bottom-right-radius: 0.2em;">
+    <div  class="comment-text-buttons">
         <!-- Comment Body here -->
         <div class="comment-body">
             <p class="mb-1 mb-md-3">{{ comment.body|linebreaksbr }}</p>
@@ -47,25 +48,22 @@
         {% if comment.user.id == request.user.id %}
         <div class="comment-buttons">
             <!--  User can only Edit their Comment once -->
-            {% if comment.created_at|date:"Y-m-d H:i:s" == comment.updated_at|date:"Y-m-d H:i:s" %}
             <div class="edit-comment-button">
+                {% if comment.created_at|date:"Y-m-d H:i:s" == comment.updated_at|date:"Y-m-d H:i:s" %}
                 <button 
                     class="edit-comment-form-btn" 
                     data-comment-id="{{ comment.pk }}"
-                    data-comment-body="{{ comment.body }}"
-                    style="color: inherit; border: none; background: none; cursor: pointer;">
+                    data-comment-body="{{ comment.body }}">
                     <i class="fa fa-edit"></i>
                 </button>
-            </div>
-            {% else  %}
-            <div>
+                {% else  %}
                 <button 
-                    style="color: inherit; border: none; background: none; cursor:default;">
-                    <i class="fa fa-edit"></i>
+                class="edit-comment-form-btn disabled" 
+                style="color: gray; border: none; background: none; cursor:default;">
+                <i class="fa fa-edit"></i>
                 </button>
+                {% endif %}
             </div>
-            {% endif %}
-            <!-- <div id="delete-comment"> -->
             <div>
                 <button class="delete-comment-btn" 
                     data-comment-id="{{ comment.pk }}"
@@ -75,7 +73,6 @@
                     <i class="fa fa-trash"></i>
                 </button>
             </div>
-            <!-- Make a confirm modal selection before deleting comment-->
                 
         </div>
         {% endif %}

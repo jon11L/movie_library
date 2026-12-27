@@ -11,8 +11,17 @@ from media_library.models import Media
 class Comment(BaseModel):
     '''Comment model to store comments made by users on Media'''
     # if user deleted -> DO_NOTHING. Then need to set 'user-deleted' as name instead?
-    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='comments')
-    media = models.ForeignKey(Media, on_delete=models.CASCADE, null=False, blank=False, related_name='comments')
+    user = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, related_name="comments"
+    )
+    # one-to-many
+    media = models.ForeignKey(
+        Media,
+        on_delete=models.CASCADE,
+        null=False,
+        blank=False,
+        related_name="comments",
+    )
     body = models.TextField(blank=False, null=False)
 
     class Meta:
@@ -30,9 +39,13 @@ class Comment(BaseModel):
 
 
 class Like(BaseModel):
-    #need field: user who likes , user who's comment is being liked?
-    comment = models.ForeignKey(Comment, to_field='id', on_delete=models.CASCADE, related_name='likes')
-    user = models.ForeignKey(User, to_field='id', on_delete=models.CASCADE, related_name='comment_likes')
+    # need field: user who likes , user who's comment is being liked?
+    comment = models.ForeignKey(
+        Comment, to_field="id", on_delete=models.CASCADE, related_name="likes"
+    )
+    user = models.ForeignKey(
+        User, to_field="id", on_delete=models.CASCADE, related_name="comment_likes"
+    )
 
     class Meta:
         db_table = "comment_like"

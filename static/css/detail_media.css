@@ -870,24 +870,51 @@
 /* =================== Comment form / block entries ============================= */
 .comment-post-section, .comment-list-section {
     width: 96%;
-    /* max-width: clamp(900px, 100%); */
+    max-width: 900px;
     margin: auto;
 }
 
 .comment-form {
     background-color: black;
     color: white;
-    border: 1px solid darkgray;
+    border: 1px solid var(--border-color-red);
     padding: 10px;
     border-radius: 0.75em;
 }
 
+/* .comment-form.active {
+    border-color: yellow;
+} */
+
 .comment-block {
+    position: relative;
     width: 100%;
     max-width: 700px;
     margin: 0 auto 0.5em auto;
-    /* border: solid 4px rgb(21, 49, 49);  */
-    border-radius: 0.5em; 
+    /* padding-bottom: 0; */
+    /* border: solid 2px rgba(28, 137, 137, 0.487);  */
+    border: solid 1px var(--border-color-darkred); 
+    border-radius: 0.75em; 
+}
+
+.comment-block-header {
+    display: flex; 
+    justify-content: space-between; 
+    padding: 0.4rem 0 0.6rem 0; 
+    flex-wrap: wrap; 
+    background-color: #171623;; 
+    border-top-left-radius: 0.75em; 
+    border-top-right-radius: 0.75em;
+}
+
+.comment-text-buttons {
+    display: flex; 
+    flex-wrap: wrap; 
+    background-color: #171623; 
+    justify-content:space-between; 
+    padding: 0.4rem 0 0rem 0; 
+    border-bottom-left-radius: 0.75em; 
+    border-bottom-right-radius: 0.75em;
 }
 
 .comment-body {
@@ -895,30 +922,59 @@
     margin: auto;
     word-break:break-all;
     text-align: left; 
-    padding-left: 1rem; 
+    padding: 0 0.75rem 0.5rem 0.5rem; 
+    /* padding-bottom: 0.5rem;  */
     color: antiquewhite;
 }
 
 .comment-buttons{
+    position:absolute;
     display: flex;
     gap: 0.5rem;
     margin-top: auto; 
+    /* margin-left: auto;  */
     padding: 0.25rem;
-    margin-left: auto; 
     min-width: 3.25rem;
+    bottom: 0;
+    right: 0;
     justify-content: right;
     border: solid 1px lightgrey;
-    border-radius: 0.25em;
+    border-radius: 0.5em;
     border-bottom: none; 
     border-right: none;
+    color: lightblue;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
 }
 
-.edit-comment-button i, .delete-comment-btn i {
+.comment-buttons.disabled{
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+}
+
+/* .edit-comment-button i, .delete-comment-btn i {
     color: lightgray;
+} */
+
+
+.edit-comment-form-btn {
+    color: lightblue;
+    border: none; 
+    background: none; 
+    cursor: pointer;
+}
+
+.edit-comment-form-btn.disabled {
+    color: gray;
+    pointer-events: none;
+    cursor: default;
+
 }
 
 .edit-comment-button i:hover, .delete-comment-btn i:hover {
     transform: scale(1.2);
+    color: antiquewhite;
 }
 
 

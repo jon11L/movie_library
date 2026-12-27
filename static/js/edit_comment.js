@@ -5,8 +5,8 @@ function editComment() {
 
     function closeAllEdits() {
         // Prevent from opening several edit comment form, Ensure one Edit form at a time 
+        document.querySelectorAll('.comment-buttons').forEach(div => div.classList.remove('disabled'));
         document.querySelectorAll('.edit-comment-block').forEach(div => div.style.display = 'none');
-        document.querySelectorAll('.comment-buttons').forEach(div => div.style.display = 'flex');
         document.querySelectorAll('.comment-body').forEach(div => div.style.display = 'block');
     }
     
@@ -56,41 +56,30 @@ function editComment() {
 
             // Get the whole comment block from where the edit-btn was clicked
             const commentBlock = document.getElementById(`comment-${commentId}`);
+            const createdAt = commentBlock.querySelector('.created-at')
 
             console.log(`edit feature for comment ${commentId} opened.`)
-            console.log(`original body-text: ${originalBody}`);
-
-            const createdAt = commentBlock.querySelector('.created-at')
+            // console.log(`original body-text: ${originalBody}`);
 
             // Remove any other Edit and delete button while on editing mode.
             closeAllEdits();
 
             //  Show edit form and hide original text & buttons 
             commentBlock.querySelector('.comment-body').style.display = 'none';
-            document.querySelectorAll('.comment-buttons').forEach(div => div.style.display = 'none');
             commentBlock.querySelector('.edit-comment-block').style.display = 'block';
-            
+            document.querySelectorAll('.comment-buttons').forEach(div => div.classList.add('disabled'));
+
             // Get the textarea and set its value to the original text of the comment
             const textarea = commentBlock.querySelector('textarea[name="body"]');
             textarea.value = originalBody;
             
             // Cancel button on edit comments / return to origin DOM.
             const cancelButton = commentBlock.querySelector('.cancel-btn');
-            // cancelButtons.forEach(button => {
-                // cancelButton.addEventListener('click', function() {
-                cancelButton.onclick = function() {
-                // button.addEventListener('click', function() {
-                    closeAllEdits();
-                    textarea.value = originalBody;
-
-                    // if (editBtn.dataset.bound === 'true') {
-                    //     console.log("editbutton Bound needs to be removed");
-                    //     editBtn.dataset.bound = 'false';
-                    //     console.log("removing the bound");
-                    // }
-
-                    console.log('User canceled the comment editing.');
-                };
+            cancelButton.onclick = function() {
+                closeAllEdits();
+                textarea.value = originalBody;
+                console.log('User canceled the comment editing.');
+            };
 
             const submitButton = commentBlock.querySelector('button[type="submit"]');
             // Check if submitButton was already having and listener handler. 
@@ -122,7 +111,6 @@ function editComment() {
                         headers: {
                         'X-CSRFToken': getCSRFToken() // CSRF for Django
                         },
-                        // need to figure out what to pass here..
                         body: JSON.stringify({body: new_body})
                     }) 
 
@@ -137,15 +125,12 @@ function editComment() {
                     //  if return is successful then update the DOM. 
                     .then(data => {
                         if (data.success) {
-                            // Update the comment body in the DOM
+                            // Update the comment body in the DOM with the new content
                             if (commentBlock) {
                                 const commentBody = commentBlock.querySelector('.comment-body');
                                 commentBody.innerHTML = `<p>${new_body}</p>`; // Update the comment body
                                 closeAllEdits();
-
-                                // hide the edit button and display'edited'
-                                // selectEdit.style.display = "none";
-                                editBtn.style.display = "none"; // hide the current edit button that was triggered
+                                editBtn.classList.add('disabled') // disable the current edit button
 
                                 createdAt.insertAdjacentHTML("afterbegin" ,`
                                 <p style="margin-right: 8px;">(Edited) </p>
