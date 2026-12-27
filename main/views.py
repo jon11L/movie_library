@@ -119,15 +119,16 @@ def home(request):
                 .prefetch_related("genres",)
             )
 
-            random_movies = (
+            random_pick = (
                 Media.objects.filter(
-                    media_type="movie",
-                    movie__length__gte=45,
+                    # media_type="movie",
+                    # movie__length__gte=45,
                     release_date__lte=tomorrow,
                 )
                 .only(*MEDIA_FIELDS)
                 .exclude(is_active=False)
-                .order_by("?")[:12]
+                .exclude(movie__length__lt=45)
+                .order_by("?")[:20]
                 .prefetch_related(
                     "genres",
                 )
@@ -152,14 +153,6 @@ def home(request):
                 .prefetch_related("genres",)
             )
 
-            # Perhaps remove later and create a one Random pick media sample
-            random_series = (
-                Media.objects.filter(media_type="serie", release_date__lte=tomorrow)
-                .only(*MEDIA_FIELDS)
-                .order_by("?")[:12]
-                .prefetch_related("genres",)
-            )
-
             shared = {
                 # display the amount of Movies & Series available from the database
                 "series_count": Media.objects.filter(media_type='serie').count(),
@@ -167,10 +160,9 @@ def home(request):
                 # different media samples to display on the homepage
                 "recent_movies": recent_movies,
                 "movies_coming_soon": upcoming_movies,
-                "random_movies": random_movies,
                 "returning_series": ongoing_series,
                 "new_series": new_series,
-                "random_series": random_series,
+                "random_pick": random_pick,
             }
 
             cache.set(key='home_samples_media', value=shared, timeout=1200)
@@ -271,10 +263,9 @@ def home(request):
             list_sample = [
                 cache.get("home_samples_media")['recent_movies'],
                 cache.get("home_samples_media")['movies_coming_soon'],
-                cache.get("home_samples_media")['random_movies'],
                 cache.get("home_samples_media")['returning_series'],
                 cache.get("home_samples_media")['new_series'],
-                cache.get("home_samples_media")['random_series'],
+                cache.get("home_samples_media")['random_pick'],
             ]
 
             # Collect the media ids to check if user has watchlist or reviews
