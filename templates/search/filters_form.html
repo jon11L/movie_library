@@ -10,8 +10,19 @@
         <!------------------ Search Filter  form  ----------------->
         <div class="card-body mt-1 px-2" style="align-items: center; text-align: center;">
 
-            <form method="get" action="">
+            <form id="filter-form" method="get" action=""
+                {% if results_id %}
+                hx-get="{{ request.path }}"
+                hx-target="#{{ results_id }}"
+                hx-select="#{{ results_id }}"
+                hx-swap="outerHTML settle:250ms"
+                hx-push-url="true"
+                hx-include="#order-by"
+                hx-indicator="#{{ results_id }}"
+                hx-on::after-request="console.log('filtered Htmx Request completed')"
+                {% endif %}>
                 <!-- {% csrf_token %} -->
+                
                 <div class="d-flex"
                     style="flex-direction:row; flex-wrap: wrap; justify-content: center; gap: 1rem">
 
@@ -34,7 +45,7 @@
                             {{ filter.form.title }}
                         </div>
 
-                        <div class="d-block mt-3 mt-lg-0 " style="flex-wrap: wrap; align-items: center;">
+                        <div class="d-block mt-3 mt-lg-0 " style="flex-wrap: wrap; align-items: center; min-width: 140px; max-width: 165px; text-align: center;">
                             <div class="form-group mb-2" style="min-width: 140px; max-width: 165px; text-align: center;">
                                 <label for="vote_average_from"><strong>Min Rating:</strong></label>
                                 {{ filter.form.vote_average_gte }}

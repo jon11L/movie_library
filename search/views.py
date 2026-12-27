@@ -272,9 +272,19 @@ def search(request):
                 }
             )
 
+    # Check the type of HTMX request to determine if it's a filter update
+    is_htmx = request.headers.get('HX-Request') == 'true'
+    is_filter_htmx_request = request.headers.get('HX-Target') == 'results'
+
+    if is_filter_htmx_request:
+        print("HTMX filter request detected, hx-target='results'")
+
     # If user select a sort-by or page parameter, create a request with HTMX to update only the media list without reloading the page
-    if request.headers.get('HX-request'):
+    if is_htmx and not is_filter_htmx_request:
         print("\n -- HTMX request detected - returning partial list --")
+        print(f"-- HTMX request headers: {request.headers}\n")
+        print(f"-- HTMX request GET parameters: {request.GET}\n")
         return render(request, 'partials/media_grid.html', context=context)
 
+    print(f"render full page load")
     return render(request, 'search/search.html', context=context)
