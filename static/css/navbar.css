@@ -7,7 +7,7 @@
     z-index: 1030; /* to prevent the navbar getting covered up by other content */
     display: flex;
     align-items: center;
-    border-bottom: 0.1rem solid rgb(234, 188, 53, 0.4);
+    border-bottom: 2px solid var(--border-color-darkred);
 }
 
 .navbar-spacer {
@@ -263,7 +263,7 @@
 
     .navbar-search {
         min-width: 180px;
-        width: 200px;
+        width: 180px;
         margin-right: 0;
     }
 
@@ -303,8 +303,8 @@
         gap: 3rem;
     }
     .navbar-search {
-        min-width: 250px;
-        max-width: 280px;
+        min-width: 240px;
+        max-width: 260px;
         margin-left: 1.5rem;
         
     }

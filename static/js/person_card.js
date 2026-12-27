@@ -73,12 +73,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // 5. DISPLAY PREVIEW
     function showPreview(trigger,  interaction = 'hover') {
         console.log('Show preview of a person.')
+        currentTrigger = trigger; // Remember which person is currently displayed
         clearTimers();
         preview.classList.add('fade-in');
-
-        // Remember which person is currently displayed
-        currentTrigger = trigger;
-
         preview.classList.remove('is-hovered', 'is-pinned', 'fade-out');
 
         // Add the appropriate state
@@ -107,7 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function hidePreview(timer=400) {
         // clearTimeout(showTimer);
         clearTimers();
-        console.log('hiding the person preview.')
+        // console.log('hiding the person preview.')
         // preview.classList.remove('fade-in');
 
         preview.classList.add('fade-out');
@@ -123,7 +120,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function scheduleHide() {
         // leaves its trigger or the preview itself.
-        // Don't close a pinned card just because the pointer
         // clearTimeout(hideTimer);
         if (isPinned) return;
         preview.classList.remove('fade-in');
@@ -144,8 +140,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Don't replace a card that has been pinned by clicking
                 if (preview.classList.contains('is-pinned')) return;
                 clearTimers();
-
-                // Wait 500ms before showing the preview
+                // delay before showing the preview
                 showTimer = setTimeout(() => {
                     showPreview(trigger, 'hover');
                 }, 750);
@@ -180,11 +175,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // 8. CLICK / TOUCH INTERACTION
     triggers.forEach(trigger => {
         trigger.addEventListener('click', (event) => {
-
             // On desktop, allow normal hover behaviour.
             // Click is used to pin the card.
             event.preventDefault();
-
             // Clicking the currently displayed person toggles the card closed
             if (
                 currentTrigger === trigger &&
@@ -195,11 +188,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 hidePreview(150);
                 return;
             }
-
             // Display and pin the selected person's card
             showPreview(trigger, 'click');
         });
-
     });
 
 

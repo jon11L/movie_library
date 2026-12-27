@@ -8,8 +8,8 @@ from media_library.models import Media
 # Create your models here.
 
 class Review(BaseModel):
-
     """Records that a user has watched or is watching a piece of media."""
+    
     STATUS_WATCHING = 'watching'
     STATUS_COMPLETED = 'completed'
     STATUS_DROPPED = 'dropped'

@@ -11,7 +11,7 @@ from core.models import BaseModel
 class Person(BaseModel):
     ''' Represent a person's instance appearing in any Media <br><br>
     
-    - This model inherits from 
+    - This model inherits from BaseModel
         Link representation through reverse accessor eg:
         - person.MediaCredit.media.all()
         - person.SeasonCredit.media.all()
@@ -46,6 +46,7 @@ class Person(BaseModel):
     birth_place = models.CharField(max_length=255, blank=True, null=True)
     popularity = models.FloatField(null=True, blank=True)
     details_fetched = models.BooleanField(default=False, null=True)
+    # known_for_department = models.CharField(max_length=255, blank=True, null=True)
     # Use to check if person instance an a detail api done to fill their data.
 
     class Meta:
@@ -84,21 +85,3 @@ class Person(BaseModel):
             country = parts[-1].strip()  # Get the last part and strip whitespace
             return country if country else ""
         return ""
-
-# extra images are set as so in TMDB persons' images :
-#   "images": {
-# "profiles": [
-#   {
-# "aspect_ratio": 0.667,
-# "height": 721,
-# "iso_3166_1": null,
-# "iso_639_1": null,
-# "file_path": "/ajNaPmXVVMJFg9GWmu6MJzTaXdV.jpg",
-# "vote_average": 4.976,
-# "vote_count": 121,
-# "width": 481
-#   },
-
-
-
-

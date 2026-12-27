@@ -50,12 +50,12 @@
 				
 				<hr class="divider" style="margin: 0.5rem 0;">
 				
-				{% with url_name=request.resolver_match.url_name path=request.path %}
+				{% with view_name=request.resolver_match.view_name %}
 
 				<li class="nav-item">
 					{% if request.user.is_authenticated %}
-					<a class="nav-link {% if url_name == 'list_view' %}active{% endif %} watchlist-link"
-						{% if url_name == 'list_view' %}aria-current="page"{% endif %}
+					<a class="nav-link {% if view_name == 'watchlist:list_view' %}active{% endif %} watchlist-link"
+						{% if view_name == 'watchlist:list_view' %}aria-current="page"{% endif %}
 					href="{% url 'watchlist:list_view' request.user.pk %}">
 						<h5 class="link-btn ">My Watchlist</h5>
 					</a>
