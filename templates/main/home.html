@@ -14,9 +14,8 @@
         <aside class="custom-col-1-5 l-side-wrapper">
                 
             <div class="side-publicity">
-                <div class="list_advert">
+                <!-- <div class="list_advert">
 
-                    <!-- <h5 style="color: rgb(99, 192, 161); text-align: center;">Adds:</h5> -->
                     <div class="card-advert">
                         <div class="inner-card-advert">
                             <p>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Iste
@@ -33,7 +32,7 @@
                             <p>Lorem, ipsum dolor sit amet consectetur adipisicing elit.</p>
                         </div>
                     </div>
-                </div>
+                </div> -->
             
             </div>
         </aside>
@@ -111,7 +110,6 @@
                             <!-- Dots to track where in the carousel -->
                             <div class="carousel-dots"></div>
 
-
                             <!-- </div> -->
                         </div>
                         {% endif %}
@@ -126,7 +124,6 @@
                             </div>
                             <!-- <div class="row" style="padding: 0 1.5%;"> -->
                                 <div class="carousel-scroll-wrapper">
-
                                     <button class="carousel-arrow carousel-arrow--left" onclick="previousItems(this.nextElementSibling, 383)" aria-label="Scroll left">
                                         <span>&#8249;</span>
                                     </button>
@@ -149,7 +146,7 @@
 
                         <!----- Displaying Some content from the user's watchlist ------->
                         {% if discover_media %}
-                        <div class="media-sample-row d-block d-lg-none">
+                        <div class="media-sample-row d-block" aria-label="bookmarked sample">
                             <div class="banderol">
                                 <h3>
                                     Others wants to watch.
@@ -188,19 +185,15 @@
                             </div>
 
                             <!-- <div class="row" style="padding: 0 1.5%;"> -->
-
                                 <div class="carousel-scroll-wrapper">
-
                                     <button class="carousel-arrow carousel-arrow--left" onclick="previousItems(this.nextElementSibling, 383)" aria-label="Scroll left">
                                         <span>&#8249;</span>
                                     </button>
-
-                                        <div class="carousel-card">
-                                            {% for item in watchlist_media %}
-                                            {% include "partials/card_item.html" %}
-                                            {% endfor %}
-                                        </div>
-                                
+                                    <div class="carousel-card">
+                                        {% for item in watchlist_media %}
+                                        {% include "partials/card_item.html" %}
+                                        {% endfor %}
+                                    </div>
                                     <button class="carousel-arrow carousel-arrow--right" onclick="nextItems(this.previousElementSibling, 383)" aria-label="Scroll right">
                                         <span>&#8250;</span>
                                     </button>
@@ -278,27 +271,26 @@
                         {% endif %}
 
                         <!------ Displaying Randmom pick  --------->
-                        {% if random_movies or random_series %}
+                        {% if random_pick %}
                         <div class="media-sample-row" aria-label="Random picks">
 
                             <div class="banderol">
                                 <h3>Random Pick</h3>
                             </div>
 
-                            {% if random_movies %}
-                            <div style="margin: 0.5rem 0 0.1rem 0; text-align: center;">
+                            <!-- <div style="margin: 0.5rem 0 0.1rem 0; text-align: center;">
                                 <h4 style="margin: 0.25rem 0 0 0;">Movies</h4>
                                 <div style="width: 80%; margin: auto;">
                                     <hr style="color: gray; margin: 0;">
                                 </div>
-                            </div>
+                            </div> -->
 
                             <div class="carousel-scroll-wrapper">
                                 <button class="carousel-arrow carousel-arrow--left" onclick="previousItems(this.nextElementSibling, 383)" aria-label="Scroll left">
                                     <span>&#8249;</span>
                                 </button>
                                 <div class="carousel-card">
-                                    {% for item in random_movies %}
+                                    {% for item in random_pick %}
                                         {% include "partials/card_item.html" %}
                                     {% endfor %}
                                 </div>
@@ -306,37 +298,7 @@
                                     <span>&#8250;</span>
                                 </button>
                             </div>
-                            {% endif %}
 
-                            <!-- displaying Random pick series -->
-                            {% if random_series %}
-                            <div style="margin: 0.5rem 0 0.1rem 0; text-align: center;">
-                                <h4 style="margin: 0.25rem 0 0 0;">Series</h4>
-                                <div style="width: 80%; margin: auto;">
-                                    <hr style="color: gray; margin: 0;">
-                                </div>
-                            </div>
-                            
-                            <div class="carousel-scroll-wrapper" id="carousel-random-serie">
-                                <button class="carousel-arrow carousel-arrow--left" onclick="previousItems(this.nextElementSibling, 383)" aria-label="Scroll left">
-                                    <span>&#8249;</span>
-                                </button>
-
-                                <ul class="carousel-card">
-                                    {% for item in random_series %}
-                                        {% include "partials/card_item.html" %}
-                                    {% endfor %}
-                                </ul>
-
-                                <button class="carousel-arrow carousel-arrow--right" onclick="nextItems(this.previousElementSibling, 383)" aria-label="Scroll right">
-                                    <span>&#8250;</span>
-                                </button>
-                            </div>
-
-                            <!-- Dots to track where in the carousel -->
-                            <div class="carousel-dots" id="dot-random-serie"></div>
-
-                            {% endif %}
 
                         </div>
                         {% endif %}
@@ -351,7 +313,6 @@
                     </section>
                 </div>
             </div>
-            <div style="padding-bottom: 0%;"></div>
 
         </main>
 
@@ -383,7 +344,7 @@
                         </strong>
                     </div>
 
-                    <div style="padding-top: 50%; margin: auto;">
+                    <!-- <div style="padding-top: 50%; margin: auto;">
                         <h5 style="color: rgb(224, 185, 57); text-align: center; width: 97%; margin: auto;">
                             Others saved in their watchlist:</h5>
                         {% for item in discover_media|slice:'0:3' %}
@@ -397,7 +358,7 @@
                             </a>
                         </div>
                         {% endfor %}
-                    </div>
+                    </div> -->
                 </div>
             </div>
         </aside>
