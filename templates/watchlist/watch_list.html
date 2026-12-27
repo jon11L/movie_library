@@ -26,43 +26,49 @@
                 </div>
                 
                 <!------------------ Search Filter  form  ----------------->
-                {% include "search/filters_form.html" %}
+                {% include "search/filters_form.html" with results_id="results" %}
 
                 <br>
-                {% if list_media %}
-
-                <div class="watchlist-count-sort">
-
-                    <div class="d-flex count-watchlist">
-                        <h5 class=""><strong>{{ total_count }}</strong> items in total</h5>
-                    
-                        {% if filtered_count %}
-                        <h5 class=""><strong>{{ filtered_count }}</strong> with these filters.</h5>
-                        {% endif %}
-                    </div>
-
-                    <div style="min-width: max-content; margin: 0; padding: 0; align-self: self-end;">
-                        <!-- Sort-by selector -->
-                        {% include "partials/sort_by.html" %}
-                    </div>
-                </div>
-
-                <div id="media-list">
-                        {% include "partials/media_grid.html" %}
-                </div>
                 
-                {% else %}
+                <section id="results">
 
-                <div style="padding-top: 5%;"></div>
-                <h3 style="text-align: center; color: bisque; margin: auto;">
-                    {% if request.GET %}
-                    No media in your watchlist matches your filters...
+                    {% if list_media %}
+    
+                    <div class="watchlist-count-sort">
+    
+                        <div class="d-flex count-watchlist">
+                            <h5 class=""><strong>{{ total_count }}</strong> items in total</h5>
+                        
+                            {% if filtered_count %}
+                            <h5 class=""><strong>{{ filtered_count }}</strong> with these filters.</h5>
+                            {% endif %}
+                        </div>
+    
+                        <div style="min-width: max-content; margin: 0; padding: 0; align-self: self-end;">
+                            <!-- Sort-by selector -->
+                            {% include "partials/sort_by.html" %}
+                        </div>
+                    </div>
+    
+                    <div id="media-list">
+                            {% include "partials/media_grid.html" %}
+                    </div>
+                    
                     {% else %}
-                    No Media saved yet...
+    
+                    <div style="padding-top: 5%;"></div>
+                    <h3 style="text-align: center; color: bisque; margin: auto;">
+                        {% if request.GET %}
+                        <!-- user has sent a filter request but nothing found -->
+                        No media in your watchlist matches your filters...
+                        {% else %}
+                        No Media saved yet...
+                        {% endif %}
+                    </h3>
+                    <div style="padding-top: 5%;"></div>
                     {% endif %}
-                </h3>
-                <div style="padding-top: 5%;"></div>
-                {% endif %}
+                </section>
+
 
             </main>
             
