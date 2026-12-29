@@ -3,6 +3,9 @@
 
 {% block content %}
 
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/media_grid.css' %}">
+{% endblock %}
 
     <div class="custom-wide">
         <div class="row">
@@ -40,7 +43,10 @@
                             <h5 class=""><strong>{{ total_count }}</strong> items in total</h5>
                         
                             {% if filtered_count %}
-                            <h5 class=""><strong>{{ filtered_count }}</strong> with these filters.</h5>
+                            <div class="text-results">
+
+                                <h5 class=""><strong>{{ filtered_count }}</strong> with these filters.</h5>
+                            </div>
                             {% endif %}
                         </div>
     
@@ -57,14 +63,17 @@
                     {% else %}
     
                     <div style="padding-top: 5%;"></div>
-                    <h3 style="text-align: center; color: bisque; margin: auto;">
-                        {% if request.GET %}
-                        <!-- user has sent a filter request but nothing found -->
-                        No media in your watchlist matches your filters...
-                        {% else %}
-                        No Media saved yet...
-                        {% endif %}
-                    </h3>
+                    <div class="text-results">
+                        <h3 style="text-align: center; color: bisque; margin: auto;">
+                            {% if request.GET %}
+                            <!-- user has sent a filter request but nothing found -->
+                            No media in your watchlist matches your filters...
+                            {% else %}
+                            No Media saved yet...
+                            {% endif %}
+                        </h3>
+
+                    </div>
                     <div style="padding-top: 5%;"></div>
                     {% endif %}
                 </section>

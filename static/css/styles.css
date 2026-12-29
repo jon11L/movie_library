@@ -253,31 +253,93 @@ Need to reorganize the name or call a parent custom class
     /* background-color: inherit; */
 }
 
+.text-results {
+    position: relative;
+    width: fit-content;
+    margin: auto;
+}
 
 /* ===== HTmx request result transition  ====== */
-#results, #media-list {
-    transition: opacity 0.75s ease-in, filter 0.75s ease; 
-}
-
-#results.htmx-request {
-    opacity: 0.05 ease; 
+#results.htmx-request #order-by {
+    opacity: 0.3; 
     filter: grayscale(1);
     pointer-events: none;
-    transition: opacity 0.75s ease-in filter 0.75s ease;
+    transition: opacity 1s, filter 0.75s ease;
 }
 
-#media-list.htmx-request {
-    opacity: 0.05 ease; 
-    filter: grayscale(1);
+#results.htmx-request .text-results h3,
+#results.htmx-request .text-results h5
+{
+    /* opacity: 0.2;  */
+    color: transparent !important;
     pointer-events: none;
-    transition: opacity 0.75s ease-in filter 0.75s ease;
+    width: fit-content;
+    margin-inline: auto;
+    transition: opacity 0.5s;
+    background: linear-gradient(90deg, #2a2a30 25%, #3a3a42 50%, #2a2a30 75%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    background-size: 200% 100%;
+    animation: shimmer 1.2s infinite linear;
 }
+
+#results.htmx-request { pointer-events: none; }
+#media-list.htmx-request { pointer-events: none; }
+
+/* Dark shimmer overlay on every card, invisible until loading */
+.media-grid .media-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 0.7em; /* same as the poster */
+    background: linear-gradient(90deg, #2a2a30 25%, #3a3a42 50%, #2a2a30 75%);
+    background-size: 200% 100%;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 5;
+    transition: opacity 0.5s ease-in; /* the fade to dark */
+}
+
+#results.htmx-request .media-grid .media-card::after {
+    opacity: 1;
+    animation: shimmer 1.2s infinite linear;
+}
+
+#media-list.htmx-request .media-grid .media-card::after {
+    opacity: 1;
+    animation: shimmer 1.2s infinite linear;
+}
+
+.media-skeleton {
+    display: none;
+    margin-top: 3.5rem;
+}
+
+.order-skeleton {
+    display: none;
+}
+
+/* Target direct sibling of results -- only on first load */
+#results:not(:has(#media-list)).htmx-request + .media-skeleton { display: flex; }
+
+.skeleton-card {
+    border-radius: 0.75em;
+    background: linear-gradient(90deg, #2a2a30 25%, #3a3a42 50%, #2a2a30 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.2s infinite linear;
+}
+
+@keyframes shimmer {
+    from { background-position: 200% 0; }
+    to   { background-position: -200% 0; }
+}
+
 
 /* ============== media cards for grid list & carousel style ===================  */
 .media-card {
     position: relative;
     margin: 0.5rem 0;
-    border-radius: 0.25em;
+    border-radius: 0.75em;
     padding: 0;
     aspect-ratio: 2/3;
 }
@@ -287,13 +349,12 @@ Need to reorganize the name or call a parent custom class
     display: flex;
     width: 100%;
     justify-content: space-between;
-    /* background-color:  rgba(10, 10, 20, 0.100);  */
-    border-top-left-radius: 0.25em; 
-    border-top-right-radius: 0.25em;
+    border-top-left-radius: 0.75em; 
+    border-top-right-radius: 0.75em;
     align-items: center;
     z-index: 0;
     position: absolute;
-    opacity: 0.15;
+    opacity: 0.1;
     transition: background-image 0.8s ease-in, opacity 0.8s ease-in;
 }
 
@@ -314,7 +375,6 @@ Need to reorganize the name or call a parent custom class
         rgba(10, 10, 10, 0.3) 75%,
         rgba(10, 10, 10, 0.6) 80%,
         rgba(10, 10, 10, 0.8) 85%,
-        /* rgba(10, 10, 10, 0.8) 90%, */
         rgba(10, 10, 10, 0.9) 95%,
         rgba(10, 10, 10, 0.95) 100%
     );
@@ -330,11 +390,10 @@ Need to reorganize the name or call a parent custom class
     border: 1px ridge rgba(245, 245, 245, 0);
 }
 
-.media-info-logo:hover i{
+.media-info-logo:hover i {
     border: 1px ridge rgba(245, 245, 245, 0.736);
     border-radius: 2em;
-    /* margin-left: 0.3rem; */
-    /* margin-top: 0.3rem; */
+
     transform: scale(1.15);
 }
 
@@ -367,7 +426,7 @@ Need to reorganize the name or call a parent custom class
     /* background-color: rgba(10, 10, 10, 0); */
     background-color: rgba(10, 10, 10, 0.94);
     border: 1px solid black;
-    transition: opacity 0.35s ease-in 1.25s, visibility 0.35s linear 1.25s;
+    transition: opacity 0.35s ease-in 1s, visibility 0.35s linear 1s;
 }
 
 
@@ -398,11 +457,8 @@ Need to reorganize the name or call a parent custom class
     border-radius: 0.25em;
     background-color: rgba(239, 233, 233, 0.1);
     transition: transform 0.5s ease-in, background-color 1s ease-in;
-    /* transform:translateY(25%) */
 }
 
-/* .media-card .watchlist-button {
-} */
 
 .watchlist-button:hover {
     transform: scale(1.15);   
@@ -447,43 +503,48 @@ Need to reorganize the name or call a parent custom class
     position: relative;
     z-index: -1;
     margin-top:0rem;
-    height: 100%;
-    border-radius: 0.5em; 
+    /* height: 100%; */
+    border-radius: 0.75em; 
     align-items: center;
     justify-content: center;
     width: 100%;
-    object-fit: cover;
-    transition: box-shadow 0.4s ease-in;
-}
-
-.poster-wrapper img {
-    max-width: 100%;
-    height: auto;
-    border-radius: 1em;    
-    aspect-ratio: 2/3;
-    object-fit: cover;
-    position: relative;
-}
-
-.media-card.is-hovered .poster-wrapper{
-    box-shadow: 0.3rem 0.3rem 0.4rem rgba(4, 100, 100, 0.75), -0.3rem -0.3rem 0.3rem wheat;
-    transition: box-shadow 0.75s ease-in-out;
-    /* transition-delay: 0.1s; */
-}
-
-.poster-wrapper {
-    /* width: 200px;
-    max-width: 200px; */
     width: fit-content;
     max-width: fit-content;
     height: fit-content;
     max-height: fit-content;
     overflow: hidden;
+    object-fit: cover;
+    /* animation on loading */
+    background: linear-gradient(90deg, #2a2a30 25%, #3a3a42 50%, #2a2a30 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.2s infinite linear;
+    transition: box-shadow 0.4s ease-in;
 }
 
-.media-card img {
-    transition: transform 0.3s ease-in-out;
+
+.poster-wrapper img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.78em;    
+    aspect-ratio: 2/3;
+    object-fit: cover;
+    position: relative;
+    opacity: 0; 
+    transition: opacity 0.4s, transform 0.3s ease-in-out;
 }
+
+.poster-wrapper img.loaded { 
+    opacity: 1;
+    transition: opacity 0.8s, transform 0.3s ease-in-out;
+}
+
+
+.media-card.is-hovered .poster-wrapper {
+    box-shadow: 0.3rem 0.3rem 0.4rem rgba(4, 100, 100, 0.75), -0.3rem -0.3rem 0.3rem wheat;
+    transition: box-shadow 0.75s ease-in-out;
+    /* transition-delay: 0.1s; */
+}
+
 
 .media-card:hover img {
     transform: scale(1.04);
@@ -498,7 +559,9 @@ Need to reorganize the name or call a parent custom class
     padding: 0;
     position: absolute;
     /* z-index: 0; */
-    border-radius: 0.25em;
+    border-bottom-left-radius: 0.75em;
+    border-bottom-right-radius: 0.75em;
+    /* border-radius: 0.25em; */
     transition: transform 0.40s ease-out;
     /* transition: background-image 0.9s ease-in; */
 }
@@ -508,15 +571,17 @@ Need to reorganize the name or call a parent custom class
     background-image: linear-gradient(
         to bottom,
         transparent 0%,
+        rgba(10, 10, 10, 0.05) 10%,
         rgba(10, 10, 10, 0.15) 20%,
         rgba(10, 10, 10, 0.2) 30%,
+        rgba(10, 10, 10, 0.25) 35%,
         rgba(10, 10, 10, 0.3) 40%,
         rgba(10, 10, 10, 0.4) 50%,
         rgba(10, 10, 10, 0.5) 60%,
         rgba(10, 10, 10, 0.6) 70%,
-        rgba(10, 10, 10, 0.8) 80%,
+        /* rgba(10, 10, 10, 0.8) 80%, */
         rgba(10, 10, 10, 0.5) 95%,
-        rgba(10, 10, 10, 0.85) 100%
+        rgba(10, 10, 10, 0.5) 100%
     );
 }
 
@@ -531,10 +596,12 @@ Need to reorganize the name or call a parent custom class
 .list-media-title h6 {
     display: flex;
     width: 100%;
-    margin: 0;
-    padding: 0.2rem 0 0.1rem 0.2rem;
+    margin: 0 0 0 0;
+    padding: 0.2rem 0 0.1rem 0.3rem;
     border-radius: 0.25em;
-    background-color: rgba(10, 10, 10, 0.25);
+    border-bottom-left-radius: 0.75em;
+    border-bottom-right-radius: 0.75em;
+    /* background-color: rgba(10, 10, 10, 0.25); */
     color: rgb(224, 185, 57);
     align-items: center;
     font-weight: 550;
@@ -549,9 +616,9 @@ Need to reorganize the name or call a parent custom class
 
 .media-card:hover .list-media-title h6 {
     /* font-weight: 550; */
-    font-size: 96%;
-    background-color: rgba(10, 10, 10, 0.8);
-    transition: font-size 0.5s ease-in;
+    font-size: 97%;
+    background-color: rgba(10, 10, 10, 0.4);
+    transition: font-size 0.4s ease-in;
 }
 
 @media (max-width: 425px) {

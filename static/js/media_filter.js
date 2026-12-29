@@ -21,3 +21,21 @@ document.getElementById('toggleDateRange').addEventListener('change', function()
         document.querySelectorAll('#rangeDateField input').forEach(input => input.value = '');
     }
 });
+
+
+
+document.addEventListener('htmx:configRequest', (event) => {
+    // Only touch the filter form, not sort-by or the paginator
+    if (!event.target.matches('#filter-form')) return;
+    // Get the parameters from the event detail
+    console.log("htmx:configRequest event detected for filter-form");
+    const params = event.detail.parameters;
+
+    for (const key of Object.keys(params)) {
+        const value = params[key];
+        // Remove empty fields, and content_type=all (the view already defaults to 'all')
+        if (value === '' || (key === 'content_type' && value === 'all')) {
+            delete params[key];
+        }
+    }
+});

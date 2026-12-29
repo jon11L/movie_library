@@ -10,7 +10,7 @@
         name="order_by" 
         hx-get="{{ base_url}}?{{ query_sort_url }}" 
         hx-trigger="change"
-        hx-swap="innerHTML" 
+        hx-swap="innerHTML settle:400ms" 
         hx-target="#media-list"
         hx-indicator="#media-list"
         hx-push-url="true"

@@ -279,7 +279,8 @@ def search(request):
     if is_filter_htmx_request:
         print("HTMX filter request detected, hx-target='results'")
 
-    # If user select a sort-by or page parameter, create a request with HTMX to update only the media list without reloading the page
+    # If user select a sort-by or page parameter, 
+    # create a request with HTMX to update only the media list without reloading the page
     if is_htmx and not is_filter_htmx_request:
         print("\n -- HTMX request detected - returning partial list --")
         print(f"-- HTMX request headers: {request.headers}\n")
