@@ -99,6 +99,7 @@ body {
 /* --- general main wrapper --- */
 .main-wrapper {
     /* So the footer always stays at the bottom */
+    min-width: 0;
     min-height: 74vh; 
 	margin: auto;
 	padding: 0rem 0.25% 0 0.25%;
@@ -106,6 +107,7 @@ body {
 
 /* ========== Main Rows of the Home page ========= */
 .main-wrapper-home {
+    min-width: 0;
 	margin: auto;
 	padding: 0rem 0.5% 1rem 0.5%;
 }
@@ -155,19 +157,19 @@ body {
         /* If implementing dark mode change border color to fit */
         border-left: solid rgb(224, 185, 57, 0.6)2px;
         border-right: solid rgb(224, 185, 57, 0.6) 2px;
-        flex: 0 0 70%;
-        max-width: 100%;
+        flex: 0 1 70%;
+        /* max-width: 100%; */
     }
 
     .main-wrapper {
-        flex: 1 0 75%;
+        flex: 0 1 75%;
         /* max-width: fit-content; */
     }
     
     /* Empty side wrapper stays narrower */
     .side-wrapper {
         flex: 0 0 12.5%;
-        width: 12.5%;
+        /* width: 12.5%; */
         display: block;
     }
     /* Content in side wrapper Homepage */
@@ -198,16 +200,17 @@ body {
 
     .l-side-wrapper {
         flex: 0 0 12.5%;
-        width: 12.5%;
+        max-width: 12.5%;
     }
     .r-side-wrapper {
         flex: 0 0 12.5%;
         max-width: 12.5%;
     }
     /* size the main wrapper in the home page */
-    .main-wrapper-home {
-        flex: 1 0 75%;
+    .main-wrapper, .main-wrapper-home {
+        flex: 0 1 75%;
     }
+
 
     .inner-wrapper-home {
         max-width: 95%;
@@ -258,82 +261,13 @@ Need to reorganize the name or call a parent custom class
     margin: auto;
 }
 
-#results.htmx-request .text-start-search { display: none; }
-
-/* ===== HTmx request result transition  ====== */
-#results.htmx-request #order-by {
-    opacity: 0.3; 
-    filter: grayscale(1);
+.text-start-search {
+    opacity: 1; 
     pointer-events: none;
     transition: opacity 1s, filter 0.75s ease;
 }
 
-#results.htmx-request .text-results h3,
-#results.htmx-request .text-results h5
-{
-    /* opacity: 0.2;  */
-    color: transparent !important;
-    pointer-events: none;
-    width: fit-content;
-    margin-inline: auto;
-    transition: opacity 0.5s;
-    background: linear-gradient(90deg, #2a2a30 25%, #3a3a42 50%, #2a2a30 75%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    background-size: 200% 100%;
-    animation: shimmer 1.2s infinite linear;
-}
 
-#results.htmx-request { pointer-events: none; }
-#media-list.htmx-request { pointer-events: none; }
-
-/* Dark shimmer overlay on every card, invisible until loading */
-.media-grid .media-card::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 0.7em; /* same as the poster */
-    background: linear-gradient(90deg, #2a2a30 25%, #3a3a42 50%, #2a2a30 75%);
-    background-size: 200% 100%;
-    opacity: 0;
-    pointer-events: none;
-    z-index: 5;
-    transition: opacity 0.5s ease-in; /* the fade to dark */
-}
-
-#results.htmx-request .media-grid .media-card::after {
-    opacity: 1;
-    animation: shimmer 1.2s infinite linear;
-}
-
-#media-list.htmx-request .media-grid .media-card::after {
-    opacity: 1;
-    animation: shimmer 1.2s infinite linear;
-}
-
-.media-skeleton {
-    display: none;
-    margin-top: 3.5rem;
-}
-
-.order-skeleton {
-    display: none;
-}
-
-/* Target direct sibling of results -- only on first load */
-#results:not(:has(#media-list)).htmx-request + .media-skeleton { display: flex; }
-
-.skeleton-card {
-    border-radius: 0.75em;
-    background: linear-gradient(90deg, #2a2a30 25%, #3a3a42 50%, #2a2a30 75%);
-    background-size: 200% 100%;
-    animation: shimmer 1.2s infinite linear;
-}
-
-@keyframes shimmer {
-    from { background-position: 200% 0; }
-    to   { background-position: -200% 0; }
-}
 
 
 /* ============== media cards for grid list & carousel style ===================  */
@@ -547,11 +481,11 @@ Need to reorganize the name or call a parent custom class
     /* transition-delay: 0.1s; */
 }
 
-
 .media-card:hover img {
     transform: scale(1.04);
     /* transition: transform 0.3s ease-in-out; */
 }
+
 
 /* Title on media grid card /list */
 .list-media-title {
@@ -680,102 +614,8 @@ Need to reorganize the name or call a parent custom class
 } */
 
 
-/* ================== SEARCH PAGE ======================== */
-/* ------ SEARCH filter form / Page ----- */
-.filter-card {
-    /* min-width: fit-content;  */
-    width: 100%;
-    /* max-width: clamp(1200px, 90%);  */
-    /* margin: auto; */
-}
-
-.filter-bar {
-    width: 100%;
-    display: flex;
-    justify-content:center;
-    flex-wrap: nowrap;
-    align-items: center;
-    margin: auto;
-    padding: 0.5rem 1rem;
-    gap: 2rem;
-}
-
-.filter-toggle-btn {
-    border: none;
-    /* margin: 0rem 0 0 0; */
-    padding: 6px 0 0 0;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 50%;
-    border: 1px solid gray;
-    background-color: inherit;
-    color: rgb(62, 62, 62);
-    transition: background-color 0.3s ease, color 0.3s ease;
-}
-
-.filter-toggle-btn:hover {
-    color: rgb(31, 31, 31);
-}
-
-.filter-toggle-btn:active {
-    transform: scale(0.95); 
-    color: rgb(31, 31, 31);
-}
 
 
-/* ---- reset and submit button in filter search page ----- */
-.reset-btn {
-    display: inline-block;
-    padding: 10px 20px;
-    background-color: rgb(143, 138, 138);
-    color: antiquewhite;
-    text-align: center;
-    border-radius: 2em;
-    text-decoration:solid;
-    margin: 0 3%; 
-}
-
-.reset-btn:hover, .reset-btn:active {
-    background-color: rgb(71, 71, 71);
-    color: rgb(224, 185, 57);
-    transition: color 0.4s ease-in-out, background-color 0.4s ease-in-out, border-color 0.4s ease-in-out, box-shadow 0.4s ease-in-out
-}
-
-.submit-btn {
-    margin: 0 3%;
-    color: antiquewhite;
-    /* background-color: darkcyan; */
-    background-color: rgb(49, 132, 132);
-    border-radius: 2em;
-}
-
-.submit-btn:hover, .submit-btn:active {
-    background-color: rgb(9, 95, 95);
-    color: rgb(224, 185, 57);
-    transition: color 0.4s ease-in-out, background-color 0.4s ease-in-out, border-color 0.4s ease-in-out, box-shadow 0.4s ease-in-out
-}
-
-
-/* ========== For list pages ============== */
-/* general sort-by feature layout */
-.order-by-wrapper {
-    justify-content: end; 
-    text-align: right; 
-    margin-right: 1rem; 
-    padding-bottom: 0.5rem;
-    /* max-width: 120px; */
-}
-
-#order-by {
-    height: min-content; 
-    width: min-content; 
-    max-width: 120px;
-    padding: 0.25rem 1.75rem 0.25rem 0.25rem;
-}
-
-
-/* ============== list media card -- That displays rows of Movie/Serie  ============ */
-/* Only affect sor-by layout on watchlist page */
 .watchlist-count-sort {
     display: block;
     justify-content: space-between; 
@@ -796,16 +636,11 @@ Need to reorganize the name or call a parent custom class
 }
 
 
-@media (max-width: 475px) {
-    .filter-bar {
-        gap: 1rem;
-    }
-}
+
 @media (min-width: 560px) {
     .count-watchlist {
         margin: 1rem 0rem 2rem 2rem ;
         gap: 2rem; 
-
     }
 }
 
@@ -816,9 +651,6 @@ Need to reorganize the name or call a parent custom class
     .count-watchlist {
         text-align:left; 
         margin: 1rem 0rem 0rem 2rem ;
-    }
-    .order-by-wrapper {
-        margin-right: 1.5rem;
     }
 }
 

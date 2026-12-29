@@ -81,7 +81,7 @@ def search(request):
     # activate the filtering system. Else has_filter_values remains False and the page will render only the filter form.
     for key, value in request.GET.items():
         print(f"key'{key}' :  value '{value}'")
-        if value and key not in ['page', 'csrfmiddlewaretoken', 'content_type'] and value.strip() != "":
+        if value and key not in ['page', 'csrfmiddlewaretoken', 'content_type', 'order_by'] and value.strip() != "":
             has_filter_values = True
             break
 
