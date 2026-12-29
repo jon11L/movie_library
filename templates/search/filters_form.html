@@ -1,11 +1,10 @@
 {% load static %}
 
 <section id="search-filter-section">
-    <div class="card search-card ">
+    <div class="card filter-card ">
         <!-- Always visible -->
-        <div class="card-header filter-bar" style="text-align: center; margin-top: 8px;">
-            <div></div>
-            <h5 class="card-title" style="font-weight: 550;">Filter your {{ page_type }} here</h5>
+        <div class="card-header filter-bar">
+            <h5 class="card-title" style="font-weight: 550; margin-top: 6px;">Filter your {{ page_type }} here</h5>
             <button class="filter-toggle-btn" type="button"
                     data-bs-toggle="collapse"
                     data-bs-target="#filter-collapse"
@@ -18,7 +17,6 @@
 
         <!-- Here collapse form when not in use / add a click/open system -->
         <div class="collapse" id="filter-collapse">
-
             <!------------------ Search Filter  form  ----------------->
             <div class="card-body mt-1 px-2" style="align-items: center; text-align: center; border-radius: 0.5em;">
     
