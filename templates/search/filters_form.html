@@ -8,14 +8,14 @@
 
         <!-- Here collapse form when not in use / add a click/open system -->
         <!------------------ Search Filter  form  ----------------->
-        <div class="card-body mt-1 px-2" style="align-items: center; text-align: center;">
+        <div class="card-body mt-1 px-2" style="align-items: center; text-align: center; border-radius: 0.5em;">
 
             <form id="filter-form" method="get" action=""
                 {% if results_id %}
                 hx-get="{{ request.path }}"
                 hx-target="#{{ results_id }}"
                 hx-select="#{{ results_id }}"
-                hx-swap="outerHTML settle:250ms"
+                hx-swap="outerHTML settle:400ms"
                 hx-push-url="true"
                 hx-include="#order-by"
                 hx-indicator="#{{ results_id }}"

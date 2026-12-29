@@ -1,6 +1,10 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/media_grid.css' %}">
+{% endblock %}
+
 {% block content %}
 
 
@@ -31,20 +35,22 @@
                     
                         <!-- filter form button clicked with filters and results -->
                         {% elif query_params and total_found %}
-                        <h3 style="color: green;">Search results for your query.</h3>
-                        <div class="d-block d-sm-flex" style="gap: 0.75rem; color: darkgreen; margin-bottom: 1rem; justify-content: center;">
-                            <h5 style="color: inherit;">{{ total_found }} match found.</h5>        
-                            <h5 style="color: inherit;">
-                                {% if content_type == 'all' or content_type == 'movie' %}
-                                {{ movie_count }}
-                                Movies 
-                                {% endif %}
-                                {% if content_type == 'all' %}
-                                & 
-                                {% endif %}
-                                {% if content_type == 'all' or content_type == 'serie' %}
-                                {{serie_count }} TV-Show</h5>
-                                {% endif %}
+                        <div class="text-results">
+                            <h3 style="color: green;">Search results for your query.</h3>
+                            <div class="d-block d-sm-flex" style="gap: 0.75rem; color: darkgreen; margin-bottom: 1rem; justify-content: center;">
+                                <h5 style="color: inherit;">{{ total_found }} match found.</h5>        
+                                <h5 style="color: inherit;">
+                                    {% if content_type == 'all' or content_type == 'movie' %}
+                                    {{ movie_count }}
+                                    Movies 
+                                    {% endif %}
+                                    {% if content_type == 'all' %}
+                                    & 
+                                    {% endif %}
+                                    {% if content_type == 'all' or content_type == 'serie' %}
+                                    {{serie_count }} TV-Show</h5>
+                                    {% endif %}
+                                </div>
                         </div>
 
                         <!-- ---- Sort-by selector ---- -->
@@ -58,12 +64,31 @@
                         </div>
                         
                         {% elif query_params and not total_fount %}
-                        <h3 style="color: red;">No result could be found based on your query</h3>        
-                        <h6 style="color: darkred;"> please refine your filtering options</h6>
+                        <div class="text-results">
+
+                            <h3 style="color: red;">No result could be found based on your query</h3>        
+                            <h6 style="color: darkred;"> please refine your filtering options</h6>
+                        </div>
                         {% endif %}
                     </div>
                     
                 </section>
+                
+                <!-- template text skeleton -->
+                <!-- <div class="text-skeleton">
+                    <h3></h3>
+                    <h5></h5>
+                </div> -->
+                
+                <!-- <div class="order-by-wrapper mt-4 mt-sm-0 nowrap order-skeleton">
+                    <option id="order-by" class="skeleton-card"><div style="min-width: 120px;"></div></option>
+                </div> -->
+
+                <div class="row media-grid media-skeleton">
+                    {% for i in "1234567890123456789012" %}
+                        <div class="media-card skeleton-card"></div>
+                    {% endfor %}
+                </div>
 
 
             </main>

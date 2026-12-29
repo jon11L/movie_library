@@ -68,7 +68,7 @@
 
         <div class="poster-wrapper" title="{{ item.render_genre }}">
             {% if item.render_poster %}
-            <img src="{{ item.render_poster }}" alt="{{ item.title }} poster" class="img-fluid rounded">
+            <img src="{{ item.render_poster }}" class="img-fluid rounded" onload="this.classList.add('loaded')" alt="{{ item.title }} poster">
             {% else %}
             <img src="{% static 'images/default_media_photo.jpg' %}" class="img-fluid rounded" alt="Profile photo">
             {% endif %}
