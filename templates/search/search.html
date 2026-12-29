@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'css/media_grid.css' %}">
+    <link rel="stylesheet" href="{% static 'css/media_list.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -34,7 +34,7 @@
                         <div class="text-start-search">
                             <h3 style="color: green;">Start your search</h3>
                         </div>
-                                            
+
                         <!-- filter form button clicked with filters and results -->
                         {% elif query_params and total_found %}
                         <div class="text-results">

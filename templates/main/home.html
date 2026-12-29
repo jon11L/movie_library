@@ -11,7 +11,7 @@
     <div class="row main-row">
 
         <!-- Left section of the screen -->
-        <aside class="custom-col-1-5 l-side-wrapper">
+        <aside class="l-side-wrapper">
                 
             <div class="side-publicity">
                 <!-- <div class="list_advert">
@@ -40,64 +40,95 @@
 
         <!-- Main/middle section of the screen -->
         <main class="main-wrapper-home">
-            <div>
 
-                <div class="inner-wrapper-home">
+            <div class="inner-wrapper-home">
 
-                    <section class="intro-home">
+                <section class="intro-home">
 
-                        <div class="mx-auto mb-4 mt-1" style="text-align: center; color: antiquewhite;">
-                            <div>
-                                <h1 class="mt-1 mb-3" style="font-size: clamp(2rem, calc(5.5vw + 1rem), 3.5rem);font-weight: bold; color: rgba(224, 185, 57, 0.901);">Cine7ibrary</h1>
-                                <!-- Reference the amount of content in the Database -->
-                                <div style="padding: 0.5rem 3% 0 3%;">
-                                    <strong>
-                                        <p>Browse through an extensive collection of movies and TV shows.</p>
-                                        <p>Save your favorite. Share your thoughts. Join discussion with other film
-                                            afficionados.</p>
-                                    </strong>
-                                </div>
-
-                                <div class="total-available d-block d-lg-none">
-                                    <h5 style="color: rgb(146, 19, 19); margin: auto; width: 80%;">
-                                            {% if movies_count %} {{ movies_count }} movies {% endif %}
-                                            {% if movies_count and series_count %} - {% endif %}
-                                            {% if series_count %} {{ series_count }} series  {% endif %}
-                                            available in library
-                                    </h5>
-                                </div>
-
+                    <div class="mx-auto mb-4 mt-1" style="text-align: center; color: antiquewhite;">
+                        <div>
+                            <h1 class="mt-1 mb-3" style="font-size: clamp(2rem, calc(5.5vw + 1rem), 3.5rem);font-weight: bold; color: rgba(224, 185, 57, 0.901);">Cine7ibrary</h1>
+                            <!-- Reference the amount of content in the Database -->
+                            <div style="padding: 0.5rem 3% 0 3%;">
+                                <strong>
+                                    <p>Browse through an extensive collection of movies and TV shows.</p>
+                                    <p>Save your favorite. Share your thoughts. Join discussion with other film
+                                        afficionados.</p>
+                                </strong>
                             </div>
+
+                            <div class="total-available d-block d-lg-none">
+                                <h5 style="color: rgb(146, 19, 19); margin: auto; width: 80%;">
+                                        {% if movies_count %} {{ movies_count }} movies {% endif %}
+                                        {% if movies_count and series_count %} - {% endif %}
+                                        {% if series_count %} {{ series_count }} series  {% endif %}
+                                        available in library
+                                </h5>
+                            </div>
+
                         </div>
-                    </section>
+                    </div>
+                </section>
 
-                    <div class="my-0 my-lg-5"></div>
-                    <section class="media-display">
+                <div class="my-0 my-lg-5"></div>
+                <section class="media-display">
 
-                        <!------ Displaying the movies recently released ------->
-                        {% if recent_movies %}
-                        <div class="media-sample-row" aria-label="recent movies">
-                            <!-- <section class="carousel-section" id="carousel-trending">
-                                <h2 class="carousel-section__title">Trending Now</h2> -->
+                    <!------ Displaying the movies recently released ------->
+                    {% if recent_movies %}
+                    <div class="media-sample-row" aria-label="recent movies">
+                        <!-- <section class="carousel-section" id="carousel-trending">
+                            <h2 class="carousel-section__title">Trending Now</h2> -->
 
-                            <div class="banderol">
-                                <h3>Movies recently released</h3>
+                        <div class="banderol">
+                            <h3>Movies recently released</h3>
+                        </div>
+
+                        <!-- <div style="display: flex; flex-wrap: wrap; margin: 30px 0px 30px 80px;"> -->
+                        <!-- <div class="row" style="width: 100%; padding: 0% 0%;"> -->
+
+                        <div class="carousel-scroll-wrapper">
+                            <!-- This should be the same distance as the card width -->
+                            <button class="carousel-arrow carousel-arrow--left" onclick="previousItems(this.nextElementSibling, 383)" aria-label="Scroll left">
+                                <span>&#8249;</span>
+                            </button>
+                            <!-- <div class="carousel-progress">
+                                <div class="carousel-progress__bar"></div>
+                            </div> -->
+                        
+                            <div class="carousel-card">
+                                {% for item in recent_movies %}
+                                {% include "partials/card_item.html" %}
+                                {% endfor %}
                             </div>
+                        
+                            <button class="carousel-arrow carousel-arrow--right" onclick="nextItems(this.previousElementSibling, 383)" aria-label="Scroll right">
+                                <span>&#8250;</span>
+                            </button>
+                        </div>
+                        
+                        <!-- Dots to track where in the carousel -->
+                        <div class="carousel-dots"></div>
 
-                            <!-- <div style="display: flex; flex-wrap: wrap; margin: 30px 0px 30px 80px;"> -->
-                            <!-- <div class="row" style="width: 100%; padding: 0% 0%;"> -->
+                        <!-- </div> -->
+                    </div>
+                    {% endif %}
 
+
+                    <!------ Displaying the new series coming up here -------->
+                    {% if returning_series %}
+                    <div class="media-sample-row" aria-label="returning TV-show">
+
+                        <div class="banderol">
+                            <h3>Ongoing TV Shows:</h3>
+                        </div>
+                        <!-- <div class="row" style="padding: 0 1.5%;"> -->
                             <div class="carousel-scroll-wrapper">
-                                <!-- This should be the same distance as the card width -->
                                 <button class="carousel-arrow carousel-arrow--left" onclick="previousItems(this.nextElementSibling, 383)" aria-label="Scroll left">
                                     <span>&#8249;</span>
                                 </button>
-                                <!-- <div class="carousel-progress">
-                                    <div class="carousel-progress__bar"></div>
-                                </div> -->
-                            
+
                                 <div class="carousel-card">
-                                    {% for item in recent_movies %}
+                                    {% for item in returning_series %}
                                     {% include "partials/card_item.html" %}
                                     {% endfor %}
                                 </div>
@@ -106,60 +137,60 @@
                                     <span>&#8250;</span>
                                 </button>
                             </div>
-                            
-                            <!-- Dots to track where in the carousel -->
-                            <div class="carousel-dots"></div>
 
-                            <!-- </div> -->
+                        <!-- </div> -->
+                    </div>
+                    {% endif %}
+
+
+                    <!----- Displaying Some content from the user's watchlist ------->
+                    {% if discover_media %}
+                    <div class="media-sample-row" aria-label="bookmarked sample" fetchpriority="high">
+                        <div class="banderol">
+                            <h3>
+                                Others wants to watch.
+                            </h3>
                         </div>
-                        {% endif %}
 
-
-                        <!------ Displaying the new series coming up here -------->
-                        {% if returning_series %}
-                        <div class="media-sample-row" aria-label="returning TV-show">
-
-                            <div class="banderol">
-                                <h3>Ongoing TV Shows:</h3>
+                        <div class="carousel-scroll-wrapper">
+                            <button class="carousel-arrow carousel-arrow--left" onclick="previousItems(this.nextElementSibling, 383)" aria-label="Scroll left">
+                                <span>&#8249;</span>
+                            </button>
+                            <div class="carousel-card">
+                                {% for item in discover_media %}
+                                    {% include "partials/card_item.html" %}
+                                {% endfor %}
                             </div>
-                            <!-- <div class="row" style="padding: 0 1.5%;"> -->
-                                <div class="carousel-scroll-wrapper">
-                                    <button class="carousel-arrow carousel-arrow--left" onclick="previousItems(this.nextElementSibling, 383)" aria-label="Scroll left">
-                                        <span>&#8249;</span>
-                                    </button>
-
-                                    <div class="carousel-card">
-                                        {% for item in returning_series %}
-                                        {% include "partials/card_item.html" %}
-                                        {% endfor %}
-                                    </div>
-                                
-                                    <button class="carousel-arrow carousel-arrow--right" onclick="nextItems(this.previousElementSibling, 383)" aria-label="Scroll right">
-                                        <span>&#8250;</span>
-                                    </button>
-                                </div>
-
-                            <!-- </div> -->
+                            <button class="carousel-arrow carousel-arrow--right" onclick="nextItems(this.previousElementSibling, 383)" aria-label="Scroll right">
+                                <span>&#8250;</span>
+                            </button>
                         </div>
-                        {% endif %}
+
+                    </div>
+                    {% endif %}
 
 
-                        <!----- Displaying Some content from the user's watchlist ------->
-                        {% if discover_media %}
-                        <div class="media-sample-row" aria-label="bookmarked sample">
-                            <div class="banderol">
-                                <h3>
-                                    Others wants to watch.
-                                </h3>
-                            </div>
+                    <!----- Displaying Some content from the user's watchlist ------->
+                    {% if watchlist_media %}
+                    <div class="media-sample-row" aria-label="My watchlist sample">
 
+                        <div class="banderol">
+                            <h3>
+                                <a href="{% url 'watchlist:list_view' request.user.id %}"
+                                    style="text-decoration: none; color: inherit;">
+                                    From your watchlist:
+                                </a>
+                            </h3>
+                        </div>
+
+                        <!-- <div class="row" style="padding: 0 1.5%;"> -->
                             <div class="carousel-scroll-wrapper">
                                 <button class="carousel-arrow carousel-arrow--left" onclick="previousItems(this.nextElementSibling, 383)" aria-label="Scroll left">
                                     <span>&#8249;</span>
                                 </button>
                                 <div class="carousel-card">
-                                    {% for item in discover_media %}
-                                        {% include "partials/card_item.html" %}
+                                    {% for item in watchlist_media %}
+                                    {% include "partials/card_item.html" %}
                                     {% endfor %}
                                 </div>
                                 <button class="carousel-arrow carousel-arrow--right" onclick="nextItems(this.previousElementSibling, 383)" aria-label="Scroll right">
@@ -167,130 +198,64 @@
                                 </button>
                             </div>
 
+                        <!-- </div> -->
+                    </div>
+                    {% endif %}
+
+                    <!--------- Displaying the Media coming soon ------------>
+                    {% if movies_coming_soon or new_series %}
+                    <div class="media-sample-row" aria-label="Coming soon">
+
+                        <div class="banderol">
+                            <h3>Upcoming</h3>
                         </div>
-                        {% endif %}
 
-
-                        <!----- Displaying Some content from the user's watchlist ------->
-                        {% if watchlist_media %}
-                        <div class="media-sample-row" aria-label="My watchlist sample">
-
-                            <div class="banderol">
-                                <h3>
-                                    <a href="{% url 'watchlist:list_view' request.user.id %}"
-                                        style="text-decoration: none; color: inherit;">
-                                        From your watchlist:
-                                    </a>
-                                </h3>
-                            </div>
-
-                            <!-- <div class="row" style="padding: 0 1.5%;"> -->
-                                <div class="carousel-scroll-wrapper">
-                                    <button class="carousel-arrow carousel-arrow--left" onclick="previousItems(this.nextElementSibling, 383)" aria-label="Scroll left">
-                                        <span>&#8249;</span>
-                                    </button>
-                                    <div class="carousel-card">
-                                        {% for item in watchlist_media %}
-                                        {% include "partials/card_item.html" %}
-                                        {% endfor %}
-                                    </div>
-                                    <button class="carousel-arrow carousel-arrow--right" onclick="nextItems(this.previousElementSibling, 383)" aria-label="Scroll right">
-                                        <span>&#8250;</span>
-                                    </button>
-                                </div>
-
-                            <!-- </div> -->
-                        </div>
-                        {% endif %}
-
-                        <!--------- Displaying the Media coming soon ------------>
-                        {% if movies_coming_soon or new_series %}
-                        <div class="media-sample-row" aria-label="Coming soon">
-
-                            <div class="banderol">
-                                <h3>Upcoming</h3>
-                            </div>
-
-                            {% if movies_coming_soon %}
-                            <!-- <div class="row" style="padding: 0 1.5%;"> -->
-                                
-                                <div style="margin: 0.5rem 0 0.1rem 0; text-align: center;">
-                                    <h4 style="margin: 0;">Movies</h4>
-                                    <div style="width: 80%; margin: auto;">
-                                        <hr style="color: gray; margin: 0;">
-                                    </div>
-                                </div>
-
-                                <div class="carousel-scroll-wrapper">
-
-                                    <button class="carousel-arrow carousel-arrow--left" onclick="previousItems(this.nextElementSibling, 383)" aria-label="Scroll left">
-                                        <span>&#8249;</span>
-                                    </button>
-
-                                        <div class="carousel-card">
-                                            {% for item in movies_coming_soon %}
-                                            {% include "partials/card_item.html" %}
-                                            {% endfor %}
-                                        </div>
-                                
-                                    <button class="carousel-arrow carousel-arrow--right" onclick="nextItems(this.previousElementSibling, 383)" aria-label="Scroll right">
-                                        <span>&#8250;</span>
-                                    </button>
-                                </div>
-
-                            <!-- </div> -->
-                            {% endif %}
-
-
-                            <!-- displaying Series being released soon -->
-                            {% if new_series %}
-                            <!-- <div class="row" style="padding: 0 1.5%;"> -->
-                                <div style="margin: 0.5rem 0 0.1rem 0; text-align: center;">
-                                    <h4 style="margin: 0;">Series</h4>
-                                    <div style="width: 80%; margin: auto;">
-                                        <hr style="color: gray; margin: 0;">
-                                    </div>
-                                </div>
-                                <div class="carousel-scroll-wrapper">
-                                    <button class="carousel-arrow carousel-arrow--left" onclick="previousItems(this.nextElementSibling, 383)" aria-label="Scroll left">
-                                        <span>&#8249;</span>
-                                    </button>
-                                    <div class="carousel-card">
-                                        {% for item in new_series %}
-                                            {% include "partials/card_item.html" %}
-                                        {% endfor %}
-                                    </div>
-                                    <button class="carousel-arrow carousel-arrow--right" onclick="nextItems(this.previousElementSibling, 383)" aria-label="Scroll right">
-                                        <span>&#8250;</span>
-                                    </button>
-                                </div>
-                            <!-- </div> -->
-                            {% endif %}
-
-                        </div>
-                        {% endif %}
-
-                        <!------ Displaying Randmom pick  --------->
-                        {% if random_pick %}
-                        <div class="media-sample-row" aria-label="Random picks">
-
-                            <div class="banderol">
-                                <h3>Random Pick</h3>
-                            </div>
-
-                            <!-- <div style="margin: 0.5rem 0 0.1rem 0; text-align: center;">
-                                <h4 style="margin: 0.25rem 0 0 0;">Movies</h4>
+                        {% if movies_coming_soon %}
+                        <!-- <div class="row" style="padding: 0 1.5%;"> -->
+                            
+                            <div style="margin: 0.5rem 0 0.1rem 0; text-align: center;">
+                                <h4 style="margin: 0;">Movies</h4>
                                 <div style="width: 80%; margin: auto;">
                                     <hr style="color: gray; margin: 0;">
                                 </div>
-                            </div> -->
+                            </div>
 
+                            <div class="carousel-scroll-wrapper">
+
+                                <button class="carousel-arrow carousel-arrow--left" onclick="previousItems(this.nextElementSibling, 383)" aria-label="Scroll left">
+                                    <span>&#8249;</span>
+                                </button>
+
+                                    <div class="carousel-card">
+                                        {% for item in movies_coming_soon %}
+                                        {% include "partials/card_item.html" %}
+                                        {% endfor %}
+                                    </div>
+                            
+                                <button class="carousel-arrow carousel-arrow--right" onclick="nextItems(this.previousElementSibling, 383)" aria-label="Scroll right">
+                                    <span>&#8250;</span>
+                                </button>
+                            </div>
+
+                        <!-- </div> -->
+                        {% endif %}
+
+
+                        <!-- displaying Series being released soon -->
+                        {% if new_series %}
+                        <!-- <div class="row" style="padding: 0 1.5%;"> -->
+                            <div style="margin: 0.5rem 0 0.1rem 0; text-align: center;">
+                                <h4 style="margin: 0;">Series</h4>
+                                <div style="width: 80%; margin: auto;">
+                                    <hr style="color: gray; margin: 0;">
+                                </div>
+                            </div>
                             <div class="carousel-scroll-wrapper">
                                 <button class="carousel-arrow carousel-arrow--left" onclick="previousItems(this.nextElementSibling, 383)" aria-label="Scroll left">
                                     <span>&#8249;</span>
                                 </button>
                                 <div class="carousel-card">
-                                    {% for item in random_pick %}
+                                    {% for item in new_series %}
                                         {% include "partials/card_item.html" %}
                                     {% endfor %}
                                 </div>
@@ -298,20 +263,53 @@
                                     <span>&#8250;</span>
                                 </button>
                             </div>
-
-
-                        </div>
+                        <!-- </div> -->
                         {% endif %}
 
+                    </div>
+                    {% endif %}
 
-                        {% if not movies_count and not series_count %}
-                        <div class="mt-2" style="text-align: center; color: antiquewhite;">
-                            <h2>No Media or database found!</h2>
+                    <!------ Displaying Randmom pick  --------->
+                    {% if random_pick %}
+                    <div class="media-sample-row" aria-label="Random picks">
+
+                        <div class="banderol">
+                            <h3>Random Pick</h3>
                         </div>
-                        {% endif %}
 
-                    </section>
-                </div>
+                        <!-- <div style="margin: 0.5rem 0 0.1rem 0; text-align: center;">
+                            <h4 style="margin: 0.25rem 0 0 0;">Movies</h4>
+                            <div style="width: 80%; margin: auto;">
+                                <hr style="color: gray; margin: 0;">
+                            </div>
+                        </div> -->
+
+                        <div class="carousel-scroll-wrapper">
+                            <button class="carousel-arrow carousel-arrow--left" onclick="previousItems(this.nextElementSibling, 383)" aria-label="Scroll left">
+                                <span>&#8249;</span>
+                            </button>
+                            <div class="carousel-card">
+                                {% for item in random_pick %}
+                                    {% include "partials/card_item.html" %}
+                                {% endfor %}
+                            </div>
+                            <button class="carousel-arrow carousel-arrow--right" onclick="nextItems(this.previousElementSibling, 383)" aria-label="Scroll right">
+                                <span>&#8250;</span>
+                            </button>
+                        </div>
+
+
+                    </div>
+                    {% endif %}
+
+
+                    {% if not movies_count and not series_count %}
+                    <div class="mt-2" style="text-align: center; color: antiquewhite;">
+                        <h2>No Media or database found!</h2>
+                    </div>
+                    {% endif %}
+
+                </section>
             </div>
 
         </main>

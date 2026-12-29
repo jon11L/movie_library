@@ -5,6 +5,7 @@
         <!-- Always visible -->
         <div class="card-header filter-bar">
             <h5 class="card-title" style="font-weight: 550; margin-top: 6px;">Filter your {{ page_type }} here</h5>
+            
             <button class="filter-toggle-btn" type="button"
                     data-bs-toggle="collapse"
                     data-bs-target="#filter-collapse"
@@ -14,67 +15,70 @@
                 <i class="fas fa-filter"></i>
             </button>
         </div>
+        <form id="filter-form" method="get" action=""
+            {% if results_id %}
+            hx-get="{{ request.path }}"
+            hx-target="#{{ results_id }}"
+            hx-select="#{{ results_id }}"
+            hx-swap="outerHTML settle:400ms"
+            hx-trigger="submit, input from:#title delay:1500ms "
+            hx-push-url="true"
+            hx-include="#order-by"
+            hx-indicator="#{{ results_id }}"
+            hx-on::after-request="console.log('filtered Htmx Request completed')"
+            {% endif %}>
+            <!-- {% csrf_token %} -->
 
-        <!-- Here collapse form when not in use / add a click/open system -->
-        <div class="collapse" id="filter-collapse">
-            <!------------------ Search Filter  form  ----------------->
-            <div class="card-body mt-1 px-2" style="align-items: center; text-align: center; border-radius: 0.5em;">
+
+            <div class="filter-title-field" id="title"
+                >
+                <label for="id_title"><strong>Title:</strong></label>
+                {{ filter.form.title }}
+            </div>
+
+            <!-- Here collapse form when not in use / add a click/open system -->
+            <div class="collapse" id="filter-collapse">
+                <!------------------ Search Filter  form  ----------------->
+                <div class="card-body mt-1 px-2" style="align-items: center; text-align: center; border-radius: 0.5em;">
     
-                <form id="filter-form" method="get" action=""
-                    {% if results_id %}
-                    hx-get="{{ request.path }}"
-                    hx-target="#{{ results_id }}"
-                    hx-select="#{{ results_id }}"
-                    hx-swap="outerHTML settle:400ms"
-                    hx-push-url="true"
-                    hx-include="#order-by"
-                    hx-indicator="#{{ results_id }}"
-                    hx-on::after-request="console.log('filtered Htmx Request completed')"
-                    {% endif %}>
-                    <!-- {% csrf_token %} -->
-                    
-                    <div class="d-flex"
-                        style="flex-direction:row; flex-wrap: wrap; justify-content: center; gap: 1rem">
+                    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem">
     
-                        <div class="">
-                            <div class="form-group" style="margin-bottom: 1rem; text-align: center; max-width: 150px;">
+                        <div style="">
+                            <div class="form-group" style="width: fit-content; margin-bottom: 1rem; text-align: center; max-width: 150px;">
                                 <label for="content_type"><strong>Content Type:</strong></label>
                                 {{ filter.form.content_type }}
                             </div>
     
-                            <div class="form-group" id="genre" style="text-align: center; max-width: 150px;">
+                            <div class="form-group" id="genre" style="text-align: center;width: fit-content; max-width: 150px;">
                                 <label for="genre"><strong>Genre:</strong></label>
                                 {{ filter.form.genre }}
                             </div>
                         </div>
     
-                        <div class="col-6 col-sm-3 d-block d-lg-flex" style="gap: 1rem;">
-                            <div class="form-group mb-2" id="title"
+                            <!-- <div class="form-group mb-2" id="title"
                                 style="min-width: 160px; max-width: 200px; text-align: center;">
                                 <label for="title"><strong>Title:</strong></label>
                                 {{ filter.form.title }}
-                            </div>
+                            </div> -->
     
-                            <div class="d-block mt-3 mt-lg-0 " style="flex-wrap: wrap; align-items: center; min-width: 140px; max-width: 165px; text-align: center;">
-                                <div class="form-group mb-2" style="min-width: 140px; max-width: 165px; text-align: center;">
-                                    <label for="vote_average_from"><strong>Min Rating:</strong></label>
+                            <div style="align-items: center; min-width: 140px; max-width: 165px; text-align: center;">
+                                <div class="form-group mb-2" id="vote_average_gte" style="min-width: 140px; max-width: 165px; text-align: center;">
+                                    <label for="id_vote_average_gte"><strong>Min Rating:</strong></label>
                                     {{ filter.form.vote_average_gte }}
                                 </div>
-                                <div class="form-group mb-2" style="min-width: 140px; max-width: 165px; text-align: center;">
-                                    <label for="vote_average_to"><strong>Max Rating:</strong></label>
+                                <div class="form-group mb-2" id="id_vote_average_lte" style="min-width: 140px; max-width: 165px; text-align: center;">
+                                    <label for="id_vote_average_lte"><strong>Max Rating:</strong></label>
                                     {{ filter.form.vote_average_lte }}
                                 </div>
                             </div>
-                        </div>
     
                         <!-- Here remove the below div to have Date under -->
                         <div class="d-flex" style="gap: 1rem; flex-wrap: wrap;">
-    
                             <!-- Date fields / option between exact and range filter -->
                             <div class="form-group" id="dateFieldsContainer" style="min-width: 100px; max-width: 140px;">
     
                                 <div class="form-group" id="exactDateField">
-                                    <label for="release_date"><strong>Date:</strong></label>
+                                    <label for="id_release_date"><strong>Date:</strong></label>
                                     {{ filter.form.release_date }}
                                 </div>
     
@@ -104,12 +108,12 @@
     
                             <div class="form-group mt-lg-0" id="language"
                                 style="text-align: center; min-width: 120px; max-width: 180px;">
-                                <label for="language"><strong>Language:</strong></label>
+                                <label for="id_language"><strong>Language:</strong></label>
                                 {{ filter.form.language }}
                             </div>
     
                         </div>
-    
+
     
                     </div>
     
@@ -125,10 +129,10 @@
     
                     </div>
     
-                </form>
-    
+                    
+                </div>
             </div>
-        </div>
+        </form>
 
     </div>
 </section>
