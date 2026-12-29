@@ -32,7 +32,6 @@
 }
 
 
-
 @media (prefers-reduced-motion: no-preference) {
     :root {
         scroll-behavior: smooth;
@@ -259,6 +258,8 @@ Need to reorganize the name or call a parent custom class
     margin: auto;
 }
 
+#results.htmx-request .text-start-search { display: none; }
+
 /* ===== HTmx request result transition  ====== */
 #results.htmx-request #order-by {
     opacity: 0.3; 
@@ -338,6 +339,7 @@ Need to reorganize the name or call a parent custom class
 /* ============== media cards for grid list & carousel style ===================  */
 .media-card {
     position: relative;
+    min-width: 0;
     margin: 0.5rem 0;
     border-radius: 0.75em;
     padding: 0;
@@ -500,7 +502,7 @@ Need to reorganize the name or call a parent custom class
 /* ---------- Images size settings ------------- */
 .poster-wrapper {
     display: flex;
-    position: relative;
+    position: absolute;
     z-index: -1;
     margin-top:0rem;
     /* height: 100%; */
@@ -680,11 +682,46 @@ Need to reorganize the name or call a parent custom class
 
 /* ================== SEARCH PAGE ======================== */
 /* ------ SEARCH filter form / Page ----- */
-.search-card {
-    min-width: fit-content; 
-    max-width: 90%; 
-    margin: auto;
+.filter-card {
+    /* min-width: fit-content;  */
+    width: 100%;
+    /* max-width: clamp(1200px, 90%);  */
+    /* margin: auto; */
 }
+
+.filter-bar {
+    width: 100%;
+    display: flex;
+    justify-content:center;
+    flex-wrap: nowrap;
+    align-items: center;
+    margin: auto;
+    padding: 0.5rem 1rem;
+    gap: 2rem;
+}
+
+.filter-toggle-btn {
+    border: none;
+    /* margin: 0rem 0 0 0; */
+    padding: 6px 0 0 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    border: 1px solid gray;
+    background-color: inherit;
+    color: rgb(62, 62, 62);
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.filter-toggle-btn:hover {
+    color: rgb(31, 31, 31);
+}
+
+.filter-toggle-btn:active {
+    transform: scale(0.95); 
+    color: rgb(31, 31, 31);
+}
+
 
 /* ---- reset and submit button in filter search page ----- */
 .reset-btn {
@@ -693,7 +730,6 @@ Need to reorganize the name or call a parent custom class
     background-color: rgb(143, 138, 138);
     color: antiquewhite;
     text-align: center;
-    /* border-radius: 5px; */
     border-radius: 2em;
     text-decoration:solid;
     margin: 0 3%; 
@@ -745,14 +781,11 @@ Need to reorganize the name or call a parent custom class
     justify-content: space-between; 
     align-items: center;
     text-align: center;
-    /* margin-top: 1rem; */
     gap: 1rem;
 }
 
 .count-watchlist {
     text-align: center; 
-    /* margin: auto; */
-    /* padding: 0; */
     flex-wrap: wrap; 
     gap: 1rem; 
     justify-content: center;
@@ -762,12 +795,12 @@ Need to reorganize the name or call a parent custom class
     color: rgb(224, 185, 57);
 }
 
-/* @media (min-width: 425px) {
-    .count-watchlist {
-        margin: 0 0rem 0rem 1rem ;
-    }
-} */
 
+@media (max-width: 475px) {
+    .filter-bar {
+        gap: 1rem;
+    }
+}
 @media (min-width: 560px) {
     .count-watchlist {
         margin: 1rem 0rem 2rem 2rem ;
