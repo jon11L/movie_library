@@ -253,27 +253,35 @@ Need to reorganize the name or call a parent custom class
     /* background-color: inherit; */
 }
 
-
-/* ===== HTmx request result transition  ====== */
-/* #results, #media-list {
-    transition: opacity 0.5s ease-in, filter 0.5s ease; 
-} */
-
-#results.htmx-request .text-results {
-    /* opacity: 0.2;  */
-    filter: grayscale(1);
-    pointer-events: none;
-    transition: opacity 0.75s ease-in, filter 0.75s ease;
+.text-results {
+    position: relative;
+    width: fit-content;
+    margin: auto;
 }
 
-/* #media-list.htmx-request {
-    opacity: 0.2; 
+/* ===== HTmx request result transition  ====== */
+#results.htmx-request #order-by {
+    opacity: 0.3; 
     filter: grayscale(1);
     pointer-events: none;
-    transition: opacity 0.75s ease-in, filter 0.75s ease;
-} */
+    transition: opacity 1s, filter 0.75s ease;
+}
 
-
+#results.htmx-request .text-results h3,
+#results.htmx-request .text-results h5
+{
+    /* opacity: 0.2;  */
+    color: transparent !important;
+    pointer-events: none;
+    width: fit-content;
+    margin-inline: auto;
+    transition: opacity 0.5s;
+    background: linear-gradient(90deg, #2a2a30 25%, #3a3a42 50%, #2a2a30 75%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    background-size: 200% 100%;
+    animation: shimmer 1.2s infinite linear;
+}
 
 #results.htmx-request { pointer-events: none; }
 #media-list.htmx-request { pointer-events: none; }
@@ -292,50 +300,24 @@ Need to reorganize the name or call a parent custom class
     transition: opacity 0.5s ease-in; /* the fade to dark */
 }
 
-/* .text-results:after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, #2a2a30 25%, #3a3a42 50%, #2a2a30 75%);
-    background-size: 200% 100%;
-    opacity: 0;
-    pointer-events: none;
-    z-index: 5;
-    transition: opacity 0.5s ease-in; 
-} */
-
 #results.htmx-request .media-grid .media-card::after {
     opacity: 1;
     animation: shimmer 1.2s infinite linear;
 }
-
-/* #results.htmx-request .text-results::after {
-    opacity: 1;
-    animation: shimmer 1.2s infinite linear;
-} */
 
 #media-list.htmx-request .media-grid .media-card::after {
     opacity: 1;
     animation: shimmer 1.2s infinite linear;
 }
 
-
 .media-skeleton {
     display: none;
-    /* margin-top: 3.5rem; */
+    margin-top: 3.5rem;
 }
 
 .order-skeleton {
     display: none;
 }
-
-/* .media-skeleton.htmx-indicator { opacity: 1; } */
-
-/* hide the old grid + paginator */
-/* #results.htmx-request #media-list { display: none; }   */
-/* show the placeholders */
-/* #results.htmx-request + .media-skeleton { display: flex; }  */
-/* #results.htmx-request + .order-skeleton { display: flex; }  */
 
 /* Target direct sibling of results -- only on first load */
 #results:not(:has(#media-list)).htmx-request + .media-skeleton { display: flex; }
@@ -346,8 +328,6 @@ Need to reorganize the name or call a parent custom class
     background-size: 200% 100%;
     animation: shimmer 1.2s infinite linear;
 }
-
-/* #results.htmx-request .order-by-wrapper { opacity: 0.4; transition: opacity 0.3s; } */
 
 @keyframes shimmer {
     from { background-position: 200% 0; }
@@ -527,7 +507,7 @@ Need to reorganize the name or call a parent custom class
     border-radius: 0.75em; 
     align-items: center;
     justify-content: center;
-    /* width: 100%; */
+    width: 100%;
     width: fit-content;
     max-width: fit-content;
     height: fit-content;
