@@ -265,6 +265,7 @@ def list_view(request, user_pk: int):
         user_reviews = get_user_review(request.user, media_ids=list_media_ids)
 
         context = {
+            'page_type': 'watchlist',
             'page_obj': page_obj,
             'sort_by': sort_by,
             'current_order': select_order,

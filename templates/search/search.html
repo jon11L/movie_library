@@ -31,8 +31,10 @@
                     <div style="text-align: center; align-items: center;">
                         <!-- click on search button in Navbar without search given // same with search filter button without any filter applied-->
                         {% if not total_found and not query_params %}
-                        <h3 class="text-start-search text-results" style="color: green;">Start your search</h3>
-                    
+                        <div class="text-start-search">
+                            <h3 style="color: green;">Start your search</h3>
+                        </div>
+                                            
                         <!-- filter form button clicked with filters and results -->
                         {% elif query_params and total_found %}
                         <div class="text-results">
@@ -92,7 +94,7 @@
 
 
                 <div class="row media-grid media-skeleton">
-                    {% for i in "1234567890123456789012" %}
+                    {% for i in "123456789012345678901234" %}
                         <div class="media-card skeleton-card"></div>
                     {% endfor %}
                 </div>

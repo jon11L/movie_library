@@ -99,6 +99,7 @@ def search(request):
             "\n--clicked on navbar search btn  // going to search page // no filters values given"
             f"// -- Returns only the filter form.")
         context = {
+            'page_type': 'search',
             'filter': media_filter,
             'watchlist_form': WatchListForm(), # empty to allow modals forms to exist
             'review_form': ReviewForm(),
@@ -227,6 +228,7 @@ def search(request):
         review_form = ReviewForm() 
 
         context = {
+            'page_type': 'search',
             'content_type': content_type,
             'page_obj': page_obj,
             'sort_by': sort_by,

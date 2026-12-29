@@ -32,7 +32,6 @@
 }
 
 
-
 @media (prefers-reduced-motion: no-preference) {
     :root {
         scroll-behavior: smooth;
@@ -259,6 +258,8 @@ Need to reorganize the name or call a parent custom class
     margin: auto;
 }
 
+#results.htmx-request .text-start-search { display: none; }
+
 /* ===== HTmx request result transition  ====== */
 #results.htmx-request #order-by {
     opacity: 0.3; 
@@ -338,6 +339,7 @@ Need to reorganize the name or call a parent custom class
 /* ============== media cards for grid list & carousel style ===================  */
 .media-card {
     position: relative;
+    min-width: 0;
     margin: 0.5rem 0;
     border-radius: 0.75em;
     padding: 0;
@@ -500,7 +502,7 @@ Need to reorganize the name or call a parent custom class
 /* ---------- Images size settings ------------- */
 .poster-wrapper {
     display: flex;
-    position: relative;
+    position: absolute;
     z-index: -1;
     margin-top:0rem;
     /* height: 100%; */
@@ -682,9 +684,46 @@ Need to reorganize the name or call a parent custom class
 /* ------ SEARCH filter form / Page ----- */
 .search-card {
     min-width: fit-content; 
-    max-width: 90%; 
+    width: 100%;
+    /* max-width: clamp(1200px, 90%);  */
     margin: auto;
 }
+
+
+
+.filter-bar {
+    display: flex;
+    /* justify-content: space-between; */
+    flex-wrap: nowrap;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    gap: 2rem;
+}
+
+.filter-toggle-btn {
+    border: none;
+    margin: -0.4rem 0 0 0;
+    padding: 6px 0 0 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    border: 1px solid gray;
+    background-color: inherit;
+    color: rgb(62, 62, 62);
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.filter-toggle-btn:hover {
+    /* background-color: rgb(9, 95, 95); */
+    color: rgb(31, 31, 31);
+}
+
+.filter-toggle-btn:active {
+    transform: scale(0.95); 
+    /* background-color: rgb(9, 95, 95); */
+    color: rgb(31, 31, 31);
+}
+
 
 /* ---- reset and submit button in filter search page ----- */
 .reset-btn {

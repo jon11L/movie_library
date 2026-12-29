@@ -67,36 +67,36 @@
 				<hr class="divider" style="margin: 0.5rem 0;">
 
 				<li class="nav-item">
-					<a class="nav-link {% if url_name == 'movies' %}active{% endif %}" 
-						{% if url_name == 'movies' %}aria-current="page"{% endif %}
+					<a class="nav-link {% if view_name == 'media_library:movies' %}active{% endif %}" 
+						{% if view_name == 'media_library:movies' %}aria-current="page"{% endif %}
 						href="{% url 'media_library:movies' %}">
 						<h5 class="link-btn">Movies</h5>
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link {% if url_name == 'series' %}active{% endif %}"
-						{% if url_name == 'series' %}aria-current="page"{% endif %}
+					<a class="nav-link {% if view_name == 'media_library:series' %}active{% endif %}"
+						{% if view_name == 'media_library:series' %}aria-current="page"{% endif %}
 						href="{% url 'media_library:series' %}">
 						<h5 class="link-btn">TV-shows</h5>
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link {% if url_name == 'documentaries' %}active{% endif %}"
-					 	{% if url_name == 'documentaries' %}aria-current="page"{% endif %}
+					<a class="nav-link {% if view_name == 'media_library:documentaries' %}active{% endif %}"
+					 	{% if view_name == 'media_library:documentaries' %}aria-current="page"{% endif %}
 					  	href="{% url 'media_library:documentaries' %}">
 						<h5 class="link-btn">Documentaries</h5>
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link {% if url_name == 'short-films' %}active{% endif %}"
-						{% if url_name == 'short-films' %}aria-current="page"{% endif %}
+					<a class="nav-link {% if view_name == 'media_library:short-films' %}active{% endif %}"
+						{% if view_name == 'media_library:short-films' %}aria-current="page"{% endif %}
 						href="{% url 'media_library:short-films' %}">
 						<h5 class="link-btn">Short-films</h5>
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link {% if url_name == 'animes' %}active{% endif %}"
-						{% if url_name == 'animes' %}aria-current="page"{% endif %}
+					<a class="nav-link {% if view_name == 'media_library:animes' %}active{% endif %}"
+						{% if view_name == 'media_library:animes' %}aria-current="page"{% endif %}
 						href="{% url 'media_library:animes' %}">
 						<h5 class="link-btn">Anime</h5>
 					</a>
