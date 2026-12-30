@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect
 from django.core.paginator import Paginator
-from django.db.models import Case, When, Value, IntegerField
+from django.db.models import Case, When, Value, IntegerField, Q, F
+from django.http import HttpResponse
 
 # tooling
 from core.context import get_user_review, get_user_watchlist
@@ -291,3 +292,35 @@ def search(request):
 
     print(f"render full page load")
     return render(request, 'search/search.html', context=context)
+
+
+
+
+@timer
+@num_queries
+def suggest(request):
+    """Small HTML fragment with the first few matches, for the navbar dropdown."""
+    LIMIT = 6
+    q = request.GET.get("title", "").strip()
+
+    # Too short: return an empty 200 so HTMX empties the box.
+    # (204 would mean "do nothing" and leave the old suggestions visible.)
+    if len(q) < 2:
+        return HttpResponse("")
+
+    items = list(
+        Media.objects.filter(is_active=True)
+        .filter(Q(title__unaccent__icontains=q) | Q(original_title__unaccent__icontains=q))
+        .annotate(
+            relevance=Case(
+                When(title__iexact=q, then=Value(1)),
+                When(title__istartswith=q, then=Value(2)),
+                default=Value(3),
+                output_field=IntegerField(),
+            )
+        )
+        .order_by("relevance", F("popularity").desc(nulls_last=True))
+        .only("title", "slug", "media_type", "release_date", "poster_images")[:LIMIT]
+    )
+
+    return render(request, "search/partials/suggestions.html", {"items": items, "q": q})
