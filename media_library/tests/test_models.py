@@ -393,9 +393,9 @@ class SerieModelMethodTest(TestCase):
     def test_render_poster_images(self):
         self.assertNotEqual(self.serie.render_poster(), "/poster1.jpg")
         self.assertNotEqual(self.serie.render_poster(), "/poster2.jpg")
-        self.assertIn("https://image.tmdb.org/t/p/w500", self.serie.render_poster())
+        self.assertIn("https://image.tmdb.org/t/p/w342", self.serie.render_poster())
         self.assertEqual(
-            self.serie.render_poster(), "https://image.tmdb.org/t/p/w500/poster1.jpg"
+            self.serie.render_poster(), "https://image.tmdb.org/t/p/w342/poster1.jpg"
         )
         # no poster image set in serie_2
         self.assertEqual(

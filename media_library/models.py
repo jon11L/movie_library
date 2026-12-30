@@ -261,7 +261,7 @@ class Media(BaseModel):
         Fallback to a default static image if no posters are available
         """
         if self.poster_images:
-            poster = f"https://image.tmdb.org/t/p/w500{self.poster_images[0]}"  # for a width500
+            poster = f"https://image.tmdb.org/t/p/w342{self.poster_images[0]}"  # for a width500
             # if len(self.poster_images) >= 2:
             #     num = random.randint(0, len(self.poster_images) -1)
             #     poster = f"https://image.tmdb.org/t/p/w500{self.poster_images[num]}" # for a width500
