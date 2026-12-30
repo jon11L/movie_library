@@ -25,17 +25,27 @@
 		<!-- Create a modal feature for Search when clicking on it. so it focus in the middle of screen -->
 		<!-- Search content by title / redirect to search page // Search input and submit button -->
 		<div class="navbar-search">
-			<form class="search-form form-inline" role="search" method="GET" action="{% url 'search:search' %}">
+			<form class="search-form form-inline" role="search" method="GET"
+			 	action="{% url 'search:search' %}" autocomplete="off">
 				<input type="text"
 					class="form-control search-input"
 					placeholder="search..." 
 					name="title" 
-					aria-label="Search">
+					aria-label="Search"
+					hx-get="{% url 'search:suggest' %}"
+                	hx-trigger="input changed delay:500ms"
+                	hx-target="#nav-suggest"
+                	hx-swap="innerHTML"
+                	hx-sync="this:replace"
+                	hx-indicator="#nav-suggest">
 				<button class="btn nav-search-btn" type="submit">
 					🔍
 				</button>
 			</form>
 		</div>
+
+
+		<div id="nav-suggest" class="nav-suggest"></div>
 
 		<!-- CENTER of the navbar -->
 		<!-- Links of different pages // included in the collapse navbar menu -->
@@ -180,14 +190,27 @@
 
 <script>
 	// For the drop down menu on Small screen
-document.addEventListener("show.bs.dropdown", function (event) {
-    document.querySelectorAll(".dropdown.show").forEach(dropdown => {
-        if (dropdown !== event.target) {
-            bootstrap.Dropdown.getInstance(
-                dropdown.querySelector('[data-bs-toggle="dropdown"]')
-            )?.hide();
-        }
-    });
-});
+	document.addEventListener("show.bs.dropdown", function (event) {
+	    document.querySelectorAll(".dropdown.show").forEach(dropdown => {
+	        if (dropdown !== event.target) {
+	            bootstrap.Dropdown.getInstance(
+	                dropdown.querySelector('[data-bs-toggle="dropdown"]')
+	            )?.hide();
+	        }
+	    });
+	});
+
+
+
+	(function () {
+	    const box = document.getElementById('nav-suggest');
+	    if (!box) return;
+	    const close = () => { box.innerHTML = ''; };
+	    document.addEventListener('click', e => { if (!e.target.closest('.navbar-search')) close(); });
+	    document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+	})();
 
 </script>
+
+
+
