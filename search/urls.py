@@ -22,4 +22,5 @@ app_name = 'search'
 
 urlpatterns = [
     path('', views.search, name='search'),
+    path("suggest/", views.suggest, name="suggest"),
 ]

@@ -1,0 +1,23 @@
+{% load static %}
+
+
+{% if items %}
+<ul class="nav-suggest-list">
+    {% for item in items %}
+    <li>
+        <a class="nav-suggest-item" href="{% url 'media_library:detail' slug=item.slug %}">
+            <img src="{{ item.render_poster }}" alt="" width="40" height="60" loading="lazy">
+            <span class="nav-suggest-text">
+                <strong>{{ item.title }}</strong>
+                <small>
+                    {% if item.release_date %}{{ item.release_date.year }} · {% endif %}{% if item.media_type == 'movie' %}Movie{% else %}TV-Show{% endif %}
+                </small>
+            </span>
+        </a>
+    </li>
+    {% endfor %}
+</ul>
+<a class="nav-suggest-more" href="{% url 'search:search' %}?title={{ q|urlencode }}">Show all results →</a>
+{% else %}
+<p class="nav-suggest-empty">No match for “{{ q }}”</p>
+{% endif %}

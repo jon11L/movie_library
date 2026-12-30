@@ -89,6 +89,7 @@
 
 /* ========== Search Navbar ====================== */
 .navbar-search {
+    position: relative;
     flex: 1 0 120px;
     max-width: 120px;
     min-width: 120px;
@@ -128,6 +129,78 @@
 .search-input:focus + .nav-search-btn {
     margin: 0;
 }
+
+
+
+
+
+
+.nav-suggest {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    width: min(360px, 92vw);
+    background: rgb(28, 27, 35);
+    border: 1px solid rgba(234, 188, 53, 0.4);
+    border-radius: 0.75em;
+    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    z-index: 1040;
+}
+.nav-suggest:empty { display: none; }       /* nothing to show = no box */
+.nav-suggest.htmx-request { opacity: 0.6; } /* soft feedback while loading */
+
+.nav-suggest-list { list-style: none; margin: 0; padding: 0; }
+
+.nav-suggest-item {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    text-decoration: none; color: antiquewhite;
+}
+.nav-suggest-item:hover { background: rgba(255, 255, 255, 0.08); }
+
+.nav-suggest-item img {
+    width: 40px; height: 60px; flex-shrink: 0;
+    object-fit: cover; border-radius: 0.25em;
+    background: #2a2a30;
+}
+
+.nav-suggest-text { display: flex; flex-direction: column; min-width: 0; }
+.nav-suggest-text strong {
+    color: rgb(224, 185, 57);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.nav-suggest-text small { color: #aaa; }
+
+.nav-suggest-more {
+    display: block; text-align: center; padding: 0.6rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgb(224, 185, 57); font-weight: 550; text-decoration: none;
+}
+.nav-suggest-more:hover { color: white; }
+.nav-suggest-empty { margin: 0; padding: 0.75rem; color: #aaa; text-align: center; }
+
+/* Phones: the search box is narrow and not at the screen edge,
+   so anchor the dropdown to the screen instead of the input */
+@media (max-width: 575px) {
+    .navbar-search { position: static; }
+    .nav-suggest { position: fixed; top: 52px; left: 0.5rem; right: 0.5rem; width: auto; }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 .profile-link {
     transition: background-color 0.75s;
