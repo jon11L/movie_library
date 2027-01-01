@@ -4,7 +4,7 @@
     <div class="card filter-card ">
         <!-- Always visible -->
         <div class="card-header filter-bar">
-            <h5 class="card-title" style="font-weight: 550; margin-top: 6px;">Filter your {{ page_type }} here</h5>
+            <h5 class="card-title" style="font-weight: 550; margin-top: 6px; color:beige;">Filter your {{ page_type }} here</h5>
             
             <button class="filter-toggle-btn" type="button"
                     data-bs-toggle="collapse"
@@ -15,124 +15,126 @@
                 <i class="fas fa-filter"></i>
             </button>
         </div>
-        <form id="filter-form" method="get" action=""
-            {% if results_id %}
-            hx-get="{{ request.path }}"
-            hx-target="#{{ results_id }}"
-            hx-select="#{{ results_id }}"
-            hx-swap="outerHTML settle:400ms"
-            hx-trigger="submit, input from:#title delay:1500ms "
-            hx-push-url="true"
-            hx-include="#order-by"
-            hx-indicator="#{{ results_id }}"
-            hx-on::after-request="console.log('filtered Htmx Request completed')"
-            {% endif %}>
-            <!-- {% csrf_token %} -->
+        <div class="filter-form-wrapper" style="background-color: #2a2a30; border-bottom-left-radius: 0.3em;  border-bottom-right-radius: 0.3em;">
 
-
-            <div class="filter-title-field" id="title"
-                >
-                <label for="id_title"><strong>Title:</strong></label>
-                {{ filter.form.title }}
-            </div>
-
-            <!-- Here collapse form when not in use / add a click/open system -->
-            <div class="collapse" id="filter-collapse">
-                <!------------------ Search Filter  form  ----------------->
-                <div class="card-body mt-1 px-2" style="align-items: center; text-align: center; border-radius: 0.5em;">
-    
-                    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem">
-    
-                        <div style="">
-                            <div class="form-group" style="width: fit-content; margin-bottom: 1rem; text-align: center; max-width: 150px;">
-                                <label for="content_type"><strong>Content Type:</strong></label>
-                                {{ filter.form.content_type }}
-                            </div>
-    
-                            <div class="form-group" id="genre" style="text-align: center;width: fit-content; max-width: 150px;">
-                                <label for="genre"><strong>Genre:</strong></label>
-                                {{ filter.form.genre }}
-                            </div>
-                        </div>
-    
-                            <!-- <div class="form-group mb-2" id="title"
-                                style="min-width: 160px; max-width: 200px; text-align: center;">
-                                <label for="title"><strong>Title:</strong></label>
-                                {{ filter.form.title }}
-                            </div> -->
-    
-                            <div style="align-items: center; min-width: 140px; max-width: 165px; text-align: center;">
-                                <div class="form-group mb-2" id="vote_average_gte" style="min-width: 140px; max-width: 165px; text-align: center;">
-                                    <label for="id_vote_average_gte"><strong>Min Rating:</strong></label>
-                                    {{ filter.form.vote_average_gte }}
-                                </div>
-                                <div class="form-group mb-2" id="id_vote_average_lte" style="min-width: 140px; max-width: 165px; text-align: center;">
-                                    <label for="id_vote_average_lte"><strong>Max Rating:</strong></label>
-                                    {{ filter.form.vote_average_lte }}
-                                </div>
-                            </div>
-    
-                        <!-- Here remove the below div to have Date under -->
-                        <div class="d-flex" style="gap: 1rem; flex-wrap: wrap;">
-                            <!-- Date fields / option between exact and range filter -->
-                            <div class="form-group" id="dateFieldsContainer" style="min-width: 100px; max-width: 140px;">
-    
-                                <div class="form-group" id="exactDateField">
-                                    <label for="id_release_date"><strong>Date:</strong></label>
-                                    {{ filter.form.release_date }}
-                                </div>
-    
-                                <div id="rangeDateField" style="display: none;">
-                                    <div class="form-group mb-2" style="text-align: center;">
-                                        <label for="release_date_from"><strong>year From:</strong></label>
-                                        {{ filter.form.release_date_gte }}
-                                    </div>
-                                    <div class="form-group" style="text-align: center;">
-                                        <label for="release_date_to"><strong>year To:</strong></label>
-                                        {{ filter.form.release_date_lte }}
-                                    </div>
-                                </div>
-    
-                                <!-- toggle the release date field between Exact or Range-filter -->
-                                <div class="form-check form-switch mb-2">
-                                    <input class="form-check-input" type="checkbox" id="toggleDateRange" role="switch">
-                                    <label class="form-check-label" for="toggleDateRange">
-                                        <small id="exact-year-actif">range period</small>
-                                        <small id="range-year-actif" style="display: none;">exact year</small>
-                                        <!-- If switch checked then -->
-                                        <!-- <p>Select a specific year instead</p> -->
-                                    </label>
-                                </div>
-                            </div>
+            <form id="filter-form" method="get" action=""
+                {% if results_id %}
+                hx-get="{{ request.path }}"
+                hx-target="#{{ results_id }}"
+                hx-select="#{{ results_id }}"
+                hx-swap="outerHTML settle:400ms"
+                hx-trigger="input from:#title delay:800ms, submit"
+                hx-push-url="true"
+                hx-include="#order-by"
+                hx-indicator="#{{ results_id }}"
+                hx-on::after-request="console.log('filtered Htmx Request completed')"
+                {% endif %}>
+                <!-- {% csrf_token %} -->
     
     
-                            <div class="form-group mt-lg-0" id="language"
-                                style="text-align: center; min-width: 120px; max-width: 180px;">
-                                <label for="id_language"><strong>Language:</strong></label>
-                                {{ filter.form.language }}
-                            </div>
-    
-                        </div>
-
-    
-                    </div>
-    
-                    <div style="display: flex; justify-content: center; margin-top: 20px;">
-                        <!-- Should find a way to only reset the form // Clear option? -->
-                        <a class="reset-btn" aria-current="page" href="{{ request.path }}">
-                            Reset filters
-                        </a>
-    
-                        <button type="submit" class="submit-btn btn">
-                            Apply filters
-                        </button>
-    
-                    </div>
-    
-                    
+                <div class="filter-title-field" id="title">
+                    <label for="id_title" style="color: beige;"><strong>Title:</strong></label>
+                    {{ filter.form.title }}
                 </div>
-            </div>
-        </form>
+    
+                <!-- Here collapse form when not in use / add a click/open system -->
+                <div class="collapse" id="filter-collapse">
+                    <!------------------ Search Filter  form  ----------------->
+                    <div class="card-body px-2" style="align-items: center; text-align: center; border-radius: 0.5em; background-color: #2a2a30;">
+        
+                        <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem">
+        
+                            <div style="">
+                                <div class="form-group" style="width: fit-content; margin-bottom: 1rem; text-align: center; max-width: 150px;">
+                                    <label for="content_type" style="color: beige;"><strong>Content Type:</strong></label>
+                                    {{ filter.form.content_type }}
+                                </div>
+        
+                                <div class="form-group" id="genre" style="text-align: center;width: fit-content; max-width: 150px;">
+                                    <label for="genre" style="color: beige;"><strong>Genre:</strong></label>
+                                    {{ filter.form.genre }}
+                                </div>
+                            </div>
+        
+                                <!-- <div class="form-group mb-2" id="title"
+                                    style="min-width: 160px; max-width: 200px; text-align: center;">
+                                    <label for="title"><strong>Title:</strong></label>
+                                    {{ filter.form.title }}
+                                </div> -->
+        
+                                <div style="align-items: center; min-width: 140px; max-width: 165px; text-align: center;">
+                                    <div class="form-group mb-2" id="vote_average_gte" style="min-width: 140px; max-width: 165px; text-align: center;">
+                                        <label for="id_vote_average_gte" style="color: beige;"><strong>Min Rating:</strong></label>
+                                        {{ filter.form.vote_average_gte }}
+                                    </div>
+                                    <div class="form-group mb-2" id="id_vote_average_lte" style="min-width: 140px; max-width: 165px; text-align: center;">
+                                        <label for="id_vote_average_lte" style="color: beige;"><strong>Max Rating:</strong></label>
+                                        {{ filter.form.vote_average_lte }}
+                                    </div>
+                                </div>
+        
+                            <!-- Here remove the below div to have Date under -->
+                            <div class="d-flex" style="gap: 1rem; flex-wrap: wrap;">
+                                <!-- Date fields / option between exact and range filter -->
+                                <div class="form-group" id="dateFieldsContainer" style="min-width: 100px; max-width: 140px;">
+        
+                                    <div class="form-group" id="exactDateField">
+                                        <label for="id_release_date" style="color: beige;"><strong>Date:</strong></label>
+                                        {{ filter.form.release_date }}
+                                    </div>
+        
+                                    <div id="rangeDateField" style="display: none;">
+                                        <div class="form-group mb-2" style="text-align: center;">
+                                            <label for="release_date_from" style="color: beige;"><strong>year From:</strong></label>
+                                            {{ filter.form.release_date_gte }}
+                                        </div>
+                                        <div class="form-group" style="text-align: center;">
+                                            <label for="release_date_to" style="color: beige;"><strong>year To:</strong></label>
+                                            {{ filter.form.release_date_lte }}
+                                        </div>
+                                    </div>
+        
+                                    <!-- toggle the release date field between Exact or Range-filter -->
+                                    <div class="form-check form-switch mb-2">
+                                        <input class="form-check-input" type="checkbox" id="toggleDateRange" role="switch">
+                                        <label class="form-check-label" for="toggleDateRange">
+                                            <small id="exact-year-actif" style="color: beige;">range period</small>
+                                            <small id="range-year-actif" style="color: beige; display: none;">exact year</small>
+                                            <!-- If switch checked then -->
+                                            <!-- <p>Select a specific year instead</p> -->
+                                        </label>
+                                    </div>
+                                </div>
+        
+        
+                                <div class="form-group mt-lg-0" id="language"
+                                    style="text-align: center; min-width: 120px; max-width: 180px;">
+                                    <label for="id_language" style="color: beige;"><strong>Language:</strong></label>
+                                    {{ filter.form.language }}
+                                </div>
+        
+                            </div>
+    
+        
+                        </div>
+        
+                        <div style="display: flex; justify-content: center; margin-top: 20px;">
+                            <!-- Should find a way to only reset the form // Clear option? -->
+                            <a class="reset-btn" aria-current="page" href="{{ request.path }}">
+                                Reset filters
+                            </a>
+        
+                            <button type="submit" class="submit-btn btn">
+                                Apply filters
+                            </button>
+        
+                        </div>
+        
+                        
+                    </div>
+                </div>
+            </form>
+        </div>
 
     </div>
 </section>
