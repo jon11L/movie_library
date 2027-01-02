@@ -11,7 +11,7 @@
 :root {
     --page-background-color-light: lightgray;
     --page-background-color-dark: rgb(16, 15, 21);
-    --text-color-light: black;
+    --text-color-light: rgb(18, 17, 17);
     --text-color-dark: white;
     --main-color-gold: rgb(224, 185, 57);
     --border-color-gold: rgba(212, 161, 66, 0.8);
@@ -362,7 +362,7 @@ Need to reorganize the name or call a parent custom class
     /* background-color: rgba(10, 10, 10, 0); */
     background-color: rgba(10, 10, 10, 0.94);
     border: 1px solid black;
-    transition: opacity 0.35s ease-in 1s, visibility 0.35s linear 1s;
+    transition: opacity 0.25s 0.8s, visibility 0.25s linear 0.8s;
 }
 
 
@@ -432,7 +432,8 @@ Need to reorganize the name or call a parent custom class
     width: 100%;
 }
 
-/* ============== For images in movie/serie list =========================== */
+/* ============== For media cards =================== */
+/* used in homepage/media/watchlist/review/search list == */
 /* ---------- Images size settings ------------- */
 .poster-wrapper {
     display: flex;
@@ -485,7 +486,6 @@ Need to reorganize the name or call a parent custom class
     transform: scale(1.04);
     /* transition: transform 0.3s ease-in-out; */
 }
-
 
 /* Title on media grid card /list */
 .list-media-title {
@@ -541,13 +541,11 @@ Need to reorganize the name or call a parent custom class
     color: rgb(224, 185, 57);
     align-items: center;
     font-weight: 550;
-    transition: font-weight 0.6s ease-in, font-size 0.6s ease-in, background-color 0.60s ease-out;
-    /* render 3dots when title overflows */
     white-space: nowrap;
     overflow: hidden;
+    /* render 3dots when title overflows */
     text-overflow:ellipsis;
-    
-
+    transition: font-weight 0.6s ease-in, font-size 0.6s ease-in, background-color 0.60s ease-out;
 }
 
 .media-card:hover .list-media-title h6 {
@@ -556,64 +554,6 @@ Need to reorganize the name or call a parent custom class
     background-color: rgba(10, 10, 10, 0.4);
     transition: font-size 0.4s ease-in;
 }
-
-@media (max-width: 425px) {
-    .media-card:hover .list-media-title h6 {
-        font-size: 92%;
-    }
-}
-
-
-
-/* ============ Like buttons on comment ================== */
-/* .like-button {
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    padding: 0em 0.5em 0em 0em;
-    transition: transform 0.4s;
-    position: relative;
-    top: 3px;
-}
-
-.like-button:disabled {
-    cursor: not-allowed;
-    opacity: 0.7;
-}
-
-.like-button i {
-    color: #6d1b1b;
-    transition: all 1.3s ease;
-}
-.like-button i.liked {
-    color: #6d1b1b;
-}
-
-.fa-heart {
-    color: #ccc;
-    font-size: 1.4rem;
-    transition: color 0.3s;
-}
-.fa-heart.liked {
-    color: #6d1b1b;
-} */
-
-/* Option 2: Scale with rotation */
-/* .like-button:hover {
-    transform: scale(1.4) rotate(5deg);
-}
-
-@keyframes pulse {
-    0% { transform: scale(1); }
-    50% { transform: scale(2); }
-    100% { transform: scale(1); }
-}
-
-.pulse {
-    animation: pulse 0.8s ease;
-} */
-
-
 
 
 .watchlist-count-sort {
@@ -636,6 +576,11 @@ Need to reorganize the name or call a parent custom class
 }
 
 
+@media (max-width: 425px) {
+    .media-card:hover .list-media-title h6 {
+        font-size: 92%;
+    }
+}
 
 @media (min-width: 560px) {
     .count-watchlist {

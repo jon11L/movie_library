@@ -1,5 +1,5 @@
-/* ==== Only for lists pages. Different from sample like home page. ==== */
-
+/* ==== Only for lists pages that display grids of card items + the filter . ==== */
+/* Aswell as a sort-by and paginator */
 /* ================== SEARCH PAGE ======================== */
 
 /* ------ SEARCH filter form / Page ----- */
@@ -12,6 +12,8 @@
 
 
 .filter-bar {
+    background-color:#3a3a42;
+    /* background-color: #2a2a30; */
     width: 100%;
     display: flex;
     justify-content:center;
@@ -20,6 +22,7 @@
     margin: auto;
     padding: 0.5rem 1rem;
     gap: 3rem;
+    border-bottom: 2px outset  rgba(32, 32, 32, 0.9) ;
 }
 
 .filter-toggle-btn {
@@ -31,12 +34,13 @@
     border-radius: 50%;
     border: 1px solid gray;
     background-color: inherit;
-    color: rgb(62, 62, 62);
-    transition: background-color 0.3s ease, color 0.3s ease;
+    color: rgb(189, 186, 186);
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .filter-toggle-btn:hover {
     color: rgb(31, 31, 31);
+    transform: scale(1.04);
 }
 
 .filter-toggle-btn:active {
@@ -44,9 +48,10 @@
     color: rgb(31, 31, 31);
 }
 
+
 .filter-title-field {
     display: flex;
-    margin: 0.25rem auto 0.25rem auto;
+    margin: 8px auto 8px auto;
     flex: 0 0 350px;
     justify-content: center;
     align-items: center;
@@ -54,6 +59,7 @@
     /* max-width: 350px; */
     gap: 0.25rem;
 }
+
 
 
 
@@ -127,7 +133,7 @@
     }
 }
 
-
+/* ================ Grid containing the Media cards ===========0 */
 .media-grid {
     /* justify-content: center; */
     border: solid grey 2px;

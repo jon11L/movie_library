@@ -1,3 +1,4 @@
+// Trigger with the checkbox between 1 input Exact year or two inputs range years.
 document.getElementById('toggleDateRange').addEventListener('change', function() {
     const exactDateField = document.getElementById('exactDateField');
     const rangeDateField = document.getElementById('rangeDateField');
@@ -23,7 +24,7 @@ document.getElementById('toggleDateRange').addEventListener('change', function()
 });
 
 
-
+// ========   Clean the url of empty parameters, only keep valid ones   ==============
 document.addEventListener('htmx:configRequest', (event) => {
     // Only touch the filter form, not sort-by or the paginator
     if (!event.target.matches('#filter-form')) return;

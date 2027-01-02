@@ -7,6 +7,8 @@ from django.contrib import messages
 from django.http import JsonResponse
 from django.core.paginator import Paginator
 from django.db.models import F
+from django.views.decorators.vary import vary_on_headers
+
 # Rest api imports
 from rest_framework import generics, filters, request
 # from rest_framework import renderers
@@ -98,6 +100,7 @@ from search.filters import MediaFilter
 #         serializer.save(user=self.request.user)
 
 
+@vary_on_headers("HX-Request", "HX-Target")
 @timer
 @num_queries
 def list_view(request, user_pk: int):
@@ -189,6 +192,8 @@ def list_view(request, user_pk: int):
         if 'order_by' in query_params:
             # need to grab the Media attribute for sorting-by
             select_order = query_params.get('order_by')
+            query_params.pop('order_by')
+            print(f"selected order: {select_order}")
 
         print(f"selected order: {select_order}")
         query_sort_url = query_params.urlencode()
