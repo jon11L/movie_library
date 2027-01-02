@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect
 from django.core.paginator import Paginator
 from django.db.models import Case, When, Value, IntegerField, Q, F
 from django.http import HttpResponse
-
+from django.views.decorators.vary import vary_on_headers
 # tooling
 from core.context import get_user_review, get_user_watchlist
 from core.tools.paginator import page_window # Temporary placement for paginator design
@@ -31,6 +31,7 @@ from .filters import MediaFilter
 #     return render(request, 'search/search.html', context=context)
 
 
+@vary_on_headers("HX-Request", "HX-Target")
 @timer
 @num_queries
 def search(request):
@@ -190,7 +191,7 @@ def search(request):
         query_pagin_url = query_params.urlencode()
 
         # Set and Remove the order by parameter
-        if 'order_by' in query_params:
+        if 'order_by' in query_params and query_params['order_by'].strip() != "" and query_params['order_by'].strip() != "title":
             sel_order = query_params.get('order_by')
             print(f"selected order: {sel_order}")
             query_params.pop('order_by')
@@ -299,9 +300,15 @@ def search(request):
 @timer
 @num_queries
 def suggest(request):
-    """Small HTML fragment with the first few matches, for the navbar dropdown."""
+    """
+    Small HTML fragment with the first few matches,
+    to act as a live search dropdown.
+
+    """
     LIMIT = 6
     q = request.GET.get("title", "").strip()
+    # sanitize the input no?
+    
 
     # Too short: return an empty 200 so HTMX empties the box.
     # (204 would mean "do nothing" and leave the old suggestions visible.)
