@@ -3,6 +3,7 @@
     width: 100%;
     height: 50px;
     background-color: var(--page-background-color-dark);
+    background-color: rgba(16, 15, 21, 0.9);
     top:0;
     z-index: 1030; /* to prevent the navbar getting covered up by other content */
     display: flex;
@@ -128,13 +129,11 @@
 
 .search-input:focus + .nav-search-btn {
     margin: 0;
+    border-right: none;
 }
 
 
-
-
-
-
+/* Block displaying Media suggestion from search live with htmx */
 .nav-suggest {
     position: absolute;
     top: calc(100% + 6px);
@@ -146,9 +145,58 @@
     box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.5);
     overflow: hidden;
     z-index: 1040;
+    opacity: 0.99;
+    visibility:visible;
+    pointer-events: all;
+    transition: opacity 0.4s, visibility 0.4s;
 }
-.nav-suggest:empty { display: none; }       /* nothing to show = no box */
-.nav-suggest.htmx-request { opacity: 0.6; } /* soft feedback while loading */
+
+
+/* Fade-out phase: content is still there, so the fade is visible */
+.nav-suggest.is-closing {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.5s, visibility 0.5s;
+}
+
+/* nothing to show = no box */
+/* Empty state, at start or when no input given */
+.nav-suggest:empty {
+    /* display: none; */
+    z-index: -10;
+    opacity: 0;
+    visibility:hidden;
+    pointer-events: none;
+    border: 1px solid rgba(234, 188, 53, 0.4);
+    box-shadow: none;
+    transition: opacity 0.5s, visibility 0.5s;
+} 
+
+/* soft feedback while loading */
+/* .nav-suggest.htmx-request { opacity: 0.6; transition: opacity 0.6s; }  */
+
+
+/* Empty + loading: show the box with a spinner (pseudo-elements don't break :empty) */
+.nav-suggest:empty.htmx-request {
+    opacity: 1;
+    visibility: visible;
+    min-height: 3.25rem;
+}
+.nav-suggest:empty.htmx-request::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1.4rem;
+    height: 1.4rem;
+    margin: -0.7rem 0 0 -0.7rem;
+    border: 3px solid rgba(255, 255, 255, 0.2);
+    border-top-color: rgb(224, 185, 57);
+    border-radius: 50%;
+    animation: nav-spin 0.7s linear infinite;
+}
+@keyframes nav-spin { to { transform: rotate(360deg); } }
 
 .nav-suggest-list { list-style: none; margin: 0; padding: 0; }
 
@@ -160,8 +208,11 @@
 .nav-suggest-item:hover { background: rgba(255, 255, 255, 0.08); }
 
 .nav-suggest-item img {
-    width: 40px; height: 60px; flex-shrink: 0;
-    object-fit: cover; border-radius: 0.25em;
+    width: 40px;
+    height: 60px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 0.25em;
     background: #2a2a30;
 }
 

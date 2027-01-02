@@ -1,6 +1,6 @@
 {% load static %}
 
-{% block extrahead %}
+{% block extra_css %}
     <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
 {% endblock %}
 
@@ -21,19 +21,21 @@
 			<h4 class="">Home</h4>
 		</a>
 		
+		
+		<!-- hx-trigger="input[this.value.trim().length >= 3] changed delay:750ms" -->
 		<!-- Center-left -->
 		<!-- Create a modal feature for Search when clicking on it. so it focus in the middle of screen -->
 		<!-- Search content by title / redirect to search page // Search input and submit button -->
 		<div class="navbar-search">
 			<form class="search-form form-inline" role="search" method="GET"
 			 	action="{% url 'search:search' %}" autocomplete="off">
-				<input type="text"
+				<input type="text" id="nav-search-input"
 					class="form-control search-input"
 					placeholder="search..." 
 					name="title" 
 					aria-label="Search"
 					hx-get="{% url 'search:suggest' %}"
-                	hx-trigger="input changed delay:500ms"
+                	hx-trigger="input[this.value.trim().length >= 3] delay:750ms"
                 	hx-target="#nav-suggest"
                 	hx-swap="innerHTML"
                 	hx-sync="this:replace"
@@ -44,7 +46,7 @@
 			</form>
 		</div>
 
-
+		<!-- Show live search media sample  -->	
 		<div id="nav-suggest" class="nav-suggest"></div>
 
 		<!-- CENTER of the navbar -->
@@ -201,14 +203,68 @@
 	});
 
 
-
+	// Options to close the live search box when clicking outside or pressing Escape
 	(function () {
+	    const input = document.getElementById('nav-search-input');
 	    const box = document.getElementById('nav-suggest');
-	    if (!box) return;
-	    const close = () => { box.innerHTML = ''; };
-	    document.addEventListener('click', e => { if (!e.target.closest('.navbar-search')) close(); });
-	    document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+		if (!input || !box) return;
+    	
+		const MIN = 3;
+    	let closeTimer;
+
+	    function cancelClose() {
+	        clearTimeout(closeTimer);
+	        box.classList.remove('is-closing');
+	    }
+
+
+    	function closeBox() {
+    	    htmx.trigger(input, 'htmx:abort');          // stop a request still in flight
+    	    if (box.innerHTML.trim() === '') return;    // already closed
+    	    box.classList.add('is-closing');            // 1. fade out
+			console.log("closing box");
+    	    clearTimeout(closeTimer);
+    	    closeTimer = setTimeout(() => {             // 2. then empty it
+    	        box.innerHTML = '';
+    	        box.classList.remove('is-closing');
+    	    }, 1250);
+	    }	
+
+
+		function swapContent() {
+		    cancelClose();
+		    box.classList.remove('is-closing');
+		}
+
+		
+
+		    // A delayed request may fire after the user shortened the text: cancel it
+	    input.addEventListener('htmx:configRequest', (e) => {
+	        if (input.value.trim().length < MIN) e.preventDefault();
+	    });
+
+
+
+	    input.addEventListener('input', () => {
+	        const len = input.value.trim().length;
+	        if (len === 0) setTimeout(closeBox, 400);    // close
+	        else if (len >= MIN) cancelClose();         // typing again during a fade-out
+	    });
+
+	    // New results arriving cancel any pending close
+	    box.addEventListener('htmx:beforeSwap', cancelClose);
+
+	    document.addEventListener('click', e => {
+	        if (!e.target.closest('.navbar-search')) closeBox();
+	    });
+	    document.addEventListener('keydown', e => {
+	        if (e.key === 'Escape') closeBox();
+	    });
 	})();
+
+
+
+
 
 </script>
 
